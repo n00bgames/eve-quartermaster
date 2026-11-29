@@ -1,6 +1,18 @@
 # EQM screenshot gallery
 
-**Latest development preview:** [Mining Ledger day drill-down](#mining-ledger-day-drill-down), captured November 25, 2026 on 2.4.4 plus then-unreleased changes, before the follow-up rollout. **Earlier:** [Fighter tubes](#fighter-tubes), captured November 25, 2026 before the 2.4.4 release. Earlier: [PLEX wallet screenshot import](#plex-wallet-screenshot-import), captured November 24, 2026. Earlier: [Mining Report exports](#mining-report-exports), captured November 19, 2026. Earlier: [zKillboard loss fits in Fittings](#zkillboard-loss-fits-in-fittings), captured November 16, 2026. [v2.4.0 theme gallery](#theme-gallery-for-v240).
+**Latest development preview:** [Jump fatigue calculator](#jump-fatigue-calculator), v2.4.6 captured November 29, 2026. **Earlier:** [Mining Ledger day drill-down](#mining-ledger-day-drill-down), captured November 25, 2026 on 2.4.4 plus then-unreleased changes, before the follow-up rollout. **Earlier:** [Fighter tubes](#fighter-tubes), captured November 25, 2026 before the 2.4.4 release. Earlier: [PLEX wallet screenshot import](#plex-wallet-screenshot-import), captured November 24, 2026. Earlier: [Mining Report exports](#mining-report-exports), captured November 19, 2026. Earlier: [zKillboard loss fits in Fittings](#zkillboard-loss-fits-in-fittings), captured November 16, 2026. [v2.4.0 theme gallery](#theme-gallery-for-v240).
+
+## Jump fatigue calculator
+
+**EQM 2.4.6**, captured November 29, 2026 before publication. Actual JumpFreighterPlanner and calculator in headless Microsoft Edge with a synthetic route API. No real pilot, account, ESI or authenticated App bootstrap. The displayed routes are synthetic calculator examples. [Guide](jump-fatigue.md) · [Release notes](releases/v2.4.6.md) · [Capture receipt](../static/ss/v2.4.6/jump-fatigue/capture-receipt.json).
+
+| Preview | Screenshot |
+| --- | --- |
+| Full plotter context | [jump-fatigue-plotter-desktop.png](../static/ss/v2.4.6/jump-fatigue/jump-fatigue-plotter-desktop.png) |
+| Combat-capital timers and UTC timeline | [jump-fatigue-desktop.png](../static/ss/v2.4.6/jump-fatigue/jump-fatigue-desktop.png) |
+| Mobile Black Ops route | [jump-fatigue-mobile.png](../static/ss/v2.4.6/jump-fatigue/jump-fatigue-mobile.png) |
+
+Earlier 2.4.5 development captures remain in [their original folder](../static/ss/v2.4.5/jump-fatigue/capture-receipt.json); their historical provenance is retained.
 
 ## Mining Ledger day drill-down
 

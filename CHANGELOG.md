@@ -6,6 +6,13 @@ Version sections are written as user-facing release notes first, with implementa
 
 ## [Unreleased]
 
+## [2.4.6] - 2026-11-29
+
+- Jump plotter: integrated manual Jump Fatigue calculator with hull reductions, starting timers, UTC schedules, extra waits, per-leg timeline and timer preservation across replots. [Guide](docs/jump-fatigue.md).
+- Use current five-hour blue and thirty-minute red caps, plotted hull reductions, earliest or clear-blue strategies and mobile timeline scrolling. Invalid timer inputs suppress estimates. No live timer import or complete travel ETA.
+- Fresh Android **2.4.6 APK / versionCode 38**, with matching application, API, export and user-agent versions. No new migration, scope or dependency. The fitting module remains in development, with future work to come.
+
+
 ## [2.4.5] - 2026-11-29
 
 - Fix missing corporations after an authenticated pilot links or changes corporation. Enroll the linked pilot's actual corporation for management before its first corporate asset sync; repeated refreshes repair missing entries without duplicate owners or resetting hidden choices. Public metadata-only corporations remain unenrolled. No reauthorization, new migration or ESI scope.

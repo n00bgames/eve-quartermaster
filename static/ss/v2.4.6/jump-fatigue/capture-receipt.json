@@ -1,0 +1,35 @@
+{
+  "captured_at_utc": "2026-11-29T20:06:09.966879+00:00",
+  "application_version": "2.4.6 release candidate",
+  "source_commit": "32a87b248fd874e4678847a79a974f3827d583a5",
+  "source_status": "uncommitted versioned release candidate",
+  "method": "Actual JumpFreighterPlanner and JumpFatigueCalculator in headless Microsoft Edge with synthetic in-memory route API",
+  "data_provenance": "Synthetic Demo Origin/Mid/Alternate/Destination, distances, maps and static metric presentation; no real account/pilot/ESI data",
+  "limitations": [
+    "Isolated component harness, not full authenticated App",
+    "Manual timer inputs, lower-bound timer-wait schedule",
+    "No EVE-client runtime comparison"
+  ],
+  "source_sha256": {
+    "frontend/src/features/navigation/JumpFreighterPlanner.tsx": "0bb75db5f5466fc954c78910ff05ba02bc347ec273008ad74b9886156a8dbfd0",
+    "frontend/src/features/navigation/JumpFatigueCalculator.tsx": "270a7054303e1f4c6f6a3cd46f54cd46d5c6f20466ac94595a8d27e207a8b7b0",
+    "frontend/src/features/navigation/jumpFatigue.ts": "105f7e906a25839d3f26f9e98ae79066acf329731a093e12777d9051caf119f5",
+    "frontend/src/features/navigation/jumpFatigue.css": "3582a3bad897b1a7f5e1784174cf071f15ad18ff02968e6060c4c8b321483ffb",
+    "frontend/src/version.ts": "02dbc07b32557a446e1e2c5e67171463b0d332fc7e57e4af437506dc50081db3",
+    "frontend/package.json": "7298ed3181c453d9f95ec9fddbfda6debda98f560370fde0f71528ae61861879"
+  },
+  "files": {
+    "jump-fatigue-desktop.png": {
+      "bytes": 114989,
+      "sha256": "326b55f0e2cede3226ccb2be6aa8e5fab515b9d64bad30cc7a3d52eef78818f4"
+    },
+    "jump-fatigue-mobile.png": {
+      "bytes": 107924,
+      "sha256": "286c876e537690dd6f5159873682e15a6be9aa5ffa372ed1f4f55fbc43516b78"
+    },
+    "jump-fatigue-plotter-desktop.png": {
+      "bytes": 649600,
+      "sha256": "5f747fe4655bf8cc7dd3f589c0931d09730ad1b54382935a841930b1efbb4f03"
+    }
+  }
+}

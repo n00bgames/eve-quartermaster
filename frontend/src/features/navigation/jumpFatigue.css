@@ -1,0 +1,25 @@
+.jump-fatigue { min-width: 0; padding: 18px; border: 1px solid var(--eqm-border, #303741); border-radius: 12px; background: var(--eqm-panel, #12171d); display: grid; gap: 14px; }
+.jump-fatigue-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.jump-fatigue h4 { margin: 0 0 6px; font-size: 1.1rem; }
+.jump-fatigue p { margin: 0; color: var(--eqm-muted, #aab4c2); }
+.jump-fatigue-heading button { min-height: 38px; white-space: nowrap; }
+.jump-fatigue-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 12px; }
+.jump-fatigue-inputs label { display: grid; align-content: start; gap: 6px; font-size: .88rem; }
+.jump-fatigue-inputs input, .jump-fatigue-inputs select { min-width: 0; width: 100%; min-height: 42px; }
+.jump-fatigue .jump-fatigue-help { font-size: .83rem; line-height: 1.5; }
+.jump-fatigue-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.jump-fatigue-summary article { min-width: 0; display: grid; gap: 7px; padding: 13px; border: 1px solid var(--eqm-border, #303741); border-radius: 8px; background: var(--eqm-background, #101215); }
+.jump-fatigue-summary strong { font-size: 1.02rem; overflow-wrap: anywhere; }
+.jump-fatigue-summary small { color: var(--eqm-muted, #aab4c2); line-height: 1.5; }
+.jump-fatigue .fatigue-blue { color: #78beff; }
+.jump-fatigue .fatigue-red { color: #ffa49d; }
+.jump-fatigue-table-wrap { overflow-x: auto; max-width: 100%; border: 1px solid var(--eqm-border, #303741); border-radius: 8px; }
+.jump-fatigue-table { width: 100%; min-width: 1120px; border-collapse: collapse; font-size: .83rem; }
+.jump-fatigue-table caption { padding: 12px; text-align: left; font-weight: 700; }
+.jump-fatigue-table th, .jump-fatigue-table td { text-align: left; padding: 11px; border-top: 1px solid var(--eqm-border, #303741); vertical-align: top; }
+.jump-fatigue-table thead th { color: var(--eqm-muted, #aab4c2); }
+.jump-fatigue-table tbody th { min-width: 155px; }
+@media (max-width: 600px) {
+  .jump-fatigue { padding: 12px; }
+  .jump-fatigue-inputs, .jump-fatigue-summary { grid-template-columns: 1fr; }
+}

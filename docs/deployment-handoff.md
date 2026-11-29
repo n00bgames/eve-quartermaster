@@ -162,3 +162,7 @@ Deploy matching backend, worker and frontend from `main`; no new migration, depe
 ## Corporation discovery hotfix — v2.4.5
 
 Update matching backend, worker and frontend builds. No new database migration, dependency or ESI scope. An authenticated character's affiliation refresh now ensures its actual corporation has a management ownership row before corporate asset sync. Existing missing entries are repaired by **Refresh corporation links**; EVE reauthorization is not required for this fix. Public metadata-only refresh remains non-enrolling, hidden choices are retained, and corporate analytics still require successful authorized corporate sync evidence. Verify a newly linked corporation appears with its existing eligible token, refresh twice without duplicate rows, and retain hidden corporation settings. Source publication and APK availability do not themselves update a running server.
+
+## Jump Fatigue planner — v2.4.6
+
+Deploy matching backend, worker and frontend version surfaces. This calculator is client-side and requires no new migration, dependency or ESI scope. Plot a route; enter starting blue/red timers and UTC time; verify the plotted hull profile and per-jump schedule. Replot via an alternate and retain entered timers. Earliest/clear-blue strategies, extra waits and mobile timeline scrolling are covered. Inputs are manual, not live character timers; timer waits exclude travel and capacitor recovery. [Guide](jump-fatigue.md).

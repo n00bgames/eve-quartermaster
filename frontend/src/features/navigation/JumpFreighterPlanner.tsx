@@ -18,6 +18,7 @@ import type {
   UedamaScoutStatus,
 } from "../../types/navigation";
 import { JumpAlternatePicker } from "./JumpAlternatePicker";
+import { JumpFatigueCalculator } from "./JumpFatigueCalculator";
 import { droppedReplotWaypoints, orderedReplotConstraints } from "./jumpReplot";
 import { OperationalMap } from "./OperationalMap";
 import "./navigationPanels.css";
@@ -725,6 +726,7 @@ export function JumpFreighterPlanner({
           <span>{replotWarning}</span>
         </div>
       )}
+      <JumpFatigueCalculator route={route} />
       {route && (
         <>
           <div className="gatecheck-summary">

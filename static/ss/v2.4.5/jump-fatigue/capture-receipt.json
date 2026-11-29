@@ -1,0 +1,33 @@
+{
+  "captured_at_utc": "2026-11-29T19:09:03.313060+00:00",
+  "application_version": "2.4.5 plus unreleased jump fatigue calculator",
+  "source_commit": "32a87b248fd874e4678847a79a974f3827d583a5",
+  "source_status": "uncommitted development addition",
+  "method": "Actual JumpFreighterPlanner and JumpFatigueCalculator in headless Microsoft Edge; Vite synthetic route API adapter",
+  "data_provenance": "Synthetic Demo Origin/Mid/Alternate/Destination and distances; no player account, pilot or live ESI data",
+  "limitations": [
+    "Isolated component harness, not authenticated full App bootstrap",
+    "No in-game comparison; manual timers and lower-bound wait schedule",
+    "Full plotter includes synthetic map coordinates and static presentation metric stand-ins"
+  ],
+  "source_sha256": {
+    "frontend/src/features/navigation/JumpFreighterPlanner.tsx": "0bb75db5f5466fc954c78910ff05ba02bc347ec273008ad74b9886156a8dbfd0",
+    "frontend/src/features/navigation/JumpFatigueCalculator.tsx": "270a7054303e1f4c6f6a3cd46f54cd46d5c6f20466ac94595a8d27e207a8b7b0",
+    "frontend/src/features/navigation/jumpFatigue.ts": "105f7e906a25839d3f26f9e98ae79066acf329731a093e12777d9051caf119f5",
+    "frontend/src/features/navigation/jumpFatigue.css": "3582a3bad897b1a7f5e1784174cf071f15ad18ff02968e6060c4c8b321483ffb"
+  },
+  "files": {
+    "jump-fatigue-desktop.png": {
+      "bytes": 114989,
+      "sha256": "326b55f0e2cede3226ccb2be6aa8e5fab515b9d64bad30cc7a3d52eef78818f4"
+    },
+    "jump-fatigue-mobile.png": {
+      "bytes": 107924,
+      "sha256": "286c876e537690dd6f5159873682e15a6be9aa5ffa372ed1f4f55fbc43516b78"
+    },
+    "jump-fatigue-plotter-desktop.png": {
+      "bytes": 648840,
+      "sha256": "8b0f45cdaaa99c6b1471bb5f17dd93913a137ee14fe3a0ad345b3a6c9a9880a3"
+    }
+  }
+}
