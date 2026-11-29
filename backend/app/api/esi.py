@@ -522,7 +522,8 @@ async def apply_character_affiliation(client: EsiClient, db: Session, character:
         corp_row = EveCorporation(corporation_id=character_payload["corporation_id"], name=corp_payload["name"])
         db.add(corp_row)
         db.flush()
-    await apply_corporation_metadata(client, db, corp_row, corp_payload, ensure_owner_row=False)
+    # A linked character's current corporation must be discoverable before its first corporate sync.
+    await apply_corporation_metadata(client, db, corp_row, corp_payload, ensure_owner_row=True)
     character.corporation_id = corp_row.id
     character.alliance_id = corp_row.alliance_id
     character.security_status = character_payload.get("security_status")
@@ -2895,7 +2896,7 @@ async def auth_callback(code: str | None = None, state: str | None = None, db: S
             headers={
                 "Accept": "application/json",
                 "Content-Type": "application/x-www-form-urlencoded",
-                "User-Agent": "eve-quartermaster/2.4.4 (+https://github.com/n00bgames/eve-quartermaster)",
+                "User-Agent": "eve-quartermaster/2.4.5 (+https://github.com/n00bgames/eve-quartermaster)",
             },
         )
     if response.status_code >= 400:

@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/n00bgames/eve-quartermaster"><img alt="Project" src="https://img.shields.io/badge/project-eve--quartermaster-e8b84d?style=for-the-badge"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.4.4-4fb3c7?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.4.5-4fb3c7?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-70c894?style=for-the-badge">
 </p>
 
@@ -23,7 +23,7 @@
 
 EVE Quartermaster is a containerized, database-first EVE Online quartermaster and alliance operations tool. It tracks characters, corporations, assets, blueprints, recipes, skills, standings/contact sync, wallet snapshots, permissions, audit events, and long-term analytics from EVE ESI plus imported SDE data.
 
-The current application/package version is **v2.4.4** (`2.4.4`). This release includes **My Fleet**, Journey hull/fleet insights, PLEX wallet screenshot imports, and a small fighter-tube improvement to the fitting module. Fittings remain in development, with future work to come. Deploy matching API, worker and frontend builds; upgrading from v2.4.2 applies existing migration `0112_journey_analytics_views`, with no new ESI scope. [Version notes](docs/releases/v2.4.4.md) · [Changelog](CHANGELOG.md). Android **versionName 2.4.4 / versionCode 36**: [download the APK](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.4.4/EQM.apk). Coming from before 2.4.1? Also apply migration `0111_local_universe` and run a full SDE import for planet type/radius and stars. Earlier notes: [v2.4.2](docs/releases/v2.4.2.md), [v2.4.1](docs/releases/v2.4.1.md), [v2.4.0](docs/releases/v2.4.md).
+The current application/package version is **v2.4.5** (`2.4.5`). This hotfix restores corporation discovery after linking a pilot or changing corporations; **Refresh corporation links** repairs missing management entries without EVE reauthorization. It also bundles the latest Mining Ledger day/hour drill-down update. [Version notes](docs/releases/v2.4.5.md) · [Changelog](CHANGELOG.md). Android **versionName 2.4.5 / versionCode 37**: [download the APK](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.4.5/EQM.apk). Deploy matching API, worker and frontend builds; no new migration or ESI scope. The fitting module remains in development, with future work to come. Previous release: [v2.4.4](docs/releases/v2.4.4.md).
 
 **CCP HTTP SDE import (v2.4.2):** Choose **CCP SDE API (JSONL)** in Settings and queue a full fetch/import. YAML ZIP remains the default/fallback. [Guide](docs/sde-maintenance.md#ccp-http-sde-source-v242).
 
