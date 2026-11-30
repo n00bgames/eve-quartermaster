@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/n00bgames/eve-quartermaster"><img alt="Project" src="https://img.shields.io/badge/project-eve--quartermaster-e8b84d?style=for-the-badge"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.4.6-4fb3c7?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.4.7-4fb3c7?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-70c894?style=for-the-badge">
 </p>
 
@@ -23,7 +23,11 @@
 
 EVE Quartermaster is a containerized, database-first EVE Online quartermaster and alliance operations tool. It tracks characters, corporations, assets, blueprints, recipes, skills, standings/contact sync, wallet snapshots, permissions, audit events, and long-term analytics from EVE ESI plus imported SDE data.
 
-The current application/package version is **v2.4.6** (`2.4.6`). Navigation’s Jump Capable Ship Plotter now includes a Jump Fatigue calculator with manual blue/red timers, hull reductions and per-jump UTC schedules. [Version notes](docs/releases/v2.4.6.md) · [Changelog](CHANGELOG.md). Android **versionName 2.4.6 / versionCode 38**: [download the APK](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.4.6/EQM.apk). Deploy matching API, worker and frontend builds; no new migration or ESI scope. The fitting module remains in development, with future work to come. Previous release: [v2.4.5](docs/releases/v2.4.5.md).
+The current application/package version is **v2.4.7** (`2.4.7`). Skills now includes an Optimal Attribute Remapper with queue-based savings, implant comparisons and timed cerebral accelerator scenarios. [Version notes](docs/releases/v2.4.7.md) · [Changelog](CHANGELOG.md). Android **versionName 2.4.7 / versionCode 39**: [download the APK](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.4.7/EQM.apk). Deploy matching API, worker and frontend builds; no new migration or mandatory ESI scope. The fitting module remains in development, with future work to come. Previous release: [v2.4.6](docs/releases/v2.4.6.md).
+
+**Optimal Attribute Remapper (v2.4.7):** Analyze a pilot’s remaining queue, compare all 2,885 legal remaps, view +0 through +5 implant scenarios, and simulate a cerebral accelerator with its actual expiry. [Guide](docs/attribute-remapper.md) · [Release notes](docs/releases/v2.4.7.md) · [Gallery/provenance](docs/screenshots.md#optimal-attribute-remapper). Included in this release and Android build 39.
+
+[![Optimal Attribute Remapper — actual synthetic v2.4.7 capture](static/ss/v2.4.7/attribute-remapper/attribute-remapper-desktop.png)](static/ss/v2.4.7/attribute-remapper/attribute-remapper-desktop.png)
 
 **CCP HTTP SDE import (v2.4.2):** Choose **CCP SDE API (JSONL)** in Settings and queue a full fetch/import. YAML ZIP remains the default/fallback. [Guide](docs/sde-maintenance.md#ccp-http-sde-source-v242).
 

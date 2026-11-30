@@ -1,6 +1,18 @@
 # EQM screenshot gallery
 
-**Latest development preview:** [Jump fatigue calculator](#jump-fatigue-calculator), v2.4.6 captured November 29, 2026. **Earlier:** [Mining Ledger day drill-down](#mining-ledger-day-drill-down), captured November 25, 2026 on 2.4.4 plus then-unreleased changes, before the follow-up rollout. **Earlier:** [Fighter tubes](#fighter-tubes), captured November 25, 2026 before the 2.4.4 release. Earlier: [PLEX wallet screenshot import](#plex-wallet-screenshot-import), captured November 24, 2026. Earlier: [Mining Report exports](#mining-report-exports), captured November 19, 2026. Earlier: [zKillboard loss fits in Fittings](#zkillboard-loss-fits-in-fittings), captured November 16, 2026. [v2.4.0 theme gallery](#theme-gallery-for-v240).
+**Latest release capture:** [Optimal Attribute Remapper](#optimal-attribute-remapper), EQM 2.4.7, November 29, 2026. **Previous:** [Jump fatigue calculator](#jump-fatigue-calculator), v2.4.6 captured November 29, 2026. **Earlier:** [Mining Ledger day drill-down](#mining-ledger-day-drill-down), captured November 25, 2026 on 2.4.4 plus then-unreleased changes, before the follow-up rollout. **Earlier:** [Fighter tubes](#fighter-tubes), captured November 25, 2026 before the 2.4.4 release. Earlier: [PLEX wallet screenshot import](#plex-wallet-screenshot-import), captured November 24, 2026. Earlier: [Mining Report exports](#mining-report-exports), captured November 19, 2026. Earlier: [zKillboard loss fits in Fittings](#zkillboard-loss-fits-in-fittings), captured November 16, 2026. [v2.4.0 theme gallery](#theme-gallery-for-v240).
+
+## Optimal Attribute Remapper
+
+**EQM 2.4.7**, captured November 29, 2026 before publication. Actual CharacterSkills and calculator UI in headless Microsoft Edge with synthetic queues, pilots, attributes and implants. The demonstration accelerator uses local CCP SDE values. No real pilot tokens, live private ESI, full App bootstrap or native game test. [Guide](attribute-remapper.md) · [Release notes](releases/v2.4.7.md) · [Receipt](../static/ss/v2.4.7/attribute-remapper/capture-receipt.json).
+
+| Preview | Screenshot |
+| --- | --- |
+| Skills page context | [attribute-remapper-skills-desktop.png](../static/ss/v2.4.7/attribute-remapper/attribute-remapper-skills-desktop.png) |
+| Independent implant remaps and timed accelerator | [attribute-remapper-desktop.png](../static/ss/v2.4.7/attribute-remapper/attribute-remapper-desktop.png) |
+| Phone controls and horizontal table scrolling | [attribute-remapper-mobile.png](../static/ss/v2.4.7/attribute-remapper/attribute-remapper-mobile.png) |
+
+Earlier [2.4.6 development captures](../static/ss/v2.4.6/attribute-remapper/capture-receipt.json) retain their original provenance.
 
 ## Jump fatigue calculator
 

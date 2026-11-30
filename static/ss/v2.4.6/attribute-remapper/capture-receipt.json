@@ -1,0 +1,46 @@
+{
+  "captured_on": "2026-11-29",
+  "application_version": "2.4.6 plus unreleased Attribute Remapper changes",
+  "source_base": "1c13b46cf8468f1ee425d1d4570dda607bbc6b09",
+  "working_tree": "Uncommitted feature changes",
+  "method": "Headless Microsoft Edge / Playwright; actual CharacterSkills page and AttributeRemapper React component with synthetic in-memory API adapter",
+  "data": "Synthetic pilot identities, queues, attributes and implants. Demo accelerator uses local CCP SDE values: Standard Boost 72239, +4 all attributes, 345600 seconds base duration.",
+  "limitations": [
+    "Not full authenticated App bootstrap",
+    "No player tokens or real ESI/private pilot data",
+    "No in-game comparison",
+    "Development captures are not proof of deployment"
+  ],
+  "checks": {
+    "passed": [
+      "Actual Skills page loads the optimizer only on demand and renders active/+0\u2026+5 comparisons",
+      "Effective ESI attributes are split into base and implants without double counting",
+      "SDE accelerator selection applies Biology V duration and changes total training estimates",
+      "Each scenario can display/copy its own optimal map, and Biology duration is editable",
+      "Blank durations and illegal base totals suppress estimates",
+      "390px mobile controls fit; full scenario table scrolls horizontally inside the card",
+      "Pilot controls and ESI snapshots are isolated per character",
+      "Missing skill dogma blocks incomplete-queue recommendations",
+      "Temporary/unknown effective bonuses require verified base values rather than guessing",
+      "Empty queue has no fabricated recommendation"
+    ],
+    "errors": []
+  },
+  "images": [
+    {
+      "filename": "attribute-remapper-desktop.png",
+      "bytes": 247565,
+      "sha256": "3ccff16cd7d8aba6e992bc8906bb65ad8592a9822f29287c3088c2766d7b9114"
+    },
+    {
+      "filename": "attribute-remapper-mobile.png",
+      "bytes": 203562,
+      "sha256": "5ea641ebd9de854c0bb8a2564570d8359863dd2eb76259420165f1b9eefbc6f7"
+    },
+    {
+      "filename": "attribute-remapper-skills-desktop.png",
+      "bytes": 365926,
+      "sha256": "23775b4af3b443f2bb8d6918a1344153bf2cfd8ce1badbeafa2c0cb5dd002d42"
+    }
+  ]
+}

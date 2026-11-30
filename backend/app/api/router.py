@@ -26,6 +26,7 @@ from app.api.database_admin import router as database_admin_router
 from app.api.context import router as context_router
 from app.api.corporations import router as corporations_router
 from app.api.esi import router as esi_router
+from app.api.attribute_remap import router as attribute_remap_router
 from app.api.events import router as events_router
 from app.api.financial_analytics import router as financial_analytics_router
 from app.api.character_standings import router as character_standings_router
@@ -111,6 +112,7 @@ api_router.include_router(research_projects_router)
 api_router.include_router(recruiting_router)
 api_router.include_router(sde_router)
 api_router.include_router(esi_router)
+api_router.include_router(attribute_remap_router)
 api_router.include_router(character_standings_router)
 api_router.include_router(doctrines_router)
 api_router.include_router(skill_plans_router)

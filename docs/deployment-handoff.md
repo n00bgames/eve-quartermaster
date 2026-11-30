@@ -166,3 +166,7 @@ Update matching backend, worker and frontend builds. No new database migration, 
 ## Jump Fatigue planner — v2.4.6
 
 Deploy matching backend, worker and frontend version surfaces. This calculator is client-side and requires no new migration, dependency or ESI scope. Plot a route; enter starting blue/red timers and UTC time; verify the plotted hull profile and per-jump schedule. Replot via an alternate and retain entered timers. Earliest/clear-blue strategies, extra waits and mobile timeline scrolling are covered. Inputs are manual, not live character timers; timer waits exclude travel and capacitor recovery. [Guide](jump-fatigue.md).
+
+## Optimal Attribute Remapper — v2.4.7
+
+Deploy matching backend/worker/frontend and Android build 39 version surfaces. The new protected POST `/api/esi/character-skills/{token_id}/remap-input` reads live ESI attributes, skills, queue and optional active-clone implants; imported SDE supplies ranks, primary/secondary attributes, implant bonuses and the timed accelerator catalog. No new migration, dependency or mandatory scope. Automatic implants use the existing optional implant scope. Verify endpoint registration, anonymous rejection, a permitted pilot's on-demand snapshot, all seven implant scenarios, base-total validation, timed accelerator expiry, copy values and phone table scrolling. Ambiguous effective/base splits require manual verification. No game-writing ESI calls. [Guide](attribute-remapper.md).

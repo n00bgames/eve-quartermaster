@@ -18,8 +18,8 @@ android {
         applicationId = "app.evequartermaster.mobile"
         minSdk = 26
         targetSdk = targetSdkVersion
-        versionCode = 38
-        versionName = "2.4.6"
+        versionCode = 39
+        versionName = "2.4.7"
         buildConfigField "String", "EQM_URL", "\"${eqmUrl}\""
     }
 }

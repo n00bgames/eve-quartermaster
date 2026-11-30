@@ -6,6 +6,13 @@ Version sections are written as user-facing release notes first, with implementa
 
 ## [Unreleased]
 
+## [2.4.7] - 2026-11-29
+
+- Skills: Optimal Attribute Remapper evaluates all 2,885 legal allocations for the remaining ESI queue, with estimated time saved, availability and copyable base values. [Guide](docs/attribute-remapper.md).
+- Independently optimize current implants and full +0…+5 sets. Add SDE cerebral accelerators, Biology and editable time remaining; boost expiry is simulated during training.
+- Account for partial active levels, completed entries and repeated skill levels. Invalid/missing metadata and ambiguous effective/base attribute splits suppress recommendations. Analysis is read-only in EVE; stated continuous-training and single-remap assumptions apply.
+- Fresh Android **2.4.7 APK / versionCode 39**, with matching application, API, export and user-agent versions. Deploy matching API/frontend. No new migration, dependency or mandatory ESI scope; automatic implants use the existing optional implant scope. The fitting module remains in development, with future work to come.
+
 ## [2.4.6] - 2026-11-29
 
 - Jump plotter: integrated manual Jump Fatigue calculator with hull reductions, starting timers, UTC schedules, extra waits, per-leg timeline and timer preservation across replots. [Guide](docs/jump-fatigue.md).

@@ -1,0 +1,30 @@
+.skill-profiles:has(.attribute-remapper-body) { max-height:none; overflow:visible; }
+.attribute-remapper { min-width:0; margin-top:12px; border-top:1px solid var(--eqm-border, #303741); padding-top:10px; }
+.attribute-remapper-heading,.attribute-remapper-snapshot { display:flex; flex-wrap:wrap; align-items:center; gap:10px; justify-content:space-between; }
+.attribute-remapper-heading button { display:inline-flex; gap:7px; align-items:center; }
+.attribute-remapper-body { display:grid; gap:12px; padding-top:12px; min-width:0; }
+.attribute-remapper-body p { margin:0; line-height:1.55; }
+.attribute-remapper-note,.attribute-remapper-snapshot { font-size:.85rem; opacity:.85; }
+.attribute-remapper-scroll { overflow-x:auto; max-width:100%; border:1px solid var(--eqm-border, #303741); border-radius:8px; }
+.attribute-remapper table { width:100%; border-collapse:collapse; font-size:.87rem; }
+.attribute-remapper th,.attribute-remapper td { padding:9px 11px; text-align:left; border-bottom:1px solid var(--eqm-border, #303741); white-space:nowrap; }
+.attribute-remapper th { position:static; }
+.attribute-remapper th { font-weight:600; }
+.attribute-remapper input[type=number] { width:90px; min-width:70px; }
+.attribute-remapper-confirm { display:flex; align-items:center; gap:9px; font-size:.88rem; }
+.attribute-remapper-confirm input { flex:0 0 auto; width:auto; }
+.attribute-remapper-controls { display:flex; flex-wrap:wrap; gap:12px; }
+.attribute-remapper-controls label { display:grid; gap:6px; font-size:.86rem; flex:1 1 150px; min-width:0; }
+.attribute-remapper-controls select { width:100%; max-width:100%; }
+.attribute-remapper-controls input[type=number] { width:100%; }
+.attribute-remapper-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.attribute-remapper-metrics>div,.attribute-remapper-values>div { display:grid; gap:5px; padding:12px; border:1px solid var(--eqm-border, #303741); border-radius:8px; min-width:0; }
+.attribute-remapper-metrics small,.attribute-remapper-values small { opacity:.8; font-size:.8rem; }
+.attribute-remapper-values { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
+.attribute-remapper-values strong { font-size:1.65rem; }
+.attribute-remapper-selected { background:color-mix(in srgb,var(--eqm-accent,#4fb3c7) 13%,transparent); }
+@media(max-width:760px) {
+  .attribute-remapper-metrics,.attribute-remapper-values { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .attribute-remapper .section-heading { flex-wrap:wrap; }
+  .attribute-remapper-controls { display:grid; grid-template-columns:minmax(0,1fr); }
+}

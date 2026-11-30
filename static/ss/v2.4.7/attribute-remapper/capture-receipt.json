@@ -1,0 +1,38 @@
+{
+  "captured_at_utc": "2026-11-30T04:44:02.968973+00:00",
+  "application_version": "2.4.7 release candidate",
+  "source_commit": "1c13b46cf8468f1ee425d1d4570dda607bbc6b09",
+  "source_status": "uncommitted versioned release candidate",
+  "method": "Actual CharacterSkills and AttributeRemapper in headless Microsoft Edge with synthetic in-memory API adapter",
+  "data_provenance": "Synthetic Demo Capsuleer/Explorer, queues, SP, attributes and implants. Demo accelerator uses local CCP SDE 72239: +4 all attributes, 345600 seconds base duration.",
+  "limitations": [
+    "Isolated actual Skills page, not full authenticated App",
+    "No real pilot tokens or private ESI responses",
+    "Single immediate remap, fixed clone/implant/one-accelerator assumptions",
+    "No in-game remap or device runtime comparison"
+  ],
+  "source_sha256": {
+    "frontend/src/features/characters/CharacterSkills.tsx": "80e86d0daa0d307d8b8bd365f43e7eb967c563e7b60dfc05384db728df82a784",
+    "frontend/src/features/characters/AttributeRemapper.tsx": "f65943bcd1ef1d66f22262837a187204bace8b7661e3de740900fec11519d929",
+    "frontend/src/features/characters/attributeRemap.ts": "ed0aef27208309a2a8eba769cfd6ca4118caf6be746e2f92334a9cbcf91d0f59",
+    "frontend/src/features/characters/attributeRemap.css": "081e72dcf8649cebc855527a62a9a8f42ec33001a0072ca5e78523a5fa9928bb",
+    "backend/app/api/attribute_remap.py": "10ca612f95d2845c3437ae611de11def50bbd08e1594b810484bcca651f14bf6",
+    "backend/app/services/attribute_remap.py": "2d7d226782dce9efc5cb7d2adec4e62469f043a7eba43b9149a526011640ea4e",
+    "frontend/src/version.ts": "95d10688ebc54d81fff05550e77a57ea0613d0683fbc2f66f499a5f8ede4fa37",
+    "frontend/package.json": "3589b0d617dca294326721213050efc1770b5d73d1f762f83b5562187c3eac53"
+  },
+  "files": {
+    "attribute-remapper-desktop.png": {
+      "bytes": 247565,
+      "sha256": "3ccff16cd7d8aba6e992bc8906bb65ad8592a9822f29287c3088c2766d7b9114"
+    },
+    "attribute-remapper-mobile.png": {
+      "bytes": 203562,
+      "sha256": "5ea641ebd9de854c0bb8a2564570d8359863dd2eb76259420165f1b9eefbc6f7"
+    },
+    "attribute-remapper-skills-desktop.png": {
+      "bytes": 365156,
+      "sha256": "3a56dd5ed87a435b3fbff925e871443d61064f93dbe08c87f91b30dda0838756"
+    }
+  }
+}
