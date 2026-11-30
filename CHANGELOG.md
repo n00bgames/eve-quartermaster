@@ -6,6 +6,11 @@ Version sections are written as user-facing release notes first, with implementa
 
 ## [Unreleased]
 
+## [2.4.9] - 2026-11-30
+
+- HyperNet item history: open a new offer prefilled with the opened bid’s item, recorded spend and location. Values remain editable, no other losses are added, and saving remains explicit. Seller-detail history preserves acquisition cost and quantity.
+- Matching application/API/export versions and fresh Android 2.4.9 / build 41. No new migration, dependency or scope. Fitting remains in development.
+
 - Header calendar widget: hover to rotate through up to five permitted future scheduled events every four seconds; mouse leave restores the nearest event. Previous/next controls support touch and keyboard, focus pauses rotation, and reduced-motion settings disable automatic rotation. The existing event briefing stays linked to the displayed card. No schema change.
 
 ## [2.4.8] - 2026-11-30

@@ -1,0 +1,34 @@
+{
+  "captured_at_utc": "2026-11-30T17:22:39.718535+00:00",
+  "application_version": "2.4.9",
+  "source_commit": "d259bc82011442a16c744d51a52258b75c0e31a9",
+  "source_status": "uncommitted release candidate",
+  "method": "Actual HyperNetTrackerPage, history dialog and offer form in headless Edge",
+  "data_provenance": "Synthetic pilots, bids, prices and locations; in-memory API adapter",
+  "limitations": [
+    "Not the full authenticated App",
+    "No private ESI or in-game operation",
+    "No physical Android device test"
+  ],
+  "source_sha256": {
+    "frontend/src/types/hypernet.ts": "2b0de522be798538339d96289695ba1b0a6d6a1ca7347cb133e3dd465d682ced",
+    "frontend/src/features/hypernet/hypernet.css": "05868b25ca7c274355136c0e6c00a529597848f12990c385e7c36f446b037a65",
+    "frontend/src/features/hypernet/HyperNetItemBidHistory.tsx": "ec9913ee1e8fff1365cad7e4d3511a5dd279a23e336c852ea424fdb3e68cdb29",
+    "frontend/src/features/hypernet/HyperNetOfferForm.tsx": "73f3a3588d26f8ba74430cb731eb5e0c147404486d16e752373f7b66a63b5759",
+    "frontend/src/features/hypernet/HyperNetTrackerPage.tsx": "47c9095a9f4744b5abad3dfaf03b8ea0782916a419d3421cb85071765284574b"
+  },
+  "files": {
+    "history-desktop.png": {
+      "bytes": 327274,
+      "sha256": "839e0e513250d1fc371d9553cee95dac2018e9e42cd3075779024c6afa1afa07"
+    },
+    "history-mobile.png": {
+      "bytes": 87000,
+      "sha256": "5cd68351fadf4b70d707319ba288e691f0bfc22d4a1e1a61d3b5f24491ea08e1"
+    },
+    "offer-prefilled-desktop.png": {
+      "bytes": 217561,
+      "sha256": "9e25d8c3212c9cf054a77a25d3262d13f1f999b5db18160c70b035bf447e1b17"
+    }
+  }
+}

@@ -182,3 +182,8 @@ Calendar imports require the optional `esi-calendar.read_calendar_events.v1` sco
 ## Header event carousel — follow-up after 2.4.8
 
 Deploy matching API and frontend (normal updater also rebuilds worker). No migration, dependency, mandatory scope, version bump, tag or APK is introduced by this follow-up. The new authenticated `GET /api/events/upcoming` returns at most five future scheduled events after current audience/section/source visibility checks. Keep `/events/next` compatibility. Verify anonymous 401, exact health revision and the served compiled assets. [Behavior](event-carousel.md). User requested immediate source publication/deployment; formal numbered release notes belong to the next version.
+
+
+## HyperNet history planning — v2.4.9
+
+Deploy matching API/worker/frontend version surfaces, Android build 41. No new migration, dependency or ESI scope; schema remains 0113. Verify the history footer opens a new draft with the opened record’s type ID, spend and location, and cancellation clears the seed. Include the previously deployed header carousel in this numbered release. [Workflow](hypernet-history-planning.md).

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { ModuleFinder } from "../../components/ModuleFinder";
 import { matchesSearchTerms } from "../../lib/search";
-import type { ApiClient, HyperNetMeta, HyperNetOffer, HyperNetParticipation, HyperNetSummary } from "../../types/hypernet";
+import type { ApiClient, HyperNetMeta, HyperNetOffer, HyperNetOfferPrefill, HyperNetParticipation, HyperNetSummary } from "../../types/hypernet";
 import { HyperNetItemBidHistory } from "./HyperNetItemBidHistory";
 import { HyperNetAnalytics } from "./HyperNetAnalytics";
 import { HyperNetPauseControls } from "./HyperNetPauseControls";
@@ -53,7 +53,8 @@ export function HyperNetTrackerPage({ api }: { api: ApiClient }) {
   const [summary, setSummary] = useState<HyperNetSummary | null>(null);
   const [offers, setOffers] = useState<HyperNetOffer[]>([]);
   const [participations, setParticipations] = useState<HyperNetParticipation[]>([]);
-  const [historyItem, setHistoryItem] = useState<{ type_id: number; name: string } | null>(null);
+  const [historyItem, setHistoryItem] = useState<HyperNetOfferPrefill | null>(null);
+  const [offerPrefill, setOfferPrefill] = useState<HyperNetOfferPrefill | undefined>();
   const [selected, setSelected] = useState<HyperNetOffer | null>(null);
   const [status, setStatus] = useState("active");
   const [bidOutcome, setBidOutcome] = useState("all");
@@ -65,7 +66,8 @@ export function HyperNetTrackerPage({ api }: { api: ApiClient }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const navigate = useCallback((path = "hypernet") => {
+  const navigate = useCallback((path = "hypernet", prefill?: HyperNetOfferPrefill) => {
+    setOfferPrefill(path === "hypernet/new" ? prefill : undefined);
     window.location.hash = path;
     setRoute(routeFromHash());
   }, []);
@@ -112,7 +114,11 @@ export function HyperNetTrackerPage({ api }: { api: ApiClient }) {
   }, [api]);
 
   useEffect(() => {
-    const sync = () => setRoute(routeFromHash());
+    const sync = () => {
+      const next = routeFromHash();
+      if (next.kind !== "new") setOfferPrefill(undefined);
+      setRoute(next);
+    };
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
   }, []);
@@ -150,9 +156,11 @@ export function HyperNetTrackerPage({ api }: { api: ApiClient }) {
   const visibleCount = (showSelling ? sortedOffers.length : 0) + (showBidding ? sortedParticipations.length : 0);
   const totalCount = (showSelling ? offers.length : 0) + (showBidding ? participations.length : 0);
 
-  const itemHistory = historyItem && <HyperNetItemBidHistory key={historyItem.type_id} api={api} item={historyItem} characters={meta?.filter_characters ?? meta?.seller_characters ?? []} initialCharacterId={characterId} onClose={() => setHistoryItem(null)} />;
-
   const canRecord = Boolean(meta && recordingCharacters(meta).length && !hypernetPaused(meta.pause, characterId ? Number(characterId) : undefined));
+  const itemHistory = historyItem && <HyperNetItemBidHistory key={historyItem.sourceLabel} api={api} item={historyItem.item} characters={meta?.filter_characters ?? meta?.seller_characters ?? []} initialCharacterId={characterId} prefill={historyItem} canPlan={canRecord} onPlan={() => { setHistoryItem(null); navigate("hypernet/new", historyItem); }} onClose={() => setHistoryItem(null)} />;
+  const openBidHistory = (bid: HyperNetParticipation) => setHistoryItem({
+    item: bid.item, location: bid.location, acquisitionCost: bid.total_spent, sourceLabel: `bid #${bid.id}`,
+  });
   const pauseControls = <HyperNetPauseControls api={api} value={meta?.pause} disabled={busy} onChanged={pause => setMeta(old => old ? { ...old, pause } : old)} />;
   const pauseNotice = meta?.pause && (meta.pause.account_paused || (characterId ? hypernetPaused(meta.pause, Number(characterId)) : meta.pause.characters.length > 0 && meta.pause.characters.every(row => row.effective_paused)))
     ? <div className="mini-alert" role="status">HyperNet is temporarily paused in EQM for {meta.pause.account_paused ? "your account" : characterId ? "this character" : "all your characters"}. New bids and offers are disabled. Existing records and outcome updates remain available.</div> : null;
@@ -168,7 +176,7 @@ export function HyperNetTrackerPage({ api }: { api: ApiClient }) {
           : "Link an EVE character with an active ESI token before adding bids or offers.";
       content = <section className="panel"><p>{message}</p><button type="button" onClick={() => navigate()}>Back to HyperNet history</button></section>;
     } else if (route.kind === "new") {
-      content = <HyperNetOfferForm api={api} meta={meta} onCancel={() => navigate()} onSaved={(offer) => { setSelected(offer); navigate(`hypernet/offers/${offer.id}`); }} />;
+      content = <HyperNetOfferForm api={api} meta={meta} prefill={offerPrefill} onCancel={() => navigate()} onSaved={(offer) => { setSelected(offer); navigate(`hypernet/offers/${offer.id}`); }} />;
     } else {
       content = <HyperNetParticipationForm api={api} meta={meta} onCancel={() => navigate()} onSaved={() => { setSide((current) => current === "combined" ? "combined" : "buyer"); navigate(); }} />;
     }
@@ -179,7 +187,7 @@ export function HyperNetTrackerPage({ api }: { api: ApiClient }) {
     const bid = participations.find((row) => row.id === route.id);
     return meta && bid ? <HyperNetParticipationForm api={api} meta={meta} bid={bid} onCancel={() => navigate()} onSaved={() => { setSide((current) => current === "combined" ? "combined" : "buyer"); navigate(); }} /> : <section className="panel"><p className="muted">Loading HyperNet bid…</p>{error && <div className="mini-alert">{error}</div>}</section>;
   }
-  if (route.kind === "detail") return selected?.id === route.id ? <>{itemHistory}<HyperNetOfferDetail onItemHistory={() => setHistoryItem(selected.item)} api={api} offer={selected} onBack={() => navigate()} onChanged={(offer) => { setSelected(offer); void loadBoard(); }} /></> : <section className="panel"><p className="muted">Loading HyperNet offer…</p>{error && <div className="mini-alert">{error}</div>}</section>;
+  if (route.kind === "detail") return selected?.id === route.id ? <>{itemHistory}<HyperNetOfferDetail onItemHistory={() => setHistoryItem({ item: selected.item, location: selected.location, acquisitionCost: selected.acquisition_cost, quantity: selected.quantity, sourceLabel: `offer #${selected.id}` })} api={api} offer={selected} onBack={() => navigate()} onChanged={(offer) => { setSelected(offer); void loadBoard(); }} /></> : <section className="panel"><p className="muted">Loading HyperNet offer…</p>{error && <div className="mini-alert">{error}</div>}</section>;
 
   return <LayoutRegion region="hyper-net-tracker" className="hypernet-page">
     {itemHistory}
@@ -246,7 +254,7 @@ export function HyperNetTrackerPage({ api }: { api: ApiClient }) {
       {side === "combined" && <h4 className="hypernet-activity-heading">Selling · {sortedOffers.length} offers</h4>}
       {showSelling && (mode === "cards" ? <div className="hypernet-offer-grid">{sortedOffers.map((offer) => <OfferCard key={offer.id} offer={offer} onOpen={() => navigate(`hypernet/offers/${offer.id}`)} />)}</div> : <div className="table-scroll"><table className="hypernet-table"><thead><tr><th>Offer</th><th>Status</th><th>Progress</th><th>Gross</th><th>Core cost</th><th>Profit/result</th><th>Remaining</th></tr></thead><tbody>{sortedOffers.map((offer) => <tr key={offer.id} onClick={() => navigate(`hypernet/offers/${offer.id}`)}><td><strong><EveItemName name={offer.item.name} typeId={offer.item.type_id}/></strong><small>{offer.seller.name} · {offer.location.name}</small></td><td><Status value={offer.status} />{offer.market_sale && <span className="hypernet-status hypernet-status-market-sold">Market sold</span>}</td><td>{offer.nodes_sold}/{offer.total_nodes}<small>{offer.organic_nodes_sold} organic · {offer.seller_owned_nodes} seeded</small></td><td>{formatIsk(offer.total_offer_price, true)}</td><td>{formatIsk(offer.calculations.financials.hypercore_cost, true)}</td><td className={profitClass(offer.market_sale?.lifecycle_profit ?? offer.final_profit ?? offer.calculations.financials.profit)}>{formatIsk(offer.market_sale?.lifecycle_profit ?? offer.final_profit ?? offer.calculations.financials.profit, true)}</td><td>{["active", "awaiting_reconciliation"].includes(offer.status) ? countdown(offer.remaining_seconds) : "—"}</td></tr>)}</tbody></table></div>)}
       {side === "combined" && <h4 className="hypernet-activity-heading">Bidding · {sortedParticipations.length} bids</h4>}
-      {showBidding && (mode === "cards" ? <div className="hypernet-offer-grid">{sortedParticipations.map((bid) => <article className="hypernet-bid-card" key={bid.id}><div className="hypernet-offer-card-heading"><img src={hypernetItemIcon(bid.item)} alt="" /><span><strong><EveItemName name={bid.item.name} typeId={bid.item.type_id}/></strong><small>{bid.character.name} · seller {bid.seller_name}</small></span><Status value={bid.outcome} refunded={bid.outcome === "expired"} /></div><div className="hypernet-offer-stats"><span><strong>{bid.nodes_purchased}/{bid.total_nodes}</strong> nodes</span><span><strong>{bid.win_probability_percent.toFixed(2)}%</strong> odds</span><span><strong>{formatIsk(bid.node_price, true)}</strong> each</span><span><strong>{formatIsk(bid.total_spent, true)}</strong> {bid.outcome === "expired" ? "refunded" : "spent"}</span></div><div className="hypernet-offer-economics"><span><small>Location</small><strong>{bid.location.name}</strong></span><span><small>{bid.outcome === "pending" ? "At risk" : "Result"}</small><strong className={bid.outcome === "expired" ? "hypernet-neutral" : profitClass(bid.profit_loss ?? -bid.total_spent)}>{formatIsk(bid.profit_loss ?? -bid.total_spent, true)}</strong></span><span><small>Purchased</small><strong>{new Date(bid.created_at).toLocaleDateString()}</strong></span></div><div className="button-row"><button type="button" onClick={() => setHistoryItem(bid.item)}><History size={16} /> Item bid history</button><button type="button" onClick={() => navigate(`hypernet/bids/${bid.id}/edit`)}><Pencil size={16} /> Edit</button>{bid.outcome === "pending" && <><button type="button" onClick={() => void resolveBid(bid, "expired")}><Clock3 size={16} /> Mark expired / refunded</button><button type="button" onClick={() => void resolveBid(bid, "lost")}><XCircle size={16} /> Mark lost</button><button type="button" onClick={() => void resolveBid(bid, "won")}><Trophy size={16} /> Mark won</button></>}</div></article>)}</div> : <div className="table-scroll"><table className="hypernet-table"><thead><tr><th>Bid</th><th>Outcome</th><th>Nodes / odds</th><th>Spent</th><th>Item value</th><th>Result</th><th></th></tr></thead><tbody>{sortedParticipations.map((bid) => <tr key={bid.id}><td><strong><EveItemName name={bid.item.name} typeId={bid.item.type_id}/></strong><small>{bid.character.name} · {bid.seller_name}</small></td><td><Status value={bid.outcome} refunded={bid.outcome === "expired"} /></td><td>{bid.nodes_purchased}/{bid.total_nodes}<small>{bid.win_probability_percent.toFixed(2)}%</small></td><td>{formatIsk(bid.total_spent, true)}{bid.outcome === "expired" && <small>Refunded in full</small>}</td><td>{formatIsk(bid.item_value_at_completion, true)}</td><td className={bid.outcome === "expired" ? "hypernet-neutral" : profitClass(bid.profit_loss)}>{formatIsk(bid.profit_loss, true)}</td><td><button type="button" onClick={() => setHistoryItem(bid.item)}><History size={16} /> Item bid history</button><button type="button" onClick={() => navigate(`hypernet/bids/${bid.id}/edit`)}><Pencil size={16} /> Edit</button></td></tr>)}</tbody></table></div>)}
+      {showBidding && (mode === "cards" ? <div className="hypernet-offer-grid">{sortedParticipations.map((bid) => <article className="hypernet-bid-card" key={bid.id}><div className="hypernet-offer-card-heading"><img src={hypernetItemIcon(bid.item)} alt="" /><span><strong><EveItemName name={bid.item.name} typeId={bid.item.type_id}/></strong><small>{bid.character.name} · seller {bid.seller_name}</small></span><Status value={bid.outcome} refunded={bid.outcome === "expired"} /></div><div className="hypernet-offer-stats"><span><strong>{bid.nodes_purchased}/{bid.total_nodes}</strong> nodes</span><span><strong>{bid.win_probability_percent.toFixed(2)}%</strong> odds</span><span><strong>{formatIsk(bid.node_price, true)}</strong> each</span><span><strong>{formatIsk(bid.total_spent, true)}</strong> {bid.outcome === "expired" ? "refunded" : "spent"}</span></div><div className="hypernet-offer-economics"><span><small>Location</small><strong>{bid.location.name}</strong></span><span><small>{bid.outcome === "pending" ? "At risk" : "Result"}</small><strong className={bid.outcome === "expired" ? "hypernet-neutral" : profitClass(bid.profit_loss ?? -bid.total_spent)}>{formatIsk(bid.profit_loss ?? -bid.total_spent, true)}</strong></span><span><small>Purchased</small><strong>{new Date(bid.created_at).toLocaleDateString()}</strong></span></div><div className="button-row"><button type="button" onClick={() => openBidHistory(bid)}><History size={16} /> Item bid history</button><button type="button" onClick={() => navigate(`hypernet/bids/${bid.id}/edit`)}><Pencil size={16} /> Edit</button>{bid.outcome === "pending" && <><button type="button" onClick={() => void resolveBid(bid, "expired")}><Clock3 size={16} /> Mark expired / refunded</button><button type="button" onClick={() => void resolveBid(bid, "lost")}><XCircle size={16} /> Mark lost</button><button type="button" onClick={() => void resolveBid(bid, "won")}><Trophy size={16} /> Mark won</button></>}</div></article>)}</div> : <div className="table-scroll"><table className="hypernet-table"><thead><tr><th>Bid</th><th>Outcome</th><th>Nodes / odds</th><th>Spent</th><th>Item value</th><th>Result</th><th></th></tr></thead><tbody>{sortedParticipations.map((bid) => <tr key={bid.id}><td><strong><EveItemName name={bid.item.name} typeId={bid.item.type_id}/></strong><small>{bid.character.name} · {bid.seller_name}</small></td><td><Status value={bid.outcome} refunded={bid.outcome === "expired"} /></td><td>{bid.nodes_purchased}/{bid.total_nodes}<small>{bid.win_probability_percent.toFixed(2)}%</small></td><td>{formatIsk(bid.total_spent, true)}{bid.outcome === "expired" && <small>Refunded in full</small>}</td><td>{formatIsk(bid.item_value_at_completion, true)}</td><td className={bid.outcome === "expired" ? "hypernet-neutral" : profitClass(bid.profit_loss)}>{formatIsk(bid.profit_loss, true)}</td><td><button type="button" onClick={() => openBidHistory(bid)}><History size={16} /> Item bid history</button><button type="button" onClick={() => navigate(`hypernet/bids/${bid.id}/edit`)}><Pencil size={16} /> Edit</button></td></tr>)}</tbody></table></div>)}
       {visibleCount === 0 && !busy && <div className="hypernet-empty"><Calculator size={28} /><strong>No matching HyperNet records</strong><p>{pauseNotice ? "New bids and offers are paused. You can resume them using the pause controls above." : side === "combined" ? "Adjust the filters, plan an offer, or record a bid." : side === "seller" ? "Plan an offer or record one already running in EVE." : "Record nodes purchased on another pilot’s offer."}</p><button type="button" disabled={!canRecord} onClick={() => navigate(side === "seller" ? "hypernet/new" : "hypernet/bids/new")}><Plus size={17} /> Add first record</button></div>}
     </section>
     {showSelling && summary?.node_positions && <HyperNetNodeResearch summary={summary.node_positions} />}

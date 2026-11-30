@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/n00bgames/eve-quartermaster"><img alt="Project" src="https://img.shields.io/badge/project-eve--quartermaster-e8b84d?style=for-the-badge"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.4.8-4fb3c7?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.4.9-4fb3c7?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-70c894?style=for-the-badge">
 </p>
 
@@ -23,7 +23,12 @@
 
 EVE Quartermaster is a containerized, database-first EVE Online quartermaster and alliance operations tool. It tracks characters, corporations, assets, blueprints, recipes, skills, standings/contact sync, wallet snapshots, permissions, audit events, and long-term analytics from EVE ESI plus imported SDE data.
 
-The current application/package version is **v2.4.8** (`2.4.8`). Opt-in notifications now cover private undocked rules, structure timers, calendar reminders and PMs; the calendar adds selective read-only ESI imports; Structures adds moon-drill calendar planning and the next event leads the header. [Version notes](docs/releases/v2.4.8.md) · [Setup](docs/notification-delivery.md) · [Changelog](CHANGELOG.md). Android **versionName 2.4.8 / versionCode 40**: [download the APK](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.4.8/EQM.apk). Apply migration 0113 and matching API/worker/frontend. SMTP needs setup; browser notifications require HTTPS, permission and an open tab. Closed-browser Web Push is planned. The fitting module remains in development, with future work to come. Previous release: [v2.4.7](docs/releases/v2.4.7.md).
+The current application/package version is **v2.4.9** (`2.4.9`). HyperNet item history can open a new offer prefilled with the item, price paid and location; the header carousel browses up to five scheduled events. [Version notes](docs/releases/v2.4.9.md) · [HyperNet workflow](docs/hypernet-history-planning.md) · [Changelog](CHANGELOG.md). Android **versionName 2.4.9 / versionCode 41**: [download the APK](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.4.9/EQM.apk). Deploy matching API/worker/frontend; no new migration beyond 0113. The fitting module remains in development, with future work to come. Previous release: [v2.4.8](docs/releases/v2.4.8.md).
+
+**HyperNet planning from history (v2.4.9):** actual synthetic UI capture.
+
+![HyperNet prefilled offer planning](static/ss/v2.4.9/hypernet-prefill/history-desktop.png)
+
 
 **Notifications and moon-drill planning (v2.4.8):** [Notification setup](docs/notification-delivery.md) · [Moon scheduling](docs/moon-drill-scheduling.md). Actual synthetic feature previews:
 

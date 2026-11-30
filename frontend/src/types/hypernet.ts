@@ -116,6 +116,14 @@ export type HyperNetOffer = {
   updated_at: string;
 };
 
+export type HyperNetOfferPrefill = {
+  item: Pick<HyperNetOffer["item"], "type_id" | "name">;
+  location: HyperNetOffer["location"];
+  acquisitionCost: number;
+  sourceLabel: string;
+  quantity?: number;
+};
+
 export type HyperNetSummary = {
   seller_outcomes: {
     retained_items: number;

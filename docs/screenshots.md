@@ -1,5 +1,16 @@
 # EQM screenshot gallery
 
+## HyperNet planning from item history — EQM 2.4.9
+
+Actual React tracker, history dialog and offer form with synthetic records in headless Microsoft Edge. No private account, full authenticated App or EVE writes are shown. [Receipt](../static/ss/v2.4.9/hypernet-prefill/capture-receipt.json).
+
+| View | Capture |
+| --- | --- |
+| History footer action and source cost | [Desktop](../static/ss/v2.4.9/hypernet-prefill/history-desktop.png) |
+| New editable offer with three prefilled fields | [Desktop](../static/ss/v2.4.9/hypernet-prefill/offer-prefilled-desktop.png) |
+| History footer on a phone | [Mobile](../static/ss/v2.4.9/hypernet-prefill/history-mobile.png) |
+
+
 ## Event carousel — next-release preview after 2.4.8
 
 Actual NextEventBadge React component and shared theme/header styles in headless Microsoft Edge, with synthetic scheduled events and an in-memory API adapter. Isolated component harness, not a full authenticated App or private player data. Hover timing, keyboard/touch navigation, refresh errors, reduced motion, all seven templates and mobile width tested. [Source and checksum receipt](../static/ss/v2.4.8/event-carousel/capture-receipt.json).

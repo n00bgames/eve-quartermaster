@@ -1,12 +1,12 @@
 import {EveItemName} from "../clientLinks/EveClientLinks";
 import { useEffect, useRef, useState } from "react";
-import type { ApiClient, HyperNetItemBidHistory as ItemHistory, HyperNetMeta } from "../../types/hypernet";
+import type { ApiClient, HyperNetItemBidHistory as ItemHistory, HyperNetMeta, HyperNetOfferPrefill } from "../../types/hypernet";
 import { formatIsk, hypernetItemIcon, profitClass } from "./hypernetPresentation";
 
-export function HyperNetItemBidHistory({ api, item, characters, initialCharacterId, onClose }: {
+export function HyperNetItemBidHistory({ api, item, characters, initialCharacterId, prefill, canPlan, onPlan, onClose }: {
   api: ApiClient; item: { type_id: number; name: string };
   characters: NonNullable<HyperNetMeta["filter_characters"]>;
-  initialCharacterId: string; onClose: () => void;
+  initialCharacterId: string; prefill: HyperNetOfferPrefill; canPlan: boolean; onPlan: () => void; onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [characterId, setCharacterId] = useState(initialCharacterId);
@@ -52,5 +52,11 @@ export function HyperNetItemBidHistory({ api, item, characters, initialCharacter
         <div className="button-row"><button type="button" disabled={offset === 0} onClick={() => { setData(null); setOffset(Math.max(0, offset - 50)); }}>Previous</button><span>{offset + 1}–{Math.min(offset + data.history.length, stats.total_bids)} of {stats.total_bids} bids</span><button type="button" disabled={offset + data.history.length >= stats.total_bids} onClick={() => { setData(null); setOffset(offset + 50); }}>Next</button></div>
       </>}
     </>}
+    <footer className="hypernet-history-plan">
+      <p>Based on the opened {prefill.sourceLabel}: <strong>{prefill.item.name}</strong> · {formatIsk(prefill.acquisitionCost)} paid · {prefill.location.name || "No location recorded"}.</p>
+      <p className="muted">Uses this record’s cost, without adding other bids. The new offer opens for review before saving.</p>
+      <div className="button-row"><button type="button" disabled={!canPlan} onClick={onPlan}>Plan Or Record Item Based Off This Item</button></div>
+      {!canPlan && <small className="muted">Resume HyperNet for an eligible linked character to plan or record an offer.</small>}
+    </footer>
   </dialog>;
 }

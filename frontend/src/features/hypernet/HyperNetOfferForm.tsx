@@ -2,7 +2,7 @@ import {EveItemName} from "../clientLinks/EveClientLinks";
 import { Calculator, Plus, Search, X } from "lucide-react";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
-import type { ApiClient, HyperNetLocationCandidate, HyperNetMeta, HyperNetOffer, HyperNetTypeCandidate } from "../../types/hypernet";
+import type { ApiClient, HyperNetLocationCandidate, HyperNetMeta, HyperNetOffer, HyperNetOfferPrefill, HyperNetTypeCandidate } from "../../types/hypernet";
 import { calculateHyperNet } from "./hypernetMath";
 import { formatIsk, localInputValue, profitClass } from "./hypernetPresentation";
 import { hypernetPaused, recordingCharacters } from "./hypernetPause";
@@ -44,8 +44,16 @@ function Result({ label, value, formula, tone }: { label: string; value: string;
   return <div className={`hypernet-result ${tone ?? ""}`} title={formula}><span>{label}</span><strong>{value}</strong><small>{formula}</small></div>;
 }
 
-export function HyperNetOfferForm({ api, meta, onSaved, onCancel }: { api: ApiClient; meta: HyperNetMeta; onSaved: (offer: HyperNetOffer) => void; onCancel: () => void }) {
-  const [draft, setDraft] = useState<Draft>({ ...initialDraft, sellerCharacterId: recordingCharacters(meta)[0]?.id ?? 0 });
+export function HyperNetOfferForm({ api, meta, prefill, onSaved, onCancel }: { api: ApiClient; meta: HyperNetMeta; prefill?: HyperNetOfferPrefill; onSaved: (offer: HyperNetOffer) => void; onCancel: () => void }) {
+  const [draft, setDraft] = useState<Draft>(() => {
+    const openedAt = new Date();
+    return { ...initialDraft, sellerCharacterId: recordingCharacters(meta)[0]?.id ?? 0,
+      createdAt: localInputValue(openedAt), expiresAt: localInputValue(new Date(openedAt.getTime() + 72 * 3600_000)),
+      ...(prefill ? { typeId: prefill.item.type_id, itemName: prefill.item.name,
+        acquisitionCost: prefill.acquisitionCost, locationId: prefill.location.id ?? null,
+        locationName: prefill.location.name, quantity: prefill.quantity ?? 1 } : {}),
+    };
+  });
   const paused = hypernetPaused(meta.pause, draft.sellerCharacterId);
   const [types, setTypes] = useState<HyperNetTypeCandidate[]>([]);
   const [locations, setLocations] = useState<HyperNetLocationCandidate[]>([]);
@@ -94,6 +102,7 @@ export function HyperNetOfferForm({ api, meta, onSaved, onCancel }: { api: ApiCl
 
   return <section className="panel hypernet-offer-form">
     <div className="section-heading"><div><span className="eyebrow">Manual-first planning</span><h3>Record or plan a HyperNet offer</h3><p>No in-game offer is created. EQM stores only the values you enter.</p></div><button type="button" className="icon-button" onClick={onCancel} title="Close offer form"><X size={18} /></button></div>
+    {prefill && <p className="hypernet-prefill-notice" role="status">Prefilled from {prefill.sourceLabel}: item, price paid and location. Review these editable values before saving a new offer.</p>}
     <form onSubmit={submit}>
       <div className="hypernet-form-layout">
         <div className="hypernet-form-fields">
@@ -110,7 +119,7 @@ export function HyperNetOfferForm({ api, meta, onSaved, onCancel }: { api: ApiCl
           <div className="form-grid three">
             <label>Total offer price (ISK)<input type="number" min="0" step="0.01" value={draft.totalOfferPrice || ""} onChange={(event) => update("totalOfferPrice", Number(event.target.value))} required /></label>
             <label>Total nodes<input type="number" min="1" max="512" value={draft.totalNodes} onChange={(event) => update("totalNodes", Number(event.target.value))} required /></label>
-            <label>Acquisition cost (ISK)<input type="number" min="0" step="0.01" value={draft.acquisitionCost || ""} onChange={(event) => update("acquisitionCost", Number(event.target.value))} /></label>
+            <label>Price paid / acquisition cost (ISK)<input type="number" min="0" step="0.01" value={draft.acquisitionCost || ""} onChange={(event) => update("acquisitionCost", Number(event.target.value))} /></label>
             <label>HyperCores required<input type="number" min="0" value={draft.hypercoresRequired || ""} onChange={(event) => update("hypercoresRequired", Number(event.target.value))} /></label>
             <label>HyperCore price (ISK)<input type="number" min="0" step="0.01" value={draft.hypercoreUnitCost || ""} onChange={(event) => update("hypercoreUnitCost", Number(event.target.value))} /></label>
             <label>Desired minimum profit<input type="number" step="0.01" value={draft.desiredProfit || ""} onChange={(event) => update("desiredProfit", Number(event.target.value))} /></label>
