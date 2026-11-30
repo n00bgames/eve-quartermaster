@@ -4,7 +4,7 @@ from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
@@ -485,6 +485,33 @@ def next_event(
     if not visible:
         return None
     return serialize_event(visible[0], current_user, db)
+
+
+@router.get("/upcoming")
+def upcoming_events(
+    response: Response,
+    current_user: User = Depends(require_events),
+    db: Session = Depends(get_db),
+) -> list[dict[str, Any]]:
+    """The header's five nearest scheduled events, applying visibility before the cap."""
+    response.headers["Cache-Control"] = "private, no-store"
+    statement = (select(Event).options(*event_load_options())
+        .where(Event.lifecycle_status == "scheduled", Event.start_at >= datetime.now(timezone.utc))
+        .order_by(func.coalesce(Event.formup_at, Event.start_at), Event.start_at, Event.id))
+    result = []
+    offset = 0
+    while len(result) < 5:
+        candidates = db.scalars(statement.offset(offset).limit(100)).all()
+        if not candidates:
+            break
+        for event in visible_events(candidates, current_user, db):
+            result.append(serialize_event(event, current_user, db))
+            if len(result) == 5:
+                break
+        if len(candidates) < 100:
+            break
+        offset += 100
+    return result
 
 
 @router.get("/analytics", response_model=EventAnalyticsResponse)

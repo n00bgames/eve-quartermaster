@@ -1,5 +1,16 @@
 # EQM screenshot gallery
 
+## Event carousel — next-release preview after 2.4.8
+
+Actual NextEventBadge React component and shared theme/header styles in headless Microsoft Edge, with synthetic scheduled events and an in-memory API adapter. Isolated component harness, not a full authenticated App or private player data. Hover timing, keyboard/touch navigation, refresh errors, reduced motion, all seven templates and mobile width tested. [Source and checksum receipt](../static/ss/v2.4.8/event-carousel/capture-receipt.json).
+
+| View | Capture |
+| --- | --- |
+| Hover carousel and event preview | [Desktop](../static/ss/v2.4.8/event-carousel/carousel-desktop.png) |
+| Daylight palette | [Daylight](../static/ss/v2.4.8/event-carousel/carousel-daylight.png) |
+| Touch navigation and focused preview | [Mobile](../static/ss/v2.4.8/event-carousel/carousel-mobile.png) |
+
+
 ## Notifications, Undocked Reporter and moon plans — EQM 2.4.8
 
 Actual React feature components and shared header markup with synthetic pilots, schedules and API responses, captured in headless Microsoft Edge. Notification permission/OS dispatch is mocked; no real email, push, player ESI, full authenticated App or in-game action is shown. Header placement checked for all seven interface templates and mobile; Daylight also captured. [Receipt](../static/ss/v2.4.8/notifications/capture-receipt.json).

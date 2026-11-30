@@ -1285,3 +1285,7 @@ Unreleased v2.4.0: saved Intel dossiers can filter recurring co-attackers by fig
 **Selective EVE calendar import (v2.4.8):** [Preview, select and enrich](docs/calendar-import.md).
 
 ![Read-only EVE calendar preview](static/ss/v2.4.8/notifications/calendar-import-desktop.png)
+
+**Next scheduled-event carousel — next-release preview:** Hover over the header event card to browse up to five permitted scheduled events, or use its arrows. Touch/keyboard controls, pause/resume and reduced-motion support included. [Details](docs/event-carousel.md).
+
+![Header event carousel — actual synthetic preview](static/ss/v2.4.8/event-carousel/carousel-desktop.png)

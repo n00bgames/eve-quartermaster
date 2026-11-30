@@ -1,0 +1,31 @@
+{
+  "captured_at_utc": "2026-11-30T16:11:15.699872+00:00",
+  "application_version": "2.4.8 follow-up; next-release preview",
+  "source_commit": "609912fd9b83818784b58fa52c1ff8bc72024de7",
+  "source_status": "uncommitted follow-up, no new numbered release",
+  "method": "Actual NextEventBadge and shared header/theme styles in headless Microsoft Edge; synthetic in-memory API and controlled browser clock",
+  "data_provenance": "Five synthetic future scheduled events; no private pilot data",
+  "limitations": [
+    "Isolated component harness rather than full authenticated App",
+    "No real ESI data or Android-device runtime test"
+  ],
+  "source_sha256": {
+    "frontend/src/features/events/NextEventBadge.tsx": "585b72d00dc7617136f791021add730cc89b5feb066088b45829e6bd3642d1cf",
+    "frontend/src/features/events/nextEventBanner.css": "81c61f96513664195daa85456e67d1f6a20110a019269314e09e13844630eb44",
+    "backend/app/api/events.py": "d63a0a59172c5c1231c53994f12de78d87fdcaabc0cf9e9744abe8eb22347c9c"
+  },
+  "files": {
+    "carousel-daylight.png": {
+      "bytes": 82733,
+      "sha256": "a470cf2fbdccafd64cba11df9515ad94da1b9a32e23776e486df9cd93eb597b3"
+    },
+    "carousel-desktop.png": {
+      "bytes": 78789,
+      "sha256": "83f2e4573347d03b2f1de25fecfa7d96116629d4cb5006c5a24a63100751ad0e"
+    },
+    "carousel-mobile.png": {
+      "bytes": 48970,
+      "sha256": "0ec5c736330d7bab6f6e61bec96525831d352443d7f0f01b7d8bb10ee9046edd"
+    }
+  }
+}

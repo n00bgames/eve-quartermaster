@@ -6,6 +6,8 @@ Version sections are written as user-facing release notes first, with implementa
 
 ## [Unreleased]
 
+- Header calendar widget: hover to rotate through up to five permitted future scheduled events every four seconds; mouse leave restores the nearest event. Previous/next controls support touch and keyboard, focus pauses rotation, and reduced-motion settings disable automatic rotation. The existing event briefing stays linked to the displayed card. No schema change.
+
 ## [2.4.8] - 2026-11-30
 
 - **Selective EVE calendar import:** preview your linked pilot’s events, select which to import, then add EQM metadata before finalizing. Copies are private by default; sharing uses the chosen EQM audience. Optional read-only ESI consent; no changes or RSVPs are sent to EVE.
