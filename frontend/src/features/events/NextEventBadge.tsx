@@ -1,3 +1,4 @@
+import "./nextEventBanner.css";
 import { CalendarClock, MapPin, UsersRound } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -12,7 +13,7 @@ export function NextEventBadge({ api, onOpen }: { api: ApiClient; onOpen: (event
 
   useEffect(() => {
     let active = true;
-    const load = () => void api<EventSummary | null>("/events/next").then((row) => { if (active) setEvent(row); }).catch(() => undefined);
+    const load = () => void api<EventSummary | null>("/events/next").then((row) => { if (active) setEvent(row); }).catch(() => { if (active) setEvent(null); });
     load();
     const refresh = window.setInterval(load, 60000);
     const tick = window.setInterval(() => setTick((value) => value + 1), 30000);

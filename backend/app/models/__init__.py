@@ -192,3 +192,7 @@ from app.models.intel_activity import IntelActivitySample
 from app.models.structure_timer import StructureTimerConfig, StructureTimer, StructureTimerDelivery
 
 from app.models.journey_views import JourneyAnalyticsView
+from app.models.notification_delivery import NotificationPreference, NotificationDelivery, UndockRule, UndockTracker
+
+from app.models.moon_schedule import MoonDrillSchedule
+from app.models.calendar_import import CalendarImportPreview, ImportedCalendarEvent

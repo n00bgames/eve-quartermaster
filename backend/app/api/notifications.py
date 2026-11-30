@@ -12,6 +12,7 @@ from app.db.session import get_db
 from app.models import AppSetting, AuditEvent, PrivateMessage, User
 from app.services.audit import SUPPRESS_PEEK_NOTIFICATIONS, bool_setting, set_bool_setting
 from app.services.permissions import can_view_section
+from app.services.notification_delivery import notice_visible
 
 router = APIRouter(prefix="/notifications", tags=["notifications"])
 
@@ -85,6 +86,7 @@ def inbox(current_user: User = Depends(get_current_user), db: Session = Depends(
         .order_by(PrivateMessage.created_at.desc(), PrivateMessage.id.desc())
         .limit(50)
     ).all()
+    events = [event for event in events if notice_visible(db, current_user, event)]
     unread_count = sum(1 for event in events if not event.is_read) + sum(1 for message in messages if not message.is_read)
     users = db.scalars(select(User).where(User.deleted_at.is_(None)).order_by(User.display_name)).all()
     return {
@@ -157,7 +159,7 @@ def audit_log(current_user: User = Depends(get_current_user), db: Session = Depe
         .order_by(AuditEvent.created_at.desc(), AuditEvent.id.desc())
         .limit(250)
     ).all()
-    return [serialize_event(event) for event in events]
+    return [serialize_event(event) for event in events if notice_visible(db, current_user, event)]
 
 
 @router.get("/settings")

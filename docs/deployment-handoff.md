@@ -170,3 +170,10 @@ Deploy matching backend, worker and frontend version surfaces. This calculator i
 ## Optimal Attribute Remapper — v2.4.7
 
 Deploy matching backend/worker/frontend and Android build 39 version surfaces. The new protected POST `/api/esi/character-skills/{token_id}/remap-input` reads live ESI attributes, skills, queue and optional active-clone implants; imported SDE supplies ranks, primary/secondary attributes, implant bonuses and the timed accelerator catalog. No new migration, dependency or mandatory scope. Automatic implants use the existing optional implant scope. Verify endpoint registration, anonymous rejection, a permitted pilot's on-demand snapshot, all seven implant scenarios, base-total validation, timed accelerator expiry, copy values and phone table scrolling. Ambiguous effective/base splits require manual verification. No game-writing ESI calls. [Guide](attribute-remapper.md).
+
+
+## EQM 2.4.8 notifications and moon planning
+
+Apply migration `0113_notification_delivery`, verify the seven new tables and deploy matching API/worker/frontend. New source settings and tracking rules default off. Check anonymous delivery/undock/moon endpoints remain 401 and health reports the exact release revision. No live email should be sent as a deployment check; SMTP configuration and a user-owned opt-in are required. Browser notifications need HTTPS and an open tab. See [Notification and Windows-host setup](notification-delivery.md), [Moon planning](moon-drill-scheduling.md) and the [future Web Push plan](web-push-plan.md). Preserve DB/Redis volumes, private environment secrets and host addresses during a later Windows move; this release does not migrate hosts.
+
+Calendar imports require the optional `esi-calendar.read_calendar_events.v1` scope on the developer application and fresh consent for the chosen own pilot. See [Calendar import](calendar-import.md). `/api/calendar-import/settings`, previews, details and finalization must remain authenticated and permission-scoped. No calendar-response/write scope is needed.

@@ -106,6 +106,13 @@ def can_create_event(user: User, db: Session) -> bool:
 
 
 def can_manage_event(event: Event, user: User, db: Session) -> bool:
+    from app.services.calendar_import import mapping
+    imported = mapping(db, event)
+    if imported:
+        return imported.user_id == user.id and can_create_event(user, db)
+    from app.services.moon_schedules import managed_event
+    if managed_event(event, db):
+        return False  # Edit the plan from Structures to keep the source/event consistent.
     from app.services.structure_timers import managed_timer
     if managed_timer(event, db):
         return False  # Deadlines and audiences are managed from Structures.
@@ -158,6 +165,20 @@ def active_affiliations(user: User, db: Session) -> tuple[set[int], set[int]]:
 
 
 def event_is_visible(event: Event, user: User, db: Session) -> bool:
+    from app.services.calendar_import import mapping
+    imported = mapping(db, event)
+    if imported:
+        owner = db.get(User, imported.user_id, populate_existing=True)
+        if not owner or owner.deleted_at or not can_view_section(owner, "calendar_events", db):
+            return False
+        if user.id == imported.user_id:
+            return can_view_section(user, "calendar_events", db)
+        if not imported.shared:
+            return False
+    from app.services.moon_schedules import managed_event, visible as moon_visible
+    plan = managed_event(event, db)
+    if plan:
+        return moon_visible(plan, user, db)
     from app.services.structure_timers import managed_timer, visible
     timer = managed_timer(event, db)
     if timer:

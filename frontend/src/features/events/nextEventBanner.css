@@ -1,0 +1,8 @@
+/* The next permitted event leads the header controls in every interface template. */
+.hero.compact .toolbar .next-event-shell {display:inline-flex;order:-100;min-width:0;max-width:100%;}
+.hero.compact .toolbar .next-event-badge {width:clamp(230px,25vw,350px);max-width:100%;min-height:44px;padding:7px 10px;gap:8px;border-color:var(--eqm-border);background:var(--eqm-accent);color:var(--eqm-accent-text);box-shadow:none;}
+.hero.compact .next-event-badge .next-event-copy strong {font-size:.84rem;}
+.hero.compact .next-event-badge .next-event-copy small {font-size:.67rem;color:inherit;opacity:.85;}
+.hero.compact .next-event-popover {left:0;right:auto;}
+@media(max-width:1250px){.hero.compact .toolbar .next-event-badge{grid-template-columns:auto minmax(0,1fr);}.hero.compact .next-event-location{display:none;}}
+@media(max-width:700px){.hero.compact .toolbar .next-event-shell{display:flex;width:100%;flex-basis:100%;}.hero.compact .toolbar .next-event-badge{width:100%;}.hero.compact .next-event-popover{width:min(430px,calc(100vw - 48px));}}

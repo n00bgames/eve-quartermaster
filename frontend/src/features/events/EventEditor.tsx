@@ -45,8 +45,8 @@ type EditableLocation = {
   notes: string;
 };
 
-function locationFromDetail(role: "formup" | "destination", detail?: EventDetail | null): EditableLocation {
-  const row = detail?.locations.find((location) => location.location_role === role);
+function locationFromDetail(role: "formup" | "destination", detail?: Partial<EventDetail> | null): EditableLocation {
+  const row = detail?.locations?.find((location) => location.location_role === role);
   return {
     role,
     system: row ? { system_id: row.system_id, name: row.system_name || `System ${row.system_id}`, security_status: row.security_status } : null,
@@ -61,46 +61,49 @@ export function EventEditor({
   api,
   meta,
   detail,
+  initial,
   onSaved,
   onCancel,
 }: {
   api: ApiClient;
   meta: EventMeta;
   detail?: EventDetail | null;
+  initial?: Partial<EventDetail>;
   onSaved: (event: EventDetail) => void;
   onCancel: () => void;
 }) {
   const editing = Boolean(detail);
-  const [title, setTitle] = useState(detail?.title ?? "");
-  const [eventType, setEventType] = useState(detail?.event_type ?? "fleet");
-  const [initialLifecycle, setInitialLifecycle] = useState<"draft" | "scheduled">(detail?.lifecycle_status === "scheduled" ? "scheduled" : "draft");
-  const [formupAt, setFormupAt] = useState(toLocalInput(detail?.formup_at));
-  const [startAt, setStartAt] = useState(toLocalInput(detail?.start_at) || toLocalInput(new Date(Date.now() + 3600000).toISOString()));
-  const [endAt, setEndAt] = useState(toLocalInput(detail?.end_at));
-  const [duration, setDuration] = useState(detail?.estimated_duration_minutes?.toString() ?? "");
-  const [operationalArea, setOperationalArea] = useState(detail?.operational_area ?? "");
-  const [routeNotes, setRouteNotes] = useState(detail?.route_notes ?? "");
-  const [leadCharacterId, setLeadCharacterId] = useState(detail?.lead.character_id?.toString() ?? "");
-  const [doctrineMode, setDoctrineMode] = useState(detail?.doctrine_mode ?? "none");
-  const [doctrineName, setDoctrineName] = useState(detail?.doctrine.name ?? "");
-  const [doctrineUrl, setDoctrineUrl] = useState(detail?.doctrine.external_url ?? "");
-  const [doctrineNotes, setDoctrineNotes] = useState(detail?.doctrine_notes ?? "");
-  const [voiceLabel, setVoiceLabel] = useState(detail?.discord_voice_label ?? "");
-  const [voiceUrl, setVoiceUrl] = useState(detail?.discord_voice_url ?? "");
-  const [relatedUrl, setRelatedUrl] = useState(detail?.related_url ?? "");
-  const [instructions, setInstructions] = useState(detail?.instructions ?? "");
-  const [audienceKind, setAudienceKind] = useState(detail?.audience_kind ?? "all_members");
-  const [audienceCorporationId, setAudienceCorporationId] = useState(detail?.audience_corporation_id?.toString() ?? "");
-  const [audienceAllianceId, setAudienceAllianceId] = useState(detail?.audience_alliance_id?.toString() ?? "");
-  const [compositionVisibility, setCompositionVisibility] = useState(detail?.composition_visibility ?? "participants");
-  const [participantLimit, setParticipantLimit] = useState(detail?.participant_limit?.toString() ?? "");
-  const [limitBasis, setLimitBasis] = useState(detail?.limit_basis ?? "characters");
-  const [formup, setFormup] = useState(() => locationFromDetail("formup", detail));
-  const [destination, setDestination] = useState(() => locationFromDetail("destination", detail));
+  const seed = detail ?? initial;
+  const [title, setTitle] = useState(seed?.title ?? "");
+  const [eventType, setEventType] = useState(seed?.event_type ?? "fleet");
+  const [initialLifecycle, setInitialLifecycle] = useState<"draft" | "scheduled">(seed?.lifecycle_status === "scheduled" ? "scheduled" : "draft");
+  const [formupAt, setFormupAt] = useState(toLocalInput(seed?.formup_at));
+  const [startAt, setStartAt] = useState(toLocalInput(seed?.start_at) || toLocalInput(new Date(Date.now() + 3600000).toISOString()));
+  const [endAt, setEndAt] = useState(toLocalInput(seed?.end_at));
+  const [duration, setDuration] = useState(seed?.estimated_duration_minutes?.toString() ?? "");
+  const [operationalArea, setOperationalArea] = useState(seed?.operational_area ?? "");
+  const [routeNotes, setRouteNotes] = useState(seed?.route_notes ?? "");
+  const [leadCharacterId, setLeadCharacterId] = useState(seed?.lead?.character_id?.toString() ?? "");
+  const [doctrineMode, setDoctrineMode] = useState(seed?.doctrine_mode ?? "none");
+  const [doctrineName, setDoctrineName] = useState(seed?.doctrine?.name ?? "");
+  const [doctrineUrl, setDoctrineUrl] = useState(seed?.doctrine?.external_url ?? "");
+  const [doctrineNotes, setDoctrineNotes] = useState(seed?.doctrine_notes ?? "");
+  const [voiceLabel, setVoiceLabel] = useState(seed?.discord_voice_label ?? "");
+  const [voiceUrl, setVoiceUrl] = useState(seed?.discord_voice_url ?? "");
+  const [relatedUrl, setRelatedUrl] = useState(seed?.related_url ?? "");
+  const [instructions, setInstructions] = useState(seed?.instructions ?? "");
+  const [audienceKind, setAudienceKind] = useState(seed?.audience_kind ?? "all_members");
+  const [audienceCorporationId, setAudienceCorporationId] = useState(seed?.audience_corporation_id?.toString() ?? "");
+  const [audienceAllianceId, setAudienceAllianceId] = useState(seed?.audience_alliance_id?.toString() ?? "");
+  const [compositionVisibility, setCompositionVisibility] = useState(seed?.composition_visibility ?? "participants");
+  const [participantLimit, setParticipantLimit] = useState(seed?.participant_limit?.toString() ?? "");
+  const [limitBasis, setLimitBasis] = useState(seed?.limit_basis ?? "characters");
+  const [formup, setFormup] = useState(() => locationFromDetail("formup", seed));
+  const [destination, setDestination] = useState(() => locationFromDetail("destination", seed));
   const [formupOptions, setFormupOptions] = useState<LocationSearchResult[]>([]);
   const [destinationOptions, setDestinationOptions] = useState<LocationSearchResult[]>([]);
-  const [roles, setRoles] = useState<EventRoleRequirement[]>(detail?.role_requirements ?? []);
-  const [doctrineRequirements, setDoctrineRequirements] = useState<EventDoctrineRequirement[]>(detail?.doctrine_requirements ?? []);
+  const [roles, setRoles] = useState<EventRoleRequirement[]>(seed?.role_requirements ?? []);
+  const [doctrineRequirements, setDoctrineRequirements] = useState<EventDoctrineRequirement[]>(seed?.doctrine_requirements ?? []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

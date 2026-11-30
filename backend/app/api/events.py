@@ -720,6 +720,7 @@ def create_event(
     add_event_children(event, payload, current_user, db)
     record_audit_event(
         db,
+        calendar_event=event,
         event_kind="event_created",
         title=f"Event created: {event.title}",
         body=f"{event.event_type}; {event.lifecycle_status}",
@@ -859,6 +860,7 @@ def update_event(
     event.updated_at = datetime.now(timezone.utc)
     record_audit_event(
         db,
+        calendar_event=event,
         event_kind="event_updated",
         title=f"Event updated: {event.title}",
         actor_user=current_user,
@@ -909,6 +911,7 @@ def transition_event(
             event.locked_by_user_id = None
     record_audit_event(
         db,
+        calendar_event=event,
         event_kind="event_transitioned",
         title=f"Event status updated: {event.title}",
         body=payload.reason,
@@ -949,6 +952,7 @@ def upsert_rsvp(
     response.notes = payload.notes
     record_audit_event(
         db,
+        calendar_event=event,
         event_kind="event_rsvp_updated",
         title=f"RSVP updated: {event.title}",
         body=payload.status,
@@ -1096,6 +1100,7 @@ def create_registration(
     db.add(registration)
     record_audit_event(
         db,
+        calendar_event=event,
         event_kind="event_character_registered",
         title=f"Character registered: {character.name}",
         body=event.title,
@@ -1165,6 +1170,7 @@ def update_registration(
             setattr(registration, field, value)
     record_audit_event(
         db,
+        calendar_event=event,
         event_kind="event_registration_updated",
         title=f"Registration updated: {registration.character_name_snapshot}",
         body=event.title,
@@ -1189,6 +1195,7 @@ def delete_registration(
     db.delete(registration)
     record_audit_event(
         db,
+        calendar_event=event,
         event_kind="event_registration_removed",
         title=f"Registration removed: {label}",
         body=event.title,
@@ -1397,6 +1404,7 @@ def mark_registration_attendance(
     entry.recorded_by_user_id = current_user.id
     record_audit_event(
         db,
+        calendar_event=event,
         event_kind="event_attendance_recorded",
         title=f"Attendance recorded: {registration.character_name_snapshot}",
         body=f"{event.title}: {payload.attendance_status}",
@@ -1438,6 +1446,7 @@ def add_manual_attendance(
     db.add(entry)
     record_audit_event(
         db,
+        calendar_event=event,
         event_kind="event_attendance_added",
         title=f"Unregistered attendee added: {entry.display_name_snapshot}",
         body=event.title,
@@ -1499,6 +1508,7 @@ def delete_attendance(
     db.delete(entry)
     record_audit_event(
         db,
+        calendar_event=event,
         event_kind="event_attendance_removed",
         title=f"Attendance reset: {label}",
         body=event.title,

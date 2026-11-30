@@ -1,3 +1,4 @@
+import {MoonDrillScheduler} from "./MoonDrillScheduler";
 import {useEffect,useState} from "react";
 import {Building2,RefreshCw,Shield,Timer} from "lucide-react";
 import {activeTimer,label,needsAttention,remaining,type Overview,type PosDetail,type Structure,type Source} from "./model";
@@ -21,6 +22,7 @@ export function StructuresPage({api,formatDateTime}:{api:Api;formatDateTime:Date
   const selected=links?.find(c=>c.token_id===token);
   return <section className="panel stacked structures-page" aria-label="Owned structures">
     <div className="section-heading"><div><h3><Building2 size={22}/> Structures</h3><p className="muted">Corporation structures and POS towers · ESI status and private manual tracking</p></div></div>
+    <MoonDrillScheduler api={api}/>
     <ManualPosPanel api={api} date={formatDateTime}/>
     <h4 className="structures-esi-heading">ESI corporation structures</h4>
     {error&&<p className="mini-alert" role="alert">{error}</p>}

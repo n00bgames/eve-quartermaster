@@ -1,3 +1,4 @@
+import {CalendarImportPanel} from "./CalendarImportPanel";
 import {LayoutRegion} from "../appearance/LayoutRegion";
 import { BarChart3, CalendarDays, Plus, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -100,6 +101,7 @@ export function EventsPage({ api, currentUser }: { api: ApiClient; currentUser: 
       <div className="event-board-actions">{meta.permissions.can_view_analytics && <button type="button" className="event-secondary-button" onClick={() => navigate("events/analytics")}><BarChart3 size={17} /> Analytics</button>}<button type="button" className="event-secondary-button" onClick={() => void loadBoard()}><RefreshCw className={busy ? "spin" : ""} size={17} /> Refresh</button>{meta.permissions.can_create && <button type="button" onClick={() => navigate("events/new")}><Plus size={17} /> Create event</button>}</div>
     </div>
     {error && <div className="mini-alert">{error}</div>}
+    <div key="events-import" data-layout-id="events-import" data-layout-label="EVE calendar import"><CalendarImportPanel api={api} meta={meta} onImported={() => void loadBoard()} /></div>
     <div key="events-2" data-layout-id="events-2" data-layout-label="Section 2" className="event-board-layout">
       <EventCalendarPane events={filteredEvents} month={month} timeZone={timeZone} onMonthChange={setMonth} onSelect={(event) => navigate(`events/${event.id}`)} />
       <UpcomingEventsPane events={filteredEvents} timeZone={timeZone} onSelect={(event) => navigate(`events/${event.id}`)} />

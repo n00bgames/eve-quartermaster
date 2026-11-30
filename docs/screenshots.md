@@ -1,6 +1,21 @@
 # EQM screenshot gallery
 
-**Latest release capture:** [Optimal Attribute Remapper](#optimal-attribute-remapper), EQM 2.4.7, November 29, 2026. **Previous:** [Jump fatigue calculator](#jump-fatigue-calculator), v2.4.6 captured November 29, 2026. **Earlier:** [Mining Ledger day drill-down](#mining-ledger-day-drill-down), captured November 25, 2026 on 2.4.4 plus then-unreleased changes, before the follow-up rollout. **Earlier:** [Fighter tubes](#fighter-tubes), captured November 25, 2026 before the 2.4.4 release. Earlier: [PLEX wallet screenshot import](#plex-wallet-screenshot-import), captured November 24, 2026. Earlier: [Mining Report exports](#mining-report-exports), captured November 19, 2026. Earlier: [zKillboard loss fits in Fittings](#zkillboard-loss-fits-in-fittings), captured November 16, 2026. [v2.4.0 theme gallery](#theme-gallery-for-v240).
+## Notifications, Undocked Reporter and moon plans — EQM 2.4.8
+
+Actual React feature components and shared header markup with synthetic pilots, schedules and API responses, captured in headless Microsoft Edge. Notification permission/OS dispatch is mocked; no real email, push, player ESI, full authenticated App or in-game action is shown. Header placement checked for all seven interface templates and mobile; Daylight also captured. [Receipt](../static/ss/v2.4.8/notifications/capture-receipt.json).
+
+| View | Capture |
+| --- | --- |
+| Delivery preferences and private rules | [Desktop](../static/ss/v2.4.8/notifications/notifications-desktop.png) |
+| Daylight palette | [Daylight](../static/ss/v2.4.8/notifications/notifications-daylight.png) |
+| Phone header and notification controls | [Mobile](../static/ss/v2.4.8/notifications/notifications-mobile.png) |
+| Manual moon plan linked to calendar | [Desktop](../static/ss/v2.4.8/notifications/moon-scheduling-desktop.png) |
+| Phone moon scheduling | [Mobile](../static/ss/v2.4.8/notifications/moon-scheduling-mobile.png) |
+| Selective EVE calendar preview | [Desktop](../static/ss/v2.4.8/notifications/calendar-import-desktop.png) |
+| Calendar import results | [Mobile](../static/ss/v2.4.8/notifications/calendar-import-mobile.png) |
+
+
+**Previous release capture:** [Optimal Attribute Remapper](#optimal-attribute-remapper), EQM 2.4.7, November 29, 2026. **Previous:** [Jump fatigue calculator](#jump-fatigue-calculator), v2.4.6 captured November 29, 2026. **Earlier:** [Mining Ledger day drill-down](#mining-ledger-day-drill-down), captured November 25, 2026 on 2.4.4 plus then-unreleased changes, before the follow-up rollout. **Earlier:** [Fighter tubes](#fighter-tubes), captured November 25, 2026 before the 2.4.4 release. Earlier: [PLEX wallet screenshot import](#plex-wallet-screenshot-import), captured November 24, 2026. Earlier: [Mining Report exports](#mining-report-exports), captured November 19, 2026. Earlier: [zKillboard loss fits in Fittings](#zkillboard-loss-fits-in-fittings), captured November 16, 2026. [v2.4.0 theme gallery](#theme-gallery-for-v240).
 
 ## Optimal Attribute Remapper
 

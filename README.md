@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/n00bgames/eve-quartermaster"><img alt="Project" src="https://img.shields.io/badge/project-eve--quartermaster-e8b84d?style=for-the-badge"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.4.7-4fb3c7?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.4.8-4fb3c7?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-70c894?style=for-the-badge">
 </p>
 
@@ -23,7 +23,14 @@
 
 EVE Quartermaster is a containerized, database-first EVE Online quartermaster and alliance operations tool. It tracks characters, corporations, assets, blueprints, recipes, skills, standings/contact sync, wallet snapshots, permissions, audit events, and long-term analytics from EVE ESI plus imported SDE data.
 
-The current application/package version is **v2.4.7** (`2.4.7`). Skills now includes an Optimal Attribute Remapper with queue-based savings, implant comparisons and timed cerebral accelerator scenarios. [Version notes](docs/releases/v2.4.7.md) · [Changelog](CHANGELOG.md). Android **versionName 2.4.7 / versionCode 39**: [download the APK](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.4.7/EQM.apk). Deploy matching API, worker and frontend builds; no new migration or mandatory ESI scope. The fitting module remains in development, with future work to come. Previous release: [v2.4.6](docs/releases/v2.4.6.md).
+The current application/package version is **v2.4.8** (`2.4.8`). Opt-in notifications now cover private undocked rules, structure timers, calendar reminders and PMs; the calendar adds selective read-only ESI imports; Structures adds moon-drill calendar planning and the next event leads the header. [Version notes](docs/releases/v2.4.8.md) · [Setup](docs/notification-delivery.md) · [Changelog](CHANGELOG.md). Android **versionName 2.4.8 / versionCode 40**: [download the APK](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.4.8/EQM.apk). Apply migration 0113 and matching API/worker/frontend. SMTP needs setup; browser notifications require HTTPS, permission and an open tab. Closed-browser Web Push is planned. The fitting module remains in development, with future work to come. Previous release: [v2.4.7](docs/releases/v2.4.7.md).
+
+**Notifications and moon-drill planning (v2.4.8):** [Notification setup](docs/notification-delivery.md) · [Moon scheduling](docs/moon-drill-scheduling.md). Actual synthetic feature previews:
+
+![Notifications and undocked rules](static/ss/v2.4.8/notifications/notifications-desktop.png)
+
+![Moon-drill calendar plans](static/ss/v2.4.8/notifications/moon-scheduling-desktop.png)
+
 
 **Optimal Attribute Remapper (v2.4.7):** Analyze a pilot’s remaining queue, compare all 2,885 legal remaps, view +0 through +5 implant scenarios, and simulate a cerebral accelerator with its actual expiry. [Guide](docs/attribute-remapper.md) · [Release notes](docs/releases/v2.4.7.md) · [Gallery/provenance](docs/screenshots.md#optimal-attribute-remapper). Included in this release and Android build 39.
 
@@ -1274,3 +1281,7 @@ Intel Reports can explicitly pull up to **10 zKill pages** (up to 2,000 distinct
 Unreleased v2.4.0: saved Intel dossiers can filter recurring co-attackers by fight size and shared UTC days, rank repeated-day associations, and download a combat-only Markdown dossier. A visible notice distinguishes public combat observations from online hours, absent records from inactivity and associations from proven relationships. [Guide](docs/intel-reports.md#association-filters-and-combat-dossier-downloads).
 
 ![Synthetic development preview of pilot association filters and visible evidence limitations](static/ss/v2.4.0/intel-pilot-associations.jpg)
+
+**Selective EVE calendar import (v2.4.8):** [Preview, select and enrich](docs/calendar-import.md).
+
+![Read-only EVE calendar preview](static/ss/v2.4.8/notifications/calendar-import-desktop.png)

@@ -1,0 +1,16 @@
+.moon-drill-scheduler{min-width:0;border:1px solid var(--eqm-border);border-radius:10px;padding:1rem;}
+.moon-drill-scheduler>summary{font-weight:700;cursor:pointer;}
+.moon-drill-scheduler button{padding:.5rem .75rem;border:1px solid var(--eqm-border);border-radius:8px;background:var(--eqm-raised,var(--eqm-panel));color:var(--eqm-text);cursor:pointer;}
+.moon-drill-scheduler button:disabled{opacity:.55;cursor:default;}
+.moon-drill-scheduler input[type=checkbox]{width:16px;height:16px;min-height:16px;padding:0;margin:4px 0;flex:0 0 auto;vertical-align:middle;}
+.moon-scheduler-body{padding-top:1rem;min-width:0;}
+.moon-schedule-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;}
+.moon-schedule-form>label{display:grid;gap:.4rem;min-width:0;}
+.moon-schedule-form input:not([type=checkbox]),.moon-schedule-form select,.moon-schedule-form textarea{width:100%;min-width:0;}
+.moon-wide{grid-column:1/-1;}
+.moon-schedule-form fieldset{border:1px solid var(--eqm-border);border-radius:8px;}
+.moon-role-options{display:flex;flex-wrap:wrap;gap:.8rem;}
+.moon-schedule-list{display:grid;gap:.7rem;}
+.moon-schedule-card{display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap;padding:.8rem;border:1px solid var(--eqm-border);border-radius:8px;}
+.moon-schedule-card p{color:var(--eqm-muted);overflow-wrap:anywhere;}
+@media(max-width:600px){.moon-schedule-form{grid-template-columns:1fr;}.moon-schedule-card{display:grid;}}

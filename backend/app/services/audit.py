@@ -35,7 +35,14 @@ def record_audit_event(
     recipient_user_id: int | None = None,
     character: EveCharacter | None = None,
     respect_suppression: bool = False,
+    calendar_event=None,
 ) -> AuditEvent:
+    if calendar_event is not None and calendar_event.id:
+        from app.services.calendar_import import mapping
+        imported = mapping(db, calendar_event)
+        if imported:
+            event_kind = "private_calendar_" + event_kind
+            recipient_user_id = imported.user_id
     notify_recipient_id = recipient_user_id
     if respect_suppression and bool_setting(db, SUPPRESS_PEEK_NOTIFICATIONS):
         notify_recipient_id = None

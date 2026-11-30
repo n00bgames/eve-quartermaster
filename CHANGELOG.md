@@ -6,6 +6,17 @@ Version sections are written as user-facing release notes first, with implementa
 
 ## [Unreleased]
 
+## [2.4.8] - 2026-11-30
+
+- **Selective EVE calendar import:** preview your linked pilot’s events, select which to import, then add EQM metadata before finalizing. Copies are private by default; sharing uses the chosen EQM audience. Optional read-only ESI consent; no changes or RSVPs are sent to EVE.
+
+- Added opt-in, owner-private undocked rules with ship hull/class matching, duration thresholds, scoped read-only ESI consent and per-rule browser/SMTP delivery.
+- Added a durable, permission-checked notification outbox and source preferences for existing structure timer notices, calendar reminders and unread PM subjects. Browser permission/HTTPS and SMTP setup are explicit; closed-browser Web Push remains a documented follow-up plan.
+- Added manual moon extraction/fragment firing plans before a refinery is online, with a linked, role-scoped EQM calendar event and safe reschedule/cancel/complete controls.
+- Moved the next visible calendar event to the leading header position and retained it on mobile and all interface templates.
+- Migration 0113_notification_delivery; fresh Android 2.4.8 / build 40 and matching runtime/API/export versions. Deploy API, worker and frontend together. No EVE-calendar event creation or in-game drill action. Fitting remains in development, with more work to come.
+
+
 ## [2.4.7] - 2026-11-29
 
 - Skills: Optimal Attribute Remapper evaluates all 2,885 legal allocations for the remaining ESI queue, with estimated time saved, availability and copyable base values. [Guide](docs/attribute-remapper.md).

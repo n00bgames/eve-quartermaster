@@ -1,0 +1,24 @@
+.notification-center {min-width:0;margin-bottom:1rem;}
+.notification-center>summary {cursor:pointer;font-weight:700;}
+.notification-center button {padding:.5rem .75rem;border:1px solid var(--eqm-border);border-radius:8px;background:var(--eqm-raised,var(--eqm-panel));color:var(--eqm-text);cursor:pointer;}
+.notification-center button:disabled {opacity:.55;cursor:default;}
+.notification-center input[type=checkbox] {width:16px;height:16px;min-height:16px;padding:0;margin:4px 0;flex:0 0 auto;vertical-align:middle;}
+.notification-center-body {padding-top:1rem;min-width:0;}
+.notification-help {color:var(--eqm-muted);font-size:.9rem;line-height:1.5;}
+.notification-status {display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;}
+.notification-status span {font-size:.85rem;overflow-wrap:anywhere;}
+.notification-table-scroll {max-width:100%;overflow-x:auto;}
+.notification-table-scroll table {min-width:640px;width:100%;}
+.notification-table-scroll th {position:static;}
+.notification-table-scroll td,.notification-table-scroll th {white-space:normal;vertical-align:top;}
+.notification-table-scroll label {display:grid;gap:.3rem;}
+.notification-table-scroll small {display:block;color:var(--eqm-muted);}
+.undocked-reporter {border-top:1px solid var(--eqm-border);padding-top:1rem;min-width:0;}
+.notification-pilots {display:flex;gap:.5rem;flex-wrap:wrap;}
+.notification-pilots>div {display:grid;gap:.35rem;padding:.6rem;border:1px solid var(--eqm-border);border-radius:.5rem;}
+.notification-rule-form {display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.8rem;}
+.notification-rule-form>label {display:grid;gap:.35rem;}
+.notification-rule-form fieldset {grid-column:1/-1;display:flex;gap:1rem;flex-wrap:wrap;border:1px solid var(--eqm-border);border-radius:.5rem;}
+.notification-rule-form>.button-row {grid-column:1/-1;}
+.notification-rule-form input:not([type=checkbox]),.notification-rule-form select {width:100%;min-width:0;}
+@media(max-width:600px){.notification-rule-form{grid-template-columns:1fr;}.notification-status{align-items:flex-start;flex-direction:column;}}

@@ -26,6 +26,8 @@ from app.models import (
     UserRoleAssignment,
     StructureTimerConfig,
     StructureTimer,
+    MoonDrillSchedule,
+    ImportedCalendarEvent,
 )
 from app.schemas.events import AttendanceManualCreate, EventCreate
 from app.services.events import (
@@ -80,6 +82,8 @@ class EventServiceTests(unittest.TestCase):
                 UserRoleAssignment.__table__,
                 StructureTimerConfig.__table__,
                 StructureTimer.__table__,
+                MoonDrillSchedule.__table__,
+                ImportedCalendarEvent.__table__,
                 EveAlliance.__table__,
                 EveCorporation.__table__,
                 EveCharacter.__table__,

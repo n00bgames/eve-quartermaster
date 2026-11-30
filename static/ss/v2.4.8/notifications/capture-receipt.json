@@ -1,0 +1,56 @@
+{
+  "captured_at_utc": "2026-11-30T11:29:38.405712+00:00",
+  "application_version": "2.4.8 release candidate",
+  "source_commit": "474a427f90060ffaa95ea4c5582ca66844f5dd45",
+  "source_status": "uncommitted versioned release candidate",
+  "method": "Actual NotificationCenter, UndockedReporter, MoonDrillScheduler, CalendarImportPanel, EventEditor and shared header in headless Microsoft Edge with synthetic in-memory API adapter",
+  "data_provenance": "Synthetic pilots, rules, structure schedules and EVE calendar summaries/details. No private player data.",
+  "limitations": [
+    "Isolated actual components, not full authenticated App",
+    "Native browser Notification permission and OS delivery mocked",
+    "No real email, push, private ESI consent or in-game action",
+    "No physical Android device test"
+  ],
+  "source_sha256": {
+    "frontend/src/features/notifications/NotificationCenter.tsx": "3ba0a760d353d0a51b77ed0d155b2e9e2b865c97c21fa6a7d12d03b34d6a46fc",
+    "frontend/src/features/notifications/UndockedReporter.tsx": "bbbccceb24ec5775209c2e787394a2d5e644e092de30550a74c647eeaf175e25",
+    "frontend/src/features/notifications/BrowserNotificationBridge.tsx": "59a10d4ad2ff1f2dfad542ba741a2f799ee9caf6710e952a6a9668e990a06347",
+    "frontend/src/features/events/NextEventBadge.tsx": "fdb068d0220f3839e455628da48dd40d63ecd11915c6c3d8fd525e8917bfae89",
+    "frontend/src/features/events/CalendarImportPanel.tsx": "15f8b00d8baaff19f0fe675ea0e34f35f7f22ca92ddde519a1250887ac4cce18",
+    "frontend/src/features/events/EventEditor.tsx": "e9ae5146b276dafaa27d17acec36701ca7a4a46f53ef2d5c12c5af31e414d4b6",
+    "frontend/src/features/structures/MoonDrillScheduler.tsx": "cf6917f8cd48aa0bd3b6e1fa1a984aa8fe5a39cca8efd510f292306cae78776c",
+    "frontend/src/main.tsx": "4044c12bada1a09071ebd343b5b9a6f27ef54110c47549f502255bf5e91dca2a",
+    "frontend/src/version.ts": "0bbbc686ac415a79081ecab1c23cdc99be57c82b3041a49db7b92b00c9b7ff38",
+    "frontend/package.json": "f54f04d0f339c46bb6ae688c61e1901efe01c99e88ea365f29f73595a3f29524"
+  },
+  "files": {
+    "calendar-import-desktop.png": {
+      "bytes": 128166,
+      "sha256": "b57dcfda0b59d6724c581904112613ad9be24afc21675e61f5fe9d0e070b2dd7"
+    },
+    "calendar-import-mobile.png": {
+      "bytes": 110298,
+      "sha256": "8b748f42cae48f3f1e4e5977ae7b667155fa55833b002f4bf2ba6be2aad4a1b1"
+    },
+    "moon-scheduling-desktop.png": {
+      "bytes": 141916,
+      "sha256": "202d522178443dcc56ac3c4ff05084e809681d38d9ec65499cd7aacb6fad83cc"
+    },
+    "moon-scheduling-mobile.png": {
+      "bytes": 142409,
+      "sha256": "89e64ad4179f622d62156c3d697189483ae00d0de5855ec998b474a8d39b165e"
+    },
+    "notifications-daylight.png": {
+      "bytes": 168972,
+      "sha256": "5393d712db360f976e9f300804c21d493baf21dede21e7145798e091270fd49d"
+    },
+    "notifications-desktop.png": {
+      "bytes": 216384,
+      "sha256": "8027b85158aa4bbf4d68090de850aee124c78ed49b2d514550d2b9efb082c168"
+    },
+    "notifications-mobile.png": {
+      "bytes": 158677,
+      "sha256": "9d507cc984c00223e89e8ce3063822c9ed2af2d5570c9d75c4a56b8d65803ee7"
+    }
+  }
+}

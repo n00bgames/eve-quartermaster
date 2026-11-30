@@ -1,3 +1,4 @@
+import {BrowserNotificationBridge} from "./features/notifications/BrowserNotificationBridge";
 import {PublicJourneyView} from "./features/journey/PublicJourneyView";
 import {EveClientProvider, EveItemName, useClientLinksAccount} from "./features/clientLinks/EveClientLinks";
 import {EveSsoButton} from "./features/auth/EveSsoButton";
@@ -833,6 +834,7 @@ function App() {
           </div>
 
           <div className="toolbar">
+            {canView("calendar_events") && <NextEventBadge api={api} onOpen={(eventId) => { window.location.hash = `events/${eventId}`; setActiveTab("calendar_events"); }} />}
             <ArrangeButton/>
             <button type="button" onClick={()=>setActiveTab("settings")}>Appearance</button>
 
@@ -840,10 +842,11 @@ function App() {
 
             <span className="status-badge version-badge">v{APP_VERSION}</span>
 
-            {canView("calendar_events") && <NextEventBadge api={api} onOpen={(eventId) => { window.location.hash = `events/${eventId}`; setActiveTab("calendar_events"); }} />}
+
 
             <span className="status-badge">{user.display_name}</span>
 
+            <BrowserNotificationBridge api={api} userId={user.id} />
             <NotificationBubble currentUser={user} onOpenMessages={(message) => { setProfileFocus({ section: "messages", replyTo: message, nonce: Date.now() }); setActiveTab("profile"); }} />
 
             <span className="status-badge rank-badge">{(user.roles ?? [user.role]).map(role => role.replace(/_/g, " ")).join(" · ")}</span>

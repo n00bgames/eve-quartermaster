@@ -1,3 +1,4 @@
+import {NotificationCenter} from "../notifications/NotificationCenter";
 import {LayoutRegion} from "../appearance/LayoutRegion";
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 
@@ -234,6 +235,7 @@ export function ProfilePage({ currentUser, onUserUpdated, focus, api, ManagedFor
 
   return (
     <LayoutRegion region="profile" className="profile-page">
+      <div key="profile-notifications" data-layout-id="profile-notifications" data-layout-label="Notifications"><NotificationCenter api={api}/></div>
       <section key="profile-1" data-layout-id="profile-1" data-layout-label="Profile" className="panel stacked">
         <h3>Profile</h3>
         {message && <div className="notice inline">{message}</div>}

@@ -2896,7 +2896,7 @@ async def auth_callback(code: str | None = None, state: str | None = None, db: S
             headers={
                 "Accept": "application/json",
                 "Content-Type": "application/x-www-form-urlencoded",
-                "User-Agent": "eve-quartermaster/2.4.7 (+https://github.com/n00bgames/eve-quartermaster)",
+                "User-Agent": "eve-quartermaster/2.4.8 (+https://github.com/n00bgames/eve-quartermaster)",
             },
         )
     if response.status_code >= 400:
@@ -3002,6 +3002,14 @@ async def auth_callback(code: str | None = None, state: str | None = None, db: S
         from app.api.structures import validate_consent_character
         validate_consent_character(db, state_user_id, state_mode, character_eve_id)
 
+    if state_mode.startswith("calendar_import_"):
+        from app.api.calendar_import import validate_consent_character
+        validate_consent_character(db, state_user_id, state_mode, character_eve_id)
+
+    if state_mode.startswith("undocked_"):
+        from app.api.notification_delivery import validate_consent_character
+        validate_consent_character(db, state_user_id, state_mode, character_eve_id)
+
     if state_mode.startswith("journey_"):
         from app.api.journey import validate_consent_character
         validate_consent_character(db, state_user_id, state_mode, character_eve_id)
@@ -3105,6 +3113,10 @@ async def auth_callback(code: str | None = None, state: str | None = None, db: S
         destination = "d-scan" if state_mode.startswith("scan_contacts_dscan_") else "local-scan"
     elif state_mode.startswith("owned_structures_"):
         destination = "structures"
+    elif state_mode.startswith("calendar_import_"):
+        destination = "calendar_events"
+    elif state_mode.startswith("undocked_"):
+        destination = "characters"
     elif state_mode.startswith("journey_"):
         destination = "navigation"
     elif state_mode.startswith("client_ui_"):

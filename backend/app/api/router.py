@@ -104,6 +104,8 @@ api_router.include_router(mining_settlements_router)
 api_router.include_router(metadata_router)
 api_router.include_router(navigation_router)
 api_router.include_router(notifications_router)
+from app.api.notification_delivery import router as notification_delivery_router
+api_router.include_router(notification_delivery_router)
 api_router.include_router(notes_router)
 api_router.include_router(planetary_industry_router)
 api_router.include_router(planetary_analytics_router)
@@ -154,3 +156,9 @@ api_router.include_router(structure_timers_router)
 from app.api.journey_insights import router as journey_insights_router, public_router as journey_views_router
 api_router.include_router(journey_insights_router)
 api_router.include_router(journey_views_router)
+
+from app.api.moon_schedules import router as moon_schedules_router
+api_router.include_router(moon_schedules_router)
+
+from app.api.calendar_import import router as calendar_import_router
+api_router.include_router(calendar_import_router)
