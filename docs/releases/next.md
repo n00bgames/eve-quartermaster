@@ -1,3 +1,3 @@
 # Release notes
 
-Current publication: [v2.4.9 — HyperNet Planning and Event Carousel](v2.4.9.md). Previous: [v2.4.8](v2.4.8.md). Closed-browser Web Push is a future phase; fitting remains in development.
+Current web deployment: [v2.4.10 — Current Holdings and Host Ownership](v2.4.10.md). Latest packaged release: [v2.4.9](v2.4.9.md). A new GitHub release/APK is not part of this web deployment.

@@ -45,6 +45,7 @@ from app.services.permissions import ROLE_RANK, can_view_section, role_rank
 from app.services.recruiting import applicant_application, audit as recruitment_audit, sync_recruitment_character
 from app.services.skill_dogma import build_skill_dogma
 from app.services.sync_freshness import CHARACTER_SYNC_DATASETS, dataset_freshness
+from app.services.asset_reconciliation import validate_assets, lock_snapshot, prune_missing, utc as asset_utc
 
 router = APIRouter(prefix="/esi", tags=["esi"])
 
@@ -366,21 +367,30 @@ async def apply_location_names(client: EsiClient, db: Session, location_ids: set
     return updated
 
 async def fetch_all_asset_pages(client: EsiClient, path: str) -> list[dict[str, Any]]:
+    from app.services.asset_reconciliation import validate_assets
     assets: list[dict[str, Any]] = []
+    expected_pages = None
     page = 1
     while True:
         payload, headers = await client.get_with_headers(path, params={"page": page})
-        rows = payload or []
-        assets.extend(rows)
+        headers = {str(key).lower(): value for key,value in headers.items()}
+        raw_pages = headers.get("x-pages")
+        if raw_pages is None:
+            raise ValueError("ESI asset pagination header is missing; current inventory was preserved")
         try:
-            pages = int(headers.get("x-pages", "1"))
-        except ValueError:
-            pages = 1
-        if page >= pages or not rows:
-            break
+            pages = int(raw_pages)
+        except (ValueError,TypeError):
+            raise ValueError("Invalid ESI asset page count; current inventory was preserved")
+        if not 1 <= pages <= 10000 or expected_pages is not None and pages != expected_pages:
+            raise ValueError("ESI asset pagination changed or is invalid; retry a complete sync")
+        expected_pages = pages
+        if not isinstance(payload,list) or (not payload and pages > 1):
+            raise ValueError("Incomplete ESI asset page; current inventory was preserved")
+        assets.extend(payload)
+        if page >= pages:break
         page += 1
+    validate_assets(assets)
     return assets
-
 
 
 async def fetch_all_blueprint_pages(client: EsiClient, path: str) -> list[dict[str, Any]]:
@@ -530,7 +540,15 @@ async def apply_character_affiliation(client: EsiClient, db: Session, character:
     db.flush()
 
 
-def upsert_asset_rows(db: Session, owner: OwnershipEntity, assets_payload: list[dict[str, Any]]) -> tuple[int, int]:
+def upsert_asset_rows(db: Session, owner: OwnershipEntity, assets_payload: list[dict[str, Any]], *, observed_at: datetime | None = None) -> tuple[int, int]:
+    # Never let a caught import error commit half an inventory replacement.
+    with db.begin_nested():
+        return _reconcile_asset_rows(db, owner, assets_payload, observed_at or datetime.now(timezone.utc))
+
+
+def _reconcile_asset_rows(db: Session, owner: OwnershipEntity, assets_payload: list[dict[str, Any]], observed_at: datetime) -> tuple[int, int]:
+    live_ids = validate_assets(assets_payload)
+    lock_snapshot(db, owner, observed_at)
     synced = 0
     final_location_types = asset_location_types(assets_payload)
     for row in assets_payload:
@@ -542,7 +560,9 @@ def upsert_asset_rows(db: Session, owner: OwnershipEntity, assets_payload: list[
             if location_id in final_location_types
             else None
         )
-        asset = db.scalar(select(Asset).where(Asset.eve_item_id == int(row["item_id"])))
+        asset = db.scalar(select(Asset).where(Asset.eve_item_id == int(row["item_id"])).with_for_update().execution_options(populate_existing=True))
+        if asset is not None and asset.source == AssetSource.ESI and asset.last_synced_at and asset_utc(asset.last_synced_at) > asset_utc(observed_at):
+            raise ValueError("A newer observation exists for this asset; older snapshot was ignored")
         if asset is None:
             asset = Asset(ownership_entity_id=owner.id, eve_item_id=int(row["item_id"]), type_id=type_id)
             db.add(asset)
@@ -555,7 +575,7 @@ def upsert_asset_rows(db: Session, owner: OwnershipEntity, assets_payload: list[
         asset.is_singleton = bool(row.get("is_singleton", False))
         asset.is_blueprint_copy = row.get("is_blueprint_copy")
         asset.source = AssetSource.ESI
-        asset.last_synced_at = datetime.now(timezone.utc)
+        asset.last_synced_at = observed_at
         synced += 1
     db.flush()
 
@@ -568,6 +588,7 @@ def upsert_asset_rows(db: Session, owner: OwnershipEntity, assets_payload: list[
         if child is not None and parent is not None:
             child.parent_asset_id = parent.id
             linked_parents += 1
+    prune_missing(db, owner, live_ids)
     return synced, linked_parents
 
 def ensure_owner(db: Session, owner_kind: OwnerKind, display_name: str, character_id: int | None = None, corporation_id: int | None = None, alliance_id: int | None = None) -> OwnershipEntity:
@@ -1360,13 +1381,14 @@ async def sync_character_assets_for_token(token_id: int, current_user: User, db:
         type_names = await apply_type_names(client, db, type_ids)
         location_names = await apply_location_names(client, db, set(location_types.keys()), location_types)
 
-        synced, linked_parents = await asyncio.to_thread(upsert_asset_rows, db, owner, assets_payload)
+        with db.begin_nested():
+            synced, linked_parents = await asyncio.to_thread(upsert_asset_rows, db, owner, assets_payload, observed_at=job.started_at)
 
-        job.status = SyncStatus.SUCCESS
-        job.message = f"Synced {synced} character asset rows. Resolved {type_names} type names and {location_names} location names. Linked {linked_parents} contained assets."
-        notify_if_other_user_synced_character(db, sync_label="inventory", actor_user=current_user, character=character, detail=f"{synced} asset rows were refreshed.")
-        job.finished_at = datetime.now(timezone.utc)
-        create_snapshot(db, scope_type="character", scope_id=character.id, source="character_assets", message=job.message)
+            job.status = SyncStatus.SUCCESS
+            job.message = f"Synced {synced} character asset rows. Resolved {type_names} type names and {location_names} location names. Linked {linked_parents} contained assets."
+            notify_if_other_user_synced_character(db, sync_label="inventory", actor_user=current_user, character=character, detail=f"{synced} asset rows were refreshed.")
+            job.finished_at = datetime.now(timezone.utc)
+            create_snapshot(db, scope_type="character", scope_id=character.id, source="character_assets", message=job.message)
         db.commit()
         return {"status": "synced", "character_name": character.name, "asset_rows": synced, "job_id": job.id}
     except Exception as exc:
@@ -2148,19 +2170,20 @@ async def sync_corporation_assets(token_id: int, current_user: User = Depends(ge
         division_names, division_warning = await sync_corporation_divisions(client, db, corporation)
         structure_names, structure_warning = await sync_corporation_structure_names(client, db, corporation)
         location_names = await apply_location_names(client, db, set(location_types.keys()), location_types)
-        synced, linked_parents = await asyncio.to_thread(upsert_asset_rows, db, owner, assets_payload)
-        corporation.last_synced_at = datetime.now(timezone.utc)
-        job.status = SyncStatus.SUCCESS
-        warnings = [warning for warning in (division_warning, structure_warning) if warning]
-        job.message = (
-            f"Synced {synced} corporation asset rows. Resolved {type_names} type names, "
-            f"{location_names + structure_names} location names, and {division_names} division names. "
-            f"Linked {linked_parents} contained assets."
-            + (f" Metadata warnings: {'; '.join(warnings)}" if warnings else "")
-        )
-        notify_if_other_user_synced_character(db, sync_label="corporation assets", actor_user=current_user, character=character, detail=f"{synced} corporation asset rows for {corporation.name} were refreshed using this character token.")
-        job.finished_at = datetime.now(timezone.utc)
-        create_snapshot(db, scope_type="corporation", scope_id=corporation.id, source="corporation_assets", message=job.message)
+        with db.begin_nested():
+            synced, linked_parents = await asyncio.to_thread(upsert_asset_rows, db, owner, assets_payload, observed_at=job.started_at)
+            corporation.last_synced_at = datetime.now(timezone.utc)
+            job.status = SyncStatus.SUCCESS
+            warnings = [warning for warning in (division_warning, structure_warning) if warning]
+            job.message = (
+                f"Synced {synced} corporation asset rows. Resolved {type_names} type names, "
+                f"{location_names + structure_names} location names, and {division_names} division names. "
+                f"Linked {linked_parents} contained assets."
+                + (f" Metadata warnings: {'; '.join(warnings)}" if warnings else "")
+            )
+            notify_if_other_user_synced_character(db, sync_label="corporation assets", actor_user=current_user, character=character, detail=f"{synced} corporation asset rows for {corporation.name} were refreshed using this character token.")
+            job.finished_at = datetime.now(timezone.utc)
+            create_snapshot(db, scope_type="corporation", scope_id=corporation.id, source="corporation_assets", message=job.message)
         await asyncio.to_thread(db.commit)
         return {"status": "synced", "corporation_name": corporation.name, "asset_rows": synced, "division_names": division_names, "structure_names": structure_names, "warnings": warnings, "job_id": job.id}
     except Exception as exc:
@@ -2896,7 +2919,7 @@ async def auth_callback(code: str | None = None, state: str | None = None, db: S
             headers={
                 "Accept": "application/json",
                 "Content-Type": "application/x-www-form-urlencoded",
-                "User-Agent": "eve-quartermaster/2.4.9 (+https://github.com/n00bgames/eve-quartermaster)",
+                "User-Agent": "eve-quartermaster/2.4.10 (+https://github.com/n00bgames/eve-quartermaster)",
             },
         )
     if response.status_code >= 400:

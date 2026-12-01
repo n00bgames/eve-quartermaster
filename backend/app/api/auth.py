@@ -8,7 +8,7 @@ import secrets
 from typing import Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
-from sqlalchemy import delete as sa_delete, func, select, update
+from sqlalchemy import delete as sa_delete, func, select, update, or_
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -90,24 +90,27 @@ def serialize_invite(invite: UserInvite, include_status: bool = True) -> dict[st
     return payload
 
 
+def privileged_account_count(db: Session, bases: set[str]) -> int:
+    # SSO-only accounts and additive/custom role assignments are real staff too.
+    names={role["name"] for role in role_payload(db) if role["base_role"] in bases}
+    assignments=select(UserRoleAssignment.user_id).where(UserRoleAssignment.role.in_(names))
+    return db.scalar(select(func.count()).select_from(User).where(User.deleted_at.is_(None),or_(User.role.in_(names),User.id.in_(assignments)))) or 0
+
+
 def admin_count(db: Session) -> int:
-    return db.scalar(
-        select(func.count()).select_from(User).where(
-            User.role.in_(("host", "admin")),
-            User.password_hash.is_not(None),
-            User.deleted_at.is_(None),
-        )
-    ) or 0
+    return privileged_account_count(db,{"host","admin"})
 
 
 def host_count(db: Session) -> int:
-    return db.scalar(
-        select(func.count()).select_from(User).where(
-            User.role == "host",
-            User.password_hash.is_not(None),
-            User.deleted_at.is_(None),
-        )
-    ) or 0
+    return privileged_account_count(db,{"host"})
+
+
+def lock_account_management(db: Session, actor: User) -> None:
+    # Serialize grants/demotions so two simultaneous changes cannot remove every
+    # Host. Refresh the actor after waiting: revoked authority must not linger.
+    db.execute(select(User.id).where(User.deleted_at.is_(None)).order_by(User.id).with_for_update()).all()
+    db.refresh(actor)
+    require_role(actor,"admin",db)
 
 
 def require_host(user: User) -> None:
@@ -430,7 +433,7 @@ def list_users(current_user: User = Depends(get_current_user), db: Session = Dep
 
 @router.post("/users")
 def create_user(payload: dict[str, Any], current_user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict[str, Any]:
-    require_role(current_user, "admin")
+    lock_account_management(db,current_user)
     email = str(payload.get("email", "")).strip().lower()
     password = str(payload.get("password", ""))
     display_name = str(payload.get("display_name") or email).strip()
@@ -450,7 +453,7 @@ def create_user(payload: dict[str, Any], current_user: User = Depends(get_curren
 
 @router.patch("/users/{user_id}")
 def update_user(user_id: int, payload: dict[str, Any], current_user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict[str, Any]:
-    require_role(current_user, "admin")
+    lock_account_management(db,current_user)
     user = db.get(User, user_id)
     if user is None or user.deleted_at is not None:
         raise HTTPException(status_code=404, detail="User was not found")
@@ -469,6 +472,9 @@ def update_user(user_id: int, payload: dict[str, Any], current_user: User = Depe
         if old_bases & {"host", "admin"} and not new_bases & {"host", "admin"} and admin_count(db) <= 1:
             raise HTTPException(400, "At least one host or admin account is required")
         assign_roles(db, user, roles)
+        from app.services.audit import record_audit_event
+        record_audit_event(db,event_kind="settings",title="Account roles updated",actor_user=current_user,
+                           body=f"account_id={user.id}; roles={','.join(roles)}")
     if payload.get("password"):
         password = str(payload["password"])
         if len(password) < 8:
@@ -481,17 +487,17 @@ def update_user(user_id: int, payload: dict[str, Any], current_user: User = Depe
 
 @router.delete("/users/{user_id}")
 def delete_user(user_id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict[str, Any]:
-    require_role(current_user, "admin")
+    lock_account_management(db,current_user)
     if user_id == current_user.id:
         raise HTTPException(status_code=400, detail="You cannot delete your own signed-in account")
     user = db.get(User, user_id)
     if user is None or user.deleted_at is not None:
         raise HTTPException(status_code=404, detail="User was not found")
-    if user.role == "host" and current_user.role != "host":
+    if "host" in assigned_base_roles(user,db) and "host" not in assigned_base_roles(current_user,db):
         raise HTTPException(status_code=403, detail="Only a host can delete another host account")
-    if user.role == "host" and host_count(db) <= 1:
+    if "host" in assigned_base_roles(user,db) and host_count(db) <= 1:
         raise HTTPException(status_code=400, detail="At least one host account is required")
-    if user.role in {"host", "admin"} and admin_count(db) <= 1:
+    if assigned_base_roles(user,db) & {"host","admin"} and admin_count(db) <= 1:
         raise HTTPException(status_code=400, detail="At least one host or admin account is required")
 
     token_ids = db.scalars(select(EsiToken.id).where(EsiToken.user_id == user_id)).all()
@@ -516,7 +522,7 @@ def list_invites(current_user: User = Depends(get_current_user), db: Session = D
 
 @router.post("/invites")
 def create_invite(payload: dict[str, Any], current_user: User = Depends(get_current_user), db: Session = Depends(get_db)) -> dict[str, Any]:
-    require_role(current_user, "admin")
+    lock_account_management(db,current_user)
     email = str(payload.get("email", "")).strip().lower()
     roles = requested_account_roles(payload, current_user, db)
     role = min(roles, key=lambda r: (-role_rank(r, db), r))

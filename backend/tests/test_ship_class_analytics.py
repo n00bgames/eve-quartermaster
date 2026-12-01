@@ -92,7 +92,7 @@ def test_fleet_commander_assignment_and_least_privilege_ship_access(fleet):
     assert permissions['ship_reports_available']
     assert permissions['permissions']['ship_reports'] and permissions['permissions']['analytics']
     assert not permissions['permissions']['assets'] and not permissions['permissions']['inventory_reports']
-    assert not private_collection_enabled(fleet.db,fc) and allowed_scopes(fleet.db,fc)=={'publicData','esi-ui.write_waypoint.v1','esi-universe.read_structures.v1','esi-search.search_structures.v1'}
+    assert not private_collection_enabled(fleet.db,fc) and allowed_scopes(fleet.db,fc)=={'publicData','esi-ui.write_waypoint.v1','esi-ui.open_window.v1','esi-universe.read_structures.v1','esi-search.search_structures.v1','esi-location.read_online.v1','esi-location.read_ship_type.v1','esi-location.read_location.v1'}
     assert report(fleet)['summary']['ships']==25
     assert fleet.env.client.post('/api/inventory-reports',json={}).status_code==403
     assert ROLE_RANK['officer']<role_rank(fc,fleet.db)<ROLE_RANK['director']

@@ -187,3 +187,8 @@ Deploy matching API and frontend (normal updater also rebuilds worker). No migra
 ## HyperNet history planning — v2.4.9
 
 Deploy matching API/worker/frontend version surfaces, Android build 41. No new migration, dependency or ESI scope; schema remains 0113. Verify the history footer opens a new draft with the opened record’s type ID, spend and location, and cancellation clears the seed. Include the previously deployed header carousel in this numbered release. [Workflow](hypernet-history-planning.md).
+
+
+## Current holdings and Host ownership — v2.4.10
+
+Deploy matching backend, worker and frontend. No new migration, dependency or ESI scope. Complete character/corporation asset feeds now reconcile owner ESI stock atomically; incomplete feeds retain inventory. No mass sync runs at deployment. Refresh assets and regenerate Ship Reports for fresh counts; old reports and analytics remain snapshots. Verify Host-only ownership JSON/CSV/PDF, current-role revocation and explicit Grant Host access retaining other roles. SSO-only/additive Hosts count for last-Host protection. No live account is promoted automatically. Android source advances to build 42; published APK/GitHub release remain 2.4.9 for this web deployment. [Usage](ship-ownership.md).

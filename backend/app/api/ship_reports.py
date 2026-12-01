@@ -9,12 +9,14 @@ from app.api.auth import get_current_user
 from app.api import industry_reports as reports, local_scan as shared
 from app.db.session import get_db
 from app.models import User
+from app.services.permissions import assigned_base_roles
 from app.models.local_scan import LocalScanReport
 
 router=APIRouter(prefix="/ship-reports",tags=["ship-reports"])
 
 class ShipInput(BaseModel):
     model_config=ConfigDict(extra="forbid")
+    host_ownership: bool = False
     excluded_group_ids: list[Annotated[int,Field(strict=True,gt=0)]]=Field(default_factory=list,max_length=256)
     retention: Literal["30m","1h","2h","12h","24h","3days","7days","30days","permanent"] = "24h"
 
@@ -26,11 +28,12 @@ def require_ships(response:Response,user:User=Depends(get_current_user),db:Sessi
 @router.get("/context")
 def context(user:User=Depends(require_ships),db:Session=Depends(get_db)):
     from app.services.ship_hulls import ship_classes
-    return {"retentions":list(reports.RETENTIONS),"creator_name":reports.report_identity(db,user)[0],"ship_classes":ship_classes(db)}
+    return {"retentions":list(reports.RETENTIONS),"creator_name":reports.report_identity(db,user)[0],"ship_classes":ship_classes(db),"can_view_host_ownership":"host" in assigned_base_roles(user,db)}
 
 @router.post("",status_code=201)
 async def generate(payload:ShipInput,request:Request,user:User=Depends(require_ships),db:Session=Depends(get_db)):
-    return await reports.create_report(reports.IndustryInput(retention=payload.retention,is_private=True),request,user,db,ships=True,ship_excluded_groups=payload.excluded_group_ids)
+    if payload.host_ownership and "host" not in assigned_base_roles(user,db):raise HTTPException(403,"Host role is required for ownership overview")
+    return await reports.create_report(reports.IndustryInput(retention=payload.retention,is_private=True),request,user,db,ships=True,ship_excluded_groups=payload.excluded_group_ids,ship_host_ownership=payload.host_ownership)
 
 @router.get("/reports")
 def listing(user:User=Depends(require_ships),db:Session=Depends(get_db),offset:int=Query(0,ge=0),limit:int=Query(25,ge=1,le=100)):

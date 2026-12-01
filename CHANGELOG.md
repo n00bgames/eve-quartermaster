@@ -6,6 +6,13 @@ Version sections are written as user-facing release notes first, with implementa
 
 ## [Unreleased]
 
+## [2.4.10] - 2026-11-30
+
+- Reconcile current character/corporation ESI asset holdings after complete valid syncs; preserve manual stock, saved reports and analytics.
+- Host-only account/pilot/corporation ship ownership overview, search and private exports.
+- Explicit Grant Host access action, role audit and safeguards for SSO/additive/last Host accounts. No automatic promotion.
+- Matching web/API/worker versions and Android source build 42. No new migration, dependency or scope; existing published APK remains 2.4.9.
+
 ## [2.4.9] - 2026-11-30
 
 - HyperNet item history: open a new offer prefilled with the opened bid’s item, recorded spend and location. Values remain editable, no other losses are added, and saving remains explicit. Seller-detail history preserves acquisition cost and quantity.

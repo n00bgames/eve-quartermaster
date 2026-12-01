@@ -67,7 +67,9 @@ async def generate(payload:IndustryInput,request:Request,user:User=Depends(requi
     return await create_report(payload,request,user,db)
 
 
-async def create_report(payload,request,user,db,inventory=False,ships=False,ship_excluded_groups=()):
+async def create_report(payload,request,user,db,inventory=False,ships=False,ship_excluded_groups=(),ship_host_ownership=False):
+    from app.services.permissions import assigned_base_roles
+    if ship_host_ownership and (not ships or "host" not in assigned_base_roles(user,db)):raise HTTPException(403,"Host role is required for ownership overview")
     inventory = inventory or ships
     if ships and not can_ships(db,user):raise HTTPException(403,"Ship Report access is required")
     if user.id in shared._generating or len(shared._generating)>=4:raise HTTPException(429,"Report generation is busy; retry shortly")
@@ -77,8 +79,9 @@ async def create_report(payload,request,user,db,inventory=False,ships=False,ship
     try:
         scope=ship_scope(db,user) if ships else inventory_scope(db,user) if inventory else await service.permitted_scope(db,user)
         storage=[] if inventory else payload.storage
-        snapshot=await report_work(service.build_ships,db,scope,ship_excluded_groups) if ships else await report_work(service.build_inventory,db,scope) if inventory else await report_work(service.build,db,scope,storage)
+        snapshot=await report_work(service.build_ships,db,scope,ship_excluded_groups,ship_host_ownership) if ships else await report_work(service.build_inventory,db,scope) if inventory else await report_work(service.build,db,scope,storage)
         db.refresh(user)
+        if ship_host_ownership and "host" not in assigned_base_roles(user,db):raise HTTPException(403,"Host access changed")
         if ships and not can_ships(db,user):raise HTTPException(403,"Ship Report access changed")
         if user.deleted_at is not None or not (can_ships(db,user) if ships else can_inventory(db,user) if inventory else service.can_report(db,user)):raise HTTPException(403,"Report access changed")
         scope = service.validate_scope(scope, ship_scope(db,user) if ships else inventory_scope(db,user) if inventory else await service.permitted_scope(db,user))
@@ -125,6 +128,9 @@ async def load(db,token,user=None,kind="industry"):
         if user is None:raise HTTPException(404,"Report not found")
         row=db.scalar(select(LocalScanReport).where(LocalScanReport.token==token,LocalScanReport.created_by_user_id==user.id,shared.service.active_reports(kind=kind)))
         if row is None:raise HTTPException(404,"Report not found or expired")
+        if kind=="ships" and row.payload.get("host_ownership"):
+            from app.services.permissions import assigned_base_roles
+            if "host" not in assigned_base_roles(user,db):raise HTTPException(404,"Report not found or expired")
     else:
         row=shared.public_row(db,token,kind) if user is None else shared.authenticated_row(db,token,user,kind)
     if row.dynamic and not inventory:

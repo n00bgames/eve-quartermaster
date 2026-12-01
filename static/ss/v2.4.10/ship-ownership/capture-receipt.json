@@ -1,0 +1,35 @@
+{
+  "version": "2.4.10",
+  "base_commit": "d11c0c6711cc6e88a57b882ace59277dd4e12b80",
+  "captured_at_utc": "2026-12-01T04:09:33.639339+00:00",
+  "provenance": "Actual InventoryReportPage/UsersAdmin React components; headless Edge; synthetic API fixtures only",
+  "source_sha256": {
+    "frontend/src/features/industryReports/IndustryReportPage.tsx": "6a4d6f23de0ebd29c17353c9949f8c38a72778d6ea7d15918a50136d1e3b5aaf",
+    "frontend/src/features/industryReports/InventoryReportPage.tsx": "c43584db9ce1c8be80be96ca976b07e7d69e21d46363c8d1f6412cb309fc609d",
+    "frontend/src/features/profile/UsersAdmin.tsx": "cf80b7c659ba6a3d5a01cdefed379b266a9caf79287a91283e41383f1749fa23"
+  },
+  "files": {
+    "host-assignment-desktop.png": {
+      "sha256": "d1e322e8f13e059a0eccff76dae917a19dae19f3cc480e9c1711007154528513",
+      "bytes": 151952
+    },
+    "ownership-desktop.png": {
+      "sha256": "3243ba068179927552ea1198b63b755ceb14a027e61a9ceae9122eeafb15d6e8",
+      "bytes": 151427
+    },
+    "ownership-mobile.png": {
+      "sha256": "90c74b3380835e1df3aaae75b34670e079992d1123d412848db07102a04c1e18",
+      "bytes": 54345
+    }
+  },
+  "checks": [
+    "Default ship report remains the existing private mode",
+    "Host can generate an ownership overview with distinct accounts, pilots and corporation holdings",
+    "Host search filters ownership details",
+    "Hull searches retain the matching account in the owner summary",
+    "Phone layout keeps ownership tables scrollable within the page",
+    "Non-Host account has no ownership mode control",
+    "Grant Host preserves existing roles and waits for explicit user action",
+    "Admin cannot use the Host grant control or select Host"
+  ]
+}

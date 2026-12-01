@@ -1230,3 +1230,14 @@ Actual components in headless Microsoft Edge, backed by the implemented API and 
 ![Published aggregate desktop](../static/ss/v2.4.2/journey-public-desktop.png)
 
 ![Published aggregate mobile](../static/ss/v2.4.2/journey-public-mobile.png)
+
+
+## v2.4.10 — Host ship ownership
+
+Actual React interfaces with synthetic records; [capture receipt](../static/ss/v2.4.10/ship-ownership/capture-receipt.json).
+
+![Host ownership desktop](../static/ss/v2.4.10/ship-ownership/ownership-desktop.png)
+
+![Host assignment](../static/ss/v2.4.10/ship-ownership/host-assignment-desktop.png)
+
+![Phone ownership report](../static/ss/v2.4.10/ship-ownership/ownership-mobile.png)

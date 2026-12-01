@@ -128,11 +128,12 @@ async def sync_dataset(db, actor, token, character, item):
                         affiliation = await location_client.get(f'/characters/{pilot.character_id}/')
                         if affiliation.get('corporation_id') != corp.corporation_id:
                             continue
+                    asset_observed_at = datetime.now(timezone.utc)
                     assets = await esi.fetch_all_asset_pages(location_client, base + '/assets/')
                     await esi.apply_type_names(location_client, db, {int(row['type_id']) for row in assets})
                     location_types = esi.asset_location_types(assets)
                     await esi.apply_location_names(location_client, db, set(location_types), location_types)
-                    esi.upsert_asset_rows(db, owner, assets)
+                    esi.upsert_asset_rows(db, owner, assets, observed_at=asset_observed_at)
                     if corporation:
                         await esi.sync_corporation_divisions(location_client, db, corp)
                     locations_refreshed = True
@@ -148,6 +149,10 @@ async def sync_dataset(db, actor, token, character, item):
             existing_locations = {int(row['location_id']) for row in rows if row.get('location_id')}
             # Existing containers are resolved by upsert_blueprint_rows.
             await esi.apply_location_names(client, db, existing_locations, {key: 'unknown' for key in existing_locations})
+            # A complete asset refresh can detach vanished blueprint stock.
+            # Replace those ESI-only library rows using this protected blueprint
+            # feed, preserving manual library entries and independent history.
+            db.execute(delete(Blueprint).where(Blueprint.ownership_entity_id == owner.id, Blueprint.source == AssetSource.ESI, Blueprint.asset_id.is_(None)))
             count = esi.upsert_blueprint_rows(db, owner, rows)
             live_ids = {int(row['item_id']) for row in rows}
             stale = select(Asset.id).where(Asset.ownership_entity_id == owner.id, Asset.eve_item_id.not_in(live_ids))

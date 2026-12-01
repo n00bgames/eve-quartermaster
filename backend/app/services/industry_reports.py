@@ -69,7 +69,7 @@ def stock_data(db, scope, selections=(), inventory=False, ships=False, excluded_
             "category": category(item) if inventory else material or "Selected stock", "quantity": int(asset.quantity),
             "location": location, "source": "Assets", "last_synced_at": iso(asset.last_synced_at),
             "placement": asset.location_flag or "Unknown", "container": parent.item_type.name if parent and parent.item_type else None,
-            "_public_location": index.public_location(asset), "_approved": True,
+            "_public_location": index.public_location(asset), "_approved": True, "_owner_id": owner.id,
             **({"ship_class":item.group.name,"_ship_group_id":item.group_id} if ships else {})})
     return stocks
 
@@ -102,13 +102,21 @@ def build_inventory(db, scope):
         "notice":"Private inventory: all accessible synchronized assets, including ships, fitted items and containers. Totals first, then owner and location detail."})
 
 
-def build_ships(db, scope, excluded_groups=()):
+def build_ships(db, scope, excluded_groups=(), host_ownership=False):
     excluded_groups=sorted(set(excluded_groups))
     groups=list(db.scalars(select(EveGroup).where(EveGroup.group_id.in_(excluded_groups),EveGroup.category_id==6)))
     if len(groups)!=len(excluded_groups):raise HTTPException(422,"Choose valid ship classes")
+    stock = stock_data(db,scope,inventory=True,ships=True,excluded_groups=excluded_groups)
+    if host_ownership:
+        owners={owner.id:owner for owner in db.scalars(select(OwnershipEntity).where(OwnershipEntity.id.in_(scope["stock"])).options(selectinload(OwnershipEntity.character).selectinload(EveCharacter.owner_user)))}
+        for row in stock:
+            owner=owners[row["_owner_id"]];account=owner.character.owner_user if owner.character else None
+            active=account is not None and account.deleted_at is None
+            row["account_id"]=account.id if active else None
+            row["account"]=account.display_name if active else "Unassigned EQM account" if owner.character else "Corporation-owned" if row["owner_kind"]=="corporation" else "Other ownership"
     return summarize({"report_kind":"ships", "as_of":datetime.now(timezone.utc).isoformat(),
         "ship_filters":{"excluded_group_ids":excluded_groups,"excluded_classes":sorted(g.name for g in groups),"capsules_excluded":True},
-        "stock":stock_data(db,scope,inventory=True,ships=True,excluded_groups=excluded_groups), "blueprints":[], "jobs":[], "pi":[],
+        "stock":stock, "blueprints":[], "jobs":[], "pi":[], "host_ownership":host_ownership,
         "notice":"Private Ship Report: synchronized ship hulls within your existing asset permissions, including assembled ships and quantities in packaged stacks. Totals by hull type, then character/corporation and location. Modules, drones and blueprints are excluded; no fitted or active-ship status is inferred."})
 
 
@@ -180,6 +188,15 @@ def build(db, scope, selections=()):
         "notice":"Industry materials in station storage, blueprints/reaction formulas, active jobs and PI. Finished goods require explicit storage selection; ship fittings/onboard contents and container shells are excluded. Counts reflect synchronized EQM records."})
 
 
+def ship_ownership(stock):
+    groups={}
+    for row in stock:
+        key=(row.get("account_id"),row.get("account"),row["owner_kind"],row["owner"])
+        group=groups.setdefault(key,{"account_id":row.get("account_id"),"account":row.get("account"),"owner_kind":row["owner_kind"],"owner":row["owner"],"ships":0,"types":set()})
+        group["ships"]+=row["quantity"];group["types"].add(row["type_id"])
+    return [{**{k:v for k,v in row.items() if k!="types"},"ship_types":len(row["types"])} for row in sorted(groups.values(),key=lambda row:(str(row["account"]).casefold(),row["owner"].casefold()))]
+
+
 def present(data, public=False, inventory=False):
     """One allowlisted projection for JSON and both exports, including old links."""
     from copy import deepcopy
@@ -188,6 +205,9 @@ def present(data, public=False, inventory=False):
         # Apply the capsule policy to previously saved snapshots as well.
         result["stock"]=[row for row in result.get("stock",[]) if not capsule_class(row.get("_ship_group_id"),row.get("ship_class"))]
         result.setdefault("ship_filters",{"excluded_group_ids":[],"excluded_classes":[],"capsules_excluded":True})
+    host_ownership = result.get("report_kind")=="ships" and not public and bool(result.get("host_ownership"))
+    if not host_ownership:
+        result.pop("host_ownership",None);result.pop("ship_owners",None)
     legacy = not inventory and result.get("policy_version",0) < 2
     if legacy:
         # Old aggregated stock lacks ancestry/approval evidence. Do not publish it.
@@ -201,7 +221,7 @@ def present(data, public=False, inventory=False):
     }
     for key, names in fields.items():
         cleaned=[]
-        if result.get("report_kind")=="ships" and key=="stock":names=(*names,"ship_class")
+        if result.get("report_kind")=="ships" and key=="stock":names=(*names,"ship_class",*(("account","account_id") if host_ownership else ()))
         for original in result.get(key,[]):
             if public and key=="stock" and not original.get("_approved"):
                 continue
@@ -220,9 +240,10 @@ def present(data, public=False, inventory=False):
     if public:
         result.update(account_name="Anonymous",creator_name="Anonymous",anonymous=True,corporation_id=None)
     summarize(result)
+    if host_ownership:result["ship_owners"]=ship_ownership(result["stock"])
     allowed={"token","report_kind","is_private","anonymous","dynamic","share_url","created_at","expires_at","retention",
         "account_name","creator_name","corporation_id","application_version","policy_version","as_of","latest_sync_at","oldest_sync_at",
-        "notice","totals","stock","blueprints","jobs","pi","summary","ship_filters"}
+        "notice","totals","stock","blueprints","jobs","pi","summary","ship_filters","host_ownership","ship_owners"}
     return {k:v for k,v in result.items() if k in allowed}
 
 
@@ -237,7 +258,7 @@ def csv_content(data):
     if data.get("report_kind")=="ships":
         writer.writerow(["SHIP REPORT", "TOTAL SHIPS", data["summary"]["ships"], "SHIP TYPES", data["summary"]["ship_types"]])
         writer.writerow(["EXCLUDED CLASSES","Capsules",*data.get("ship_filters",{}).get("excluded_classes",[])])
-    for section in (("totals","stock") if data.get("report_kind") in {"inventory","ships"} else ("jobs","blueprints","totals","stock","pi")):
+    for section in (("totals","ship_owners","stock") if data.get("host_ownership") else ("totals","stock") if data.get("report_kind") in {"inventory","ships"} else ("jobs","blueprints","totals","stock","pi")):
         rows=data[section];writer.writerow([]);writer.writerow([section.upper()])
         if rows:
             fields=list(rows[0]);writer.writerow(fields)
@@ -275,6 +296,8 @@ def pdf_content(data):
         specifications=[('Overall inventory totals','totals',['category','item','quantity']),('Private inventory by character / corporation','stock',['owner','category','item','quantity','location','placement','container'])]
     if data.get('report_kind')=='ships':
         specifications=[('Ships by type','totals',['item','ship_class','quantity']),('Ships by character / corporation','stock',['owner','ship_class','item','quantity','location','placement','container'])]
+        if data.get('host_ownership'):
+            specifications=[('Ships by type','totals',['item','ship_class','quantity']),('Host ownership overview','ship_owners',['account','owner','owner_kind','ships','ship_types']),('Hull ownership and locations','stock',['account','owner','ship_class','item','quantity','location'])]
     for heading,key,fields in specifications:
         story.append(Paragraph(heading,styles['Heading2']))
         rows=data[key]
