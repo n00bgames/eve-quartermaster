@@ -11,6 +11,7 @@ from app.models import EsiToken, EveCharacter, EveType, User
 from app.models.notification_delivery import UndockRule as Rule, UndockTracker as Tracker
 from app.services.esi_client import EsiClient
 from app.services.esi_scope_policy import effective_token_scopes
+from app.services.esi_refresh import authorization_refresh_lock
 from app.services.journey_worker import cache_seconds, refresh_access
 from app.services.notification_delivery import now, queue, reporter_access
 
@@ -139,27 +140,37 @@ async def poll(tracker_id, factory=SessionLocal, fetch=fetch_sample, refresh=ref
                 tracker.enabled = False; reset(tracker, 'authorization_needed'); tracker.lease_token = None; tracker.lease_until = None; db.commit()
             return
         token_id, encrypted, user_id, character_id = token.id, token.encrypted_refresh_token, tracker.user_id, tracker.character_id
+        bind = db.get_bind().engine
         eve_id = db.get(EveCharacter, character_id).character_id
         db.commit()
     try:
-        fingerprint = sha256(encrypted.encode()).hexdigest(); cached = _access.get(token_id)
-        if not cached or cached[0] != fingerprint or cached[2] <= now():
-            access, rotated, expires = await asyncio.wait_for(refresh(encrypted, include_ship=True), 25)
+        async with authorization_refresh_lock(bind, token_id):
+            # A sync/sampler may have rotated the credential while we waited.
+            # Re-read consent and the saved credential only after owning the lock.
             with factory() as db:
-                token = character_token(db, user_id, character_id)
-                if not token or token.id != token_id:
+                current = character_token(db, user_id, character_id)
+                if not current or current.id != token_id:
                     return
-                saved = db.execute(update(EsiToken).where(EsiToken.id == token_id, EsiToken.encrypted_refresh_token == encrypted,
-                    EsiToken.revoked_at.is_(None)).values(encrypted_refresh_token=rotated, access_token_expires_at=expires))
+                encrypted = current.encrypted_refresh_token
                 db.commit()
-                if saved.rowcount != 1:
-                    return
-            fingerprint = sha256(rotated.encode()).hexdigest()
-            if len(_access) >= 1000:
-                _access.clear()
-            _access[token_id] = (fingerprint, access, expires)
-        else:
-            access = cached[1]
+            fingerprint = sha256(encrypted.encode()).hexdigest(); cached = _access.get(token_id)
+            if not cached or cached[0] != fingerprint or cached[2] <= now():
+                access, rotated, expires = await asyncio.wait_for(refresh(encrypted, include_ship=True), 25)
+                with factory() as db:
+                    token = character_token(db, user_id, character_id)
+                    if not token or token.id != token_id:
+                        return
+                    saved = db.execute(update(EsiToken).where(EsiToken.id == token_id, EsiToken.encrypted_refresh_token == encrypted,
+                        EsiToken.revoked_at.is_(None)).values(encrypted_refresh_token=rotated, access_token_expires_at=expires))
+                    db.commit()
+                    if saved.rowcount != 1:
+                        return
+                fingerprint = sha256(rotated.encode()).hexdigest()
+                if len(_access) >= 1000:
+                    _access.clear()
+                _access[token_id] = (fingerprint, access, expires)
+            else:
+                access = cached[1]
         # Recheck enrollment immediately before reading ESI, including a pause in flight.
         with factory() as db:
             tracker = owned(db, tracker_id, lease)

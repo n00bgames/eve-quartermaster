@@ -14,6 +14,7 @@ from app.models import EveCharacter, EsiToken, User
 from app.models.journey import JourneyTracker, JourneyVisit, JourneyShipSegment
 from app.services.esi_client import EsiClient, USER_AGENT
 from app.services.esi_scope_policy import effective_token_scopes
+from app.services.esi_refresh import authorization_refresh_lock
 from app.services.permissions import can_view_section
 from app.domain.intel import utc
 
@@ -169,39 +170,49 @@ async def poll(tracker_id, factory=SessionLocal, fetch=fetch_sample, refresh=ref
             return
         include_ship = tracker.track_ship
         token_id, encrypted = token.id, token.encrypted_refresh_token
+        bind = db.get_bind().engine
         user_id, character_id = tracker.user_id, tracker.character_id
         eve_id = db.get(EveCharacter, tracker.character_id).character_id
     try:
-        fingerprint = sha256(encrypted.encode()).hexdigest()
-        cached = _access.get(token_id)
-        if not cached or cached[0] != fingerprint or cached[2] <= now() or cached[3] != include_ship:
-            access, rotated, expires = await asyncio.wait_for(refresh(encrypted, include_ship=True) if include_ship else refresh(encrypted), 25)
+        async with authorization_refresh_lock(bind, token_id):
+            # A sync/sampler may have rotated the credential while we waited.
+            # Re-read consent and the saved credential only after owning the lock.
             with factory() as db:
-                # OAuth rotation is credential maintenance even if collection was
-                # paused in flight. Preserve it without reviving a revoked token,
-                # crossing an ownership change or overwriting a newer credential.
-                token = db.get(EsiToken, token_id, populate_existing=True)
-                character = db.get(EveCharacter, character_id, populate_existing=True)
-                user = db.get(User, user_id, populate_existing=True)
-                if not token or token.revoked_at or token.user_id != user_id or token.character_id != character_id or not character or character.owner_user_id != user_id or not user or user.deleted_at:
+                current = character_token(db, user_id, character_id, include_ship)
+                if not current or current.id != token_id:
                     return
-                saved = db.execute(update(EsiToken).where(EsiToken.id == token_id,
-                    EsiToken.encrypted_refresh_token == encrypted, EsiToken.revoked_at.is_(None))
-                    .values(encrypted_refresh_token=rotated, access_token_expires_at=expires))
+                encrypted = current.encrypted_refresh_token
                 db.commit()
-                if saved.rowcount != 1:
-                    return
-                tracker = owned(db, tracker_id, lease)
-                token = character_token(db, user_id, character_id, tracker.track_ship) if tracker else None
-                if not tracker or not token or token.id != token_id:
-                    return  # Consent/ownership must still permit collecting location.
-                db.commit()
-            fingerprint = sha256(rotated.encode()).hexdigest()
-            if len(_access) >= 1000:
-                _access.clear()
-            _access[token_id] = (fingerprint, access, expires, include_ship)
-        else:
-            access = cached[1]
+            fingerprint = sha256(encrypted.encode()).hexdigest()
+            cached = _access.get(token_id)
+            if not cached or cached[0] != fingerprint or cached[2] <= now() or cached[3] != include_ship:
+                access, rotated, expires = await asyncio.wait_for(refresh(encrypted, include_ship=True) if include_ship else refresh(encrypted), 25)
+                with factory() as db:
+                    # OAuth rotation is credential maintenance even if collection was
+                    # paused in flight. Preserve it without reviving a revoked token,
+                    # crossing an ownership change or overwriting a newer credential.
+                    token = db.get(EsiToken, token_id, populate_existing=True)
+                    character = db.get(EveCharacter, character_id, populate_existing=True)
+                    user = db.get(User, user_id, populate_existing=True)
+                    if not token or token.revoked_at or token.user_id != user_id or token.character_id != character_id or not character or character.owner_user_id != user_id or not user or user.deleted_at:
+                        return
+                    saved = db.execute(update(EsiToken).where(EsiToken.id == token_id,
+                        EsiToken.encrypted_refresh_token == encrypted, EsiToken.revoked_at.is_(None))
+                        .values(encrypted_refresh_token=rotated, access_token_expires_at=expires))
+                    db.commit()
+                    if saved.rowcount != 1:
+                        return
+                    tracker = owned(db, tracker_id, lease)
+                    token = character_token(db, user_id, character_id, tracker.track_ship) if tracker else None
+                    if not tracker or not token or token.id != token_id:
+                        return  # Consent/ownership must still permit collecting location.
+                    db.commit()
+                fingerprint = sha256(rotated.encode()).hexdigest()
+                if len(_access) >= 1000:
+                    _access.clear()
+                _access[token_id] = (fingerprint, access, expires, include_ship)
+            else:
+                access = cached[1]
         # Existing transport handles error budgets/rate limits; outer timeout also bounds waiting.
         sample = await asyncio.wait_for(fetch(access, eve_id, (token_id, fingerprint), include_ship=True)
             if include_ship else fetch(access, eve_id, (token_id, fingerprint)), 55 if include_ship else 35)

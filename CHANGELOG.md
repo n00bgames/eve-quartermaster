@@ -6,6 +6,10 @@ Version sections are written as user-facing release notes first, with implementa
 
 ## [Unreleased]
 
+## [2.4.11] - 2026-12-01
+
+- Coordinate EVE SSO credential rotations across normal syncs, Journey tracking, and the undocked reporter; wait for the latest saved rotation instead of producing false authorization-change errors. Retain revocation, ownership and scope checks. PostgreSQL deployments use the existing Redis service for cross-process coordination; no schema, dependency or ESI scope changes.
+
 ## [2.4.10] - 2026-11-30
 
 - Reconcile current character/corporation ESI asset holdings after complete valid syncs; preserve manual stock, saved reports and analytics.
