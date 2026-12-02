@@ -122,3 +122,46 @@ def test_failed_analytics_snapshot_does_not_commit_asset_replacement(inventory,c
     assert s.db.scalar(select(Asset).where(Asset.eve_item_id==123456)) is None
     job=s.db.scalar(select(EsiSyncJob).where(EsiSyncJob.ownership_entity_id==owner.id))
     assert job.status==SyncStatus.FAILED
+
+
+@pytest.mark.parametrize('corporate',[False,True])
+@pytest.mark.parametrize('superseded_by',['owner_snapshot','transferred_asset'])
+def test_superseded_snapshot_is_skipped_and_preserves_newer_inventory(inventory,corporate,superseded_by):
+    s=inventory;user=s.env.users['member'];token=s.db.scalar(select(EsiToken).where(EsiToken.user_id==user.id));owner=s.owner
+    if corporate:
+        token.scopes+=' esi-assets.read_corporation_assets.v1'
+        owner=OwnershipEntity(owner_kind=OwnerKind.CORPORATION,corporation_id=s.char.corporation_id,display_name='Corp')
+        s.db.add(owner);s.db.flush();s.assets['ship'].ownership_entity_id=owner.id
+    s.db.commit();old_id=s.assets['ship'].id
+    async def fetched(*args):
+        # A newer independently completed feed arrived during this fetch.
+        at=datetime.now(timezone.utc)
+        s.assets['ship'].quantity=77;s.assets['ship'].last_synced_at=at
+        if superseded_by=='owner_snapshot':
+            s.db.add(EsiSyncJob(ownership_entity_id=owner.id,sync_type='corporation_assets' if corporate else 'character_assets',status=SyncStatus.SUCCESS,started_at=at,finished_at=at))
+        else:
+            s.assets['ship'].ownership_entity_id=s.other.id
+        s.db.commit()
+        return [feed(111)]
+    client=type('Client',(),{'get':AsyncMock(return_value={})})()
+    with patch.object(esi,'EsiClient',return_value=client),patch.object(esi,'refresh_access_token',new=AsyncMock(return_value='fixture')),patch.object(esi,'fetch_all_asset_pages',new=AsyncMock(side_effect=fetched)),patch.object(esi,'apply_type_names',new=AsyncMock(return_value=0)),patch.object(esi,'apply_location_names',new=AsyncMock(return_value=0)),patch.object(esi,'apply_character_affiliation',new=AsyncMock()),patch.object(esi,'sync_corporation_divisions',new=AsyncMock(return_value=(0,None))),patch.object(esi,'sync_corporation_structure_names',new=AsyncMock(return_value=(0,None))),patch.object(esi,'create_snapshot') as snapshot,patch.object(esi,'notify_if_other_user_synced_character') as notify:
+        result=asyncio.run(esi.sync_corporation_assets(token.id,user,s.db) if corporate else esi.sync_character_assets_for_token(token.id,user,s.db))
+    assert result['status']=='skipped' and 'newer' in result['reason']
+    job=s.db.get(EsiSyncJob,result['job_id']);assert job.status==SyncStatus.SKIPPED and job.finished_at is not None
+    asset=s.db.get(Asset,old_id);assert asset.quantity==77
+    assert asset.ownership_entity_id==(s.other.id if superseded_by=='transferred_asset' else owner.id)
+    snapshot.assert_not_called();notify.assert_not_called()
+
+
+def test_batch_counts_superseded_result_as_skip_without_red_error(inventory,monkeypatch):
+    from sqlalchemy.orm import Session
+    s=inventory;user=s.env.users['member'];token=s.db.scalar(select(EsiToken).where(EsiToken.user_id==user.id));job_id='synthetic-superseded-assets'
+    monkeypatch.setattr(esi,'SessionLocal',lambda:Session(s.db.get_bind(),expire_on_commit=False))
+    monkeypatch.setattr(esi,'sync_character_assets_for_token',AsyncMock(return_value={'status':'skipped','reason':'A newer asset sync already completed; older snapshot was ignored'}))
+    job={'failed_count':0,'success_count':0,'skipped_count':0,'processed_count':0,'total_count':1,'errors':[],'results':[]}
+    esi.CHARACTER_SYNC_ALL_JOBS[job_id]=job
+    try:
+        asyncio.run(esi.run_character_sync_all_job(job_id,[{'token_id':token.id,'sync_kind':'assets'}],user.id))
+        assert job['status']=='complete' and job['failed_count']==0 and not job['errors']
+        assert job['skipped_count']==1 and job['processed_count']==1 and job['results'][0]['status']=='skipped'
+    finally:esi.CHARACTER_SYNC_ALL_JOBS.pop(job_id,None)

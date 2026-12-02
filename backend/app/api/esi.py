@@ -46,6 +46,7 @@ from app.services.recruiting import applicant_application, audit as recruitment_
 from app.services.skill_dogma import build_skill_dogma
 from app.services.sync_freshness import CHARACTER_SYNC_DATASETS, dataset_freshness
 from app.services.asset_reconciliation import validate_assets, lock_snapshot, prune_missing, utc as asset_utc
+from app.services.asset_reconciliation import AssetSnapshotSuperseded
 
 router = APIRouter(prefix="/esi", tags=["esi"])
 
@@ -562,7 +563,7 @@ def _reconcile_asset_rows(db: Session, owner: OwnershipEntity, assets_payload: l
         )
         asset = db.scalar(select(Asset).where(Asset.eve_item_id == int(row["item_id"])).with_for_update().execution_options(populate_existing=True))
         if asset is not None and asset.source == AssetSource.ESI and asset.last_synced_at and asset_utc(asset.last_synced_at) > asset_utc(observed_at):
-            raise ValueError("A newer observation exists for this asset; older snapshot was ignored")
+            raise AssetSnapshotSuperseded("A newer observation exists for this asset; older snapshot was ignored")
         if asset is None:
             asset = Asset(ownership_entity_id=owner.id, eve_item_id=int(row["item_id"]), type_id=type_id)
             db.add(asset)
@@ -1391,6 +1392,14 @@ async def sync_character_assets_for_token(token_id: int, current_user: User, db:
             create_snapshot(db, scope_type="character", scope_id=character.id, source="character_assets", message=job.message)
         db.commit()
         return {"status": "synced", "character_name": character.name, "asset_rows": synced, "job_id": job.id}
+    except AssetSnapshotSuperseded as exc:
+        # Reconciliation rolled back its savepoint; the newer inventory stays.
+        # This is a successful safety skip, not a failed ESI request.
+        job.status = SyncStatus.SKIPPED
+        job.message = str(exc)
+        job.finished_at = datetime.now(timezone.utc)
+        db.commit()
+        return {"status": "skipped", "character_name": character.name, "reason": str(exc), "job_id": job.id}
     except Exception as exc:
         job.status = SyncStatus.FAILED
         job.message = str(exc)
@@ -2186,6 +2195,14 @@ async def sync_corporation_assets(token_id: int, current_user: User = Depends(ge
             create_snapshot(db, scope_type="corporation", scope_id=corporation.id, source="corporation_assets", message=job.message)
         await asyncio.to_thread(db.commit)
         return {"status": "synced", "corporation_name": corporation.name, "asset_rows": synced, "division_names": division_names, "structure_names": structure_names, "warnings": warnings, "job_id": job.id}
+    except AssetSnapshotSuperseded as exc:
+        # Reconciliation rolled back its savepoint; the newer inventory stays.
+        # This is a successful safety skip, not a failed ESI request.
+        job.status = SyncStatus.SKIPPED
+        job.message = str(exc)
+        job.finished_at = datetime.now(timezone.utc)
+        await asyncio.to_thread(db.commit)
+        return {"status": "skipped", "corporation_name": corporation.name, "reason": str(exc), "job_id": job.id}
     except Exception as exc:
         job.status = SyncStatus.FAILED
         job.message = str(exc)

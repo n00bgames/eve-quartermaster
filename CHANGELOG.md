@@ -6,6 +6,8 @@ Version sections are written as user-facing release notes first, with implementa
 
 ## [Unreleased]
 
+- Treat superseded character/corporation asset snapshots as skipped instead of failed, preserving newer inventory and removing false red errors from bulk sync results. Real sync failures remain errors; no schema or scope changes.
+
 ## [2.4.11] - 2026-12-01
 
 - Coordinate EVE SSO credential rotations across normal syncs, Journey tracking, and the undocked reporter; wait for the latest saved rotation instead of producing false authorization-change errors. Retain revocation, ownership and scope checks. PostgreSQL deployments use the existing Redis service for cross-process coordination; no schema, dependency or ESI scope changes.

@@ -4,6 +4,11 @@ from sqlalchemy import delete, select, update, func
 from app.models import Asset, Blueprint, ExchangeListingItem, OwnershipEntity, EsiSyncJob
 from app.models.enums import AssetSource, SyncStatus
 
+
+class AssetSnapshotSuperseded(ValueError):
+    """A newer successful observation already protects the current inventory."""
+
+
 def validate_assets(rows):
     if not isinstance(rows,list):raise ValueError('ESI assets must be a complete list; current inventory was preserved')
     ids=set()
@@ -24,7 +29,7 @@ def lock_snapshot(db,owner,observed_at):
     # NO KEY UPDATE also permits the FK locks held by in-flight sync-job rows.
     db.scalar(select(OwnershipEntity).where(OwnershipEntity.id==owner.id).with_for_update(key_share=True))
     latest=db.scalar(select(func.max(EsiSyncJob.started_at)).where(EsiSyncJob.ownership_entity_id==owner.id,EsiSyncJob.status==SyncStatus.SUCCESS,EsiSyncJob.sync_type.in_(['character_assets','corporation_assets','quartermaster_blueprints','quartermaster_corporation_blueprints'])))
-    if latest and utc(latest)>utc(observed_at):raise ValueError('A newer asset sync already completed; older snapshot was ignored')
+    if latest and utc(latest)>utc(observed_at):raise AssetSnapshotSuperseded('A newer asset sync already completed; older snapshot was ignored')
 
 def prune_missing(db,owner,live_ids):
     # Blueprint metadata/business history stay; only their optional live-stock links
