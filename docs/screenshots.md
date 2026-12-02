@@ -1241,3 +1241,13 @@ Actual React interfaces with synthetic records; [capture receipt](../static/ss/v
 ![Host assignment](../static/ss/v2.4.10/ship-ownership/host-assignment-desktop.png)
 
 ![Phone ownership report](../static/ss/v2.4.10/ship-ownership/ownership-mobile.png)
+
+## 2.5 — Skill Point History
+
+Actual Skills → SP History UI with synthetic demo pilots. Personal combined-SP gains, training-rate scenario, CSV export and observation limits. Captured with the real React components; [capture receipt](../static/ss/v2.5.0/skill-point-history/capture-receipt.json).
+
+![SP History — desktop](../static/ss/v2.5.0/skill-point-history/history-desktop.png)
+
+![SP History — Daylight theme](../static/ss/v2.5.0/skill-point-history/history-light.png)
+
+[Phone layout](../static/ss/v2.5.0/skill-point-history/history-mobile.png) — charts and tables scroll sideways inside the page.

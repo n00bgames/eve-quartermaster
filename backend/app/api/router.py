@@ -162,3 +162,6 @@ api_router.include_router(moon_schedules_router)
 
 from app.api.calendar_import import router as calendar_import_router
 api_router.include_router(calendar_import_router)
+
+from app.api.skill_point_history import router as skill_point_history_router
+api_router.include_router(skill_point_history_router)

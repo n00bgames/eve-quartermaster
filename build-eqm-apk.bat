@@ -6,7 +6,7 @@ set "ANDROID_PROJECT=%ROOT%android-eqm"
 set "APK_SOURCE=%ANDROID_PROJECT%\app\build\outputs\apk\debug\app-debug.apk"
 set "APK_DEST=%ROOT%EQM.apk"
 
-if "%EQM_URL%"=="" set "EQM_URL=http://192.168.0.20:5173/"
+if "%EQM_URL%"=="" set "EQM_URL=https://eqm.easyduneadmin.app/"
 
 if "%ANDROID_HOME%"=="" (
   if not "%LOCALAPPDATA%"=="" if exist "%LOCALAPPDATA%\Android\Sdk" set "ANDROID_HOME=%LOCALAPPDATA%\Android\Sdk"

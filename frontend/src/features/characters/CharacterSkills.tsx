@@ -8,6 +8,7 @@ import { PilotSecurityStatus } from "./PilotSecurityStatus";
 import { AttributeRemapper } from "./AttributeRemapper";
 import { SkillDogmaPopover } from "./SkillDogmaPopover";
 import { SkillPlansPanel } from "./SkillPlansPanel";
+import { SkillPointHistory } from "./SkillPointHistory";
 import {
   allCharacterSkillsCsv,
   allCharacterSkillsFilename,
@@ -223,7 +224,7 @@ function CharacterSkillProfiles({ currentUser, api, Metric, CharacterHoverName }
 }
 
 export function CharacterSkills(props: CharacterSkillsProps) {
-  const [section, setSection] = useState<"characters" | "plans">(props.selectedPlanId ? "plans" : "characters");
+  const [section, setSection] = useState<"characters" | "plans" | "history">(props.selectedPlanId ? "plans" : "characters");
   useEffect(()=>{if(props.selectedPlanId)setSection("plans");},[props.selectedPlanId]);
-  return <div className="skills-module"><div className="owner-kind-chips skills-module-tabs" role="tablist" aria-label="Skills sections"><button type="button" role="tab" aria-selected={section === "characters"} className={section === "characters" ? "active" : ""} onClick={() => setSection("characters")}>Character Skills</button><button type="button" role="tab" aria-selected={section === "plans"} className={section === "plans" ? "active" : ""} onClick={() => setSection("plans")}>Skill Plans</button></div>{section === "characters" ? <CharacterSkillProfiles {...props} /> : <SkillPlansPanel api={props.api} selectedPlanId={props.selectedPlanId} />}</div>;
+  return <div className="skills-module"><div className="owner-kind-chips skills-module-tabs" role="tablist" aria-label="Skills sections"><button type="button" role="tab" aria-selected={section === "characters"} className={section === "characters" ? "active" : ""} onClick={() => setSection("characters")}>Character Skills</button><button type="button" role="tab" aria-selected={section === "plans"} className={section === "plans" ? "active" : ""} onClick={() => setSection("plans")}>Skill Plans</button><button type="button" role="tab" aria-selected={section === "history"} className={section === "history" ? "active" : ""} onClick={() => setSection("history")}>SP History</button></div>{section === "characters" ? <CharacterSkillProfiles {...props} /> : section === "history" ? <SkillPointHistory key={props.currentUser.id} api={props.api} /> : <SkillPlansPanel api={props.api} selectedPlanId={props.selectedPlanId} />}</div>;
 }

@@ -6,6 +6,13 @@ Version sections are written as user-facing release notes first, with implementa
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-01
+
+- Skills → SP History: personal pilot/all-pilot history over 30 days, 90 days, one year or all recorded observations; cumulative trained/unallocated/combined gains, monthly changes, largest intervals and CSV export.
+- Configurable training-rate scenario estimates extra SP without presenting it as an injector count. Ignore copied/category snapshots, avoid roster-baseline gains and double-counted allocations, and show actual coverage rather than reconstructing missing history.
+- Preserve changed trained/unallocated SP within the normal hourly snapshot window and register the unallocated-SP metric. No new tables, dependencies or ESI scopes.
+- Fresh Android 2.5.0 / build 44; first-launch default uses the public HTTPS URL, while saved custom server settings remain unchanged. Fitting remains in development, with future work to come.
+
 - Treat superseded character/corporation asset snapshots as skipped instead of failed, preserving newer inventory and removing false red errors from bulk sync results. Real sync failures remain errors; no schema or scope changes.
 
 ## [2.4.11] - 2026-12-01

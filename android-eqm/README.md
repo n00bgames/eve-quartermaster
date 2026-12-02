@@ -2,9 +2,9 @@
 
 This is a minimal sideloadable Android WebView shell for EVE Quartermaster. It loads the hosted EQM site and keeps the mobile entry point branded as **EVE Quartermaster**.
 
-On first launch, enter the URL where the device can reach EQM. The app stores that URL locally. Use the settings button in the upper-right corner at any time to switch to another installation without rebuilding the APK.
+The first-launch build default is `https://eqm.easyduneadmin.app/`. On first launch, enter the URL where the device can reach your EQM installation. The app stores that URL locally. Use the settings button in the upper-right corner at any time to switch to another installation without rebuilding the APK.
 
-Source version: **2.4.11**, Android **versionCode 43**. Rebuild the APK to apply this version to an installed wrapper; the hosted app version can advance independently.
+Source version: **2.5.0**, Android **versionCode 44**. Rebuild the APK to apply this version to an installed wrapper; the hosted app version can advance independently.
 
 ## Build
 

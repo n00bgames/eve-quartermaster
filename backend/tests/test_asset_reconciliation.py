@@ -135,7 +135,8 @@ def test_superseded_snapshot_is_skipped_and_preserves_newer_inventory(inventory,
     s.db.commit();old_id=s.assets['ship'].id
     async def fetched(*args):
         # A newer independently completed feed arrived during this fetch.
-        at=datetime.now(timezone.utc)
+        # Force strict ordering even on a coarse Windows wall clock.
+        at=datetime.now(timezone.utc)+timedelta(seconds=1)
         s.assets['ship'].quantity=77;s.assets['ship'].last_synced_at=at
         if superseded_by=='owner_snapshot':
             s.db.add(EsiSyncJob(ownership_entity_id=owner.id,sync_type='corporation_assets' if corporate else 'character_assets',status=SyncStatus.SUCCESS,started_at=at,finished_at=at))

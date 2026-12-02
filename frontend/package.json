@@ -1,6 +1,6 @@
 {
   "name": "eve-quartermaster-frontend",
-  "version": "2.4.11",
+  "version": "2.5.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,7 +10,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "tsc && vite build --app",
     "test:recruiting": "node --test --experimental-strip-types tests/recruitingPublicContent.test.ts tests/recruitingSso.test.ts",
-    "test:skills": "node --test --experimental-strip-types tests/skillReport.test.ts tests/skillDogmaPresentation.test.ts tests/attributeRemap.test.ts",
+    "test:skills": "node --test --experimental-strip-types tests/skillReport.test.ts tests/skillDogmaPresentation.test.ts tests/attributeRemap.test.ts tests/skillPointHistory.test.ts",
     "test:scans": "node --test --experimental-strip-types tests/scanHighlights.test.ts",
     "test:navigation": "node --test --experimental-strip-types tests/jumpReplot.test.ts tests/systemDistances.test.ts tests/atlas.test.ts tests/jumpFatigue.test.ts",
     "test:planetary": "node --test --experimental-strip-types tests/planetaryExport.test.ts tests/planetaryFacilitiesExport.test.ts tests/planetaryShortageReport.test.ts tests/productionChain.test.ts tests/planetaryCharacterScope.test.ts",

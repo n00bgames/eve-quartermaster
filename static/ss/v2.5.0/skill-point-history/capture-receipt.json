@@ -1,0 +1,53 @@
+{
+  "version": "2.5.0",
+  "captured_utc": "2026-12-02T01:01:33.109717+00:00",
+  "base_commit": "7b3e36c44741f41057d8e9b9f0e53843a37f747c",
+  "source_state": "2.5.0 feature working tree before release commit",
+  "provenance": "Actual CharacterSkills / SkillPointHistory React components using synthetic Demo Pilot Alpha and Beta fixtures, AppearanceProvider and real chart styles. No private player records.",
+  "method": "Vite isolated preview, Playwright driving headless Microsoft Edge; desktop, Daylight and phone viewport captures",
+  "browser_checks": [
+    "Skills tab loads personal history with combined-SP gains and scenario caveat",
+    "Pilot selection reloads the chosen pilot without roster-baseline gains",
+    "All recorded history uses an explicit unbounded-history request",
+    "Blank training-rate assumptions are rejected",
+    "A changed training assumption recomputes the estimate",
+    "CSV exports scoped summaries and changes with the chosen training assumption",
+    "A delayed obsolete response cannot replace the selected pilot",
+    "Request errors are visible and retry recovers",
+    "Missing history remains empty and cannot export invented totals",
+    "Phone layout contains the chart and horizontally scrollable tables",
+    "Light palette uses readable themed metric colors"
+  ],
+  "captures": [
+    {
+      "file": "history-desktop.png",
+      "width": 1540,
+      "height": 1250,
+      "bytes": 180793,
+      "sha256": "7ec308d1c2c793dfbefbbe6607b0ab33c878c28826a151b6a3e87589d4746596"
+    },
+    {
+      "file": "history-light.png",
+      "width": 1540,
+      "height": 1250,
+      "bytes": 157263,
+      "sha256": "9051baaa38895ad6cacb13258977cf2988c03e79394997b2ef5b4865079e9f39"
+    },
+    {
+      "file": "history-mobile.png",
+      "width": 390,
+      "height": 3090,
+      "bytes": 215790,
+      "sha256": "058996e9b19753ec223cbb744c77a865f73a7a27b77bd0615c0c6eb78c2c569a"
+    }
+  ],
+  "limitations": [
+    "Isolated actual feature UI with synthetic API responses; not a live authenticated ESI session.",
+    "Mobile browser viewport, not a physical phone test."
+  ],
+  "source_sha256": {
+    "frontend/src/features/characters/SkillPointHistory.tsx": "639ef79538b682c1ae92439d246a7f40141db16109e2bab60dafc080efd9a412",
+    "frontend/src/features/characters/spHistoryData.ts": "4e7c73a3b1425b6fda668691ce711e52e7f04bf5f2ab565e5083e332b3af0a73",
+    "frontend/src/features/characters/skillPointHistory.css": "f026b8c99b8c92ea9d15360537f6a32c7ddb997bc54bda2cff120b5e77324f7c"
+  }
+}

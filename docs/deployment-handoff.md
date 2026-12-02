@@ -1,5 +1,7 @@
 # EQM deployment handoff
 
+**Current target:** consult the operator’s current private operating context before deployment. The SSH/remote examples below are historical and do not identify every installation’s current live host. Preserve the active Compose project, file overlays and data volumes when hosting moves.
+
 Updated: 2026-09-11. Connection and checkout verified with read-only SSH commands.
 
 ## Remote access
@@ -192,3 +194,7 @@ Deploy matching API/worker/frontend version surfaces, Android build 41. No new m
 ## Current holdings and Host ownership — v2.4.10
 
 Deploy matching backend, worker and frontend. No new migration, dependency or ESI scope. Complete character/corporation asset feeds now reconcile owner ESI stock atomically; incomplete feeds retain inventory. No mass sync runs at deployment. Refresh assets and regenerate Ship Reports for fresh counts; old reports and analytics remain snapshots. Verify Host-only ownership JSON/CSV/PDF, current-role revocation and explicit Grant Host access retaining other roles. SSO-only/additive Hosts count for last-Host protection. No live account is promoted automatically. Android source advances to build 42; published APK/GitHub release remain 2.4.9 for this web deployment. [Usage](ship-ownership.md).
+
+## Skill Point History — v2.5
+
+Deploy matching API/worker/frontend at 2.5.0; schema remains 0113. This owner-only history reader needs the Skills permission and no new ESI scopes. Existing snapshots are retained, and future trained/unallocated balance changes are preserved inside the hourly checkpoint window. Verify selected-pilot isolation, combined-SP accounting and coverage before interpreting an injection estimate. See [usage and limits](skill-point-history.md).

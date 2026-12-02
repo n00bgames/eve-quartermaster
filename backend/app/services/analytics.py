@@ -204,7 +204,20 @@ def create_snapshot(
         now=now,
     )
     if existing is not None:
-        return existing
+        # Keep genuine SP balance changes even within the usual one-hour
+        # coalescing window. Other datasets retain their existing policy.
+        changed_sp = False
+        if source == "character_skills" and scope_type == "character" and scope_id is not None:
+            character = db.get(EveCharacter, scope_id)
+            previous = db.scalar(select(CharacterSkillSnapshot).join(SnapshotRun, SnapshotRun.id == CharacterSkillSnapshot.snapshot_run_id).where(
+                CharacterSkillSnapshot.character_id == scope_id, CharacterSkillSnapshot.category_name.is_(None),
+                SnapshotRun.source == "character_skills", SnapshotRun.scope_type == "character", SnapshotRun.scope_id == scope_id,
+                SnapshotRun.status.in_({"success", "unchanged"})).order_by(CharacterSkillSnapshot.recorded_at.desc(), CharacterSkillSnapshot.id.desc()).limit(1))
+            changed_sp = character is not None and character.total_skill_points is not None and (previous is None or
+                (int(character.total_skill_points), int(character.unallocated_skill_points or 0)) !=
+                (previous.total_skill_points, previous.unallocated_skill_points))
+        if not changed_sp:
+            return existing
 
     retention_mode = analytics_retention_mode(db)
     run = SnapshotRun(
@@ -476,6 +489,8 @@ def snapshot_character_skills(db: Session, run: SnapshotRun, character_ids: set[
 
         detail_due = retention_mode == RETENTION_MODE_FULL or _daily_checkpoint_due(db, CharacterSkillSnapshot, run, CharacterSkillSnapshot.character_id == character.id)
         metric_changed = add_metric(db, run, owner_type="character", owner_id=character.id, owner_name=character.name, metric_key="skill_points.total", metric_value=character.total_skill_points, retention_mode=retention_mode)
+        if character.unallocated_skill_points is not None:
+            metric_changed = add_metric(db, run, owner_type="character", owner_id=character.id, owner_name=character.name, metric_key="skill_points.unallocated", metric_value=character.unallocated_skill_points, retention_mode=retention_mode) or metric_changed
         metric_changed = add_metric(db, run, owner_type="character", owner_id=character.id, owner_name=character.name, metric_key="skills.count", metric_value=len(skills), retention_mode=retention_mode) or metric_changed
         metric_changed = add_metric(db, run, owner_type="character", owner_id=character.id, owner_name=character.name, metric_key="skill_queue.count", metric_value=queue_count, retention_mode=retention_mode) or metric_changed
         for category, points in sorted(category_points.items()):
