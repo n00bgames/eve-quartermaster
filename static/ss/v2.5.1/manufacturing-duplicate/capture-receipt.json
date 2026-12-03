@@ -1,0 +1,31 @@
+{
+  "captured_at": "2026-12-03T01:48:50.182842+00:00",
+  "version": "2.5.1",
+  "source_base": "e8ada0f92dce1a59224dd86fd87832ea1e0181d3",
+  "source_state": "working tree includes manufacturing templates, facilities and release changes",
+  "method": "Headless Microsoft Edge via Playwright renders actual ManufacturingPage in Vite; mocked API stores synthetic demo records only. No production account data.",
+  "limitations": "Screenshots use mocked API; persistence and nullable-column migration additionally checked against temporary SQL databases. Facility is metadata; no automatic material recalculation.",
+  "checks": [
+    "Running jobs do not offer draft duplication",
+    "Toolbar duplicate opens a new editable draft without writing to the API",
+    "Failed save retains the editable copy",
+    "New POST retains inputs and build settings, drops item IDs and clears execution/outcome fields",
+    "Saving creates an independent record and leaves the source untouched",
+    "Saved duplicate remains in the refreshed ledger",
+    "Completed job becomes a separately saved draft template with its facility",
+    "Facility correction persists independently on a saved job",
+    "Ledger duplicate action also opens the correct source at phone width"
+  ],
+  "files": [
+    {
+      "file": "duplicate-desktop.png",
+      "bytes": 217264,
+      "sha256": "0a0a111091a1e36f26a530720fb73b0ef30a8534a9b12a3c49ed95f35ad07827"
+    },
+    {
+      "file": "duplicate-mobile.png",
+      "bytes": 319689,
+      "sha256": "ec1e01e70b43b3492220ac4f2b38adc60e2be07f0e3426e7df6ff224b2f0d74e"
+    }
+  ]
+}

@@ -12,6 +12,7 @@ class ManufacturingJob(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
+    facility: Mapped[str | None] = mapped_column(String(255))
     output_type_id: Mapped[int | None] = mapped_column(ForeignKey("eve_types.type_id"), index=True)
     output_quantity: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     activity_flags: Mapped[str] = mapped_column(String(160), default="manufacturing", nullable=False, index=True)

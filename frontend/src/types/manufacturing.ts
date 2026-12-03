@@ -24,6 +24,7 @@ export type ManufacturingLineItem = {
 export type ManufacturingJob = {
   id: number;
   name: string;
+  facility?: string | null;
   output_type_id?: number | null;
   output_type_name?: string | null;
   output_quantity: number;

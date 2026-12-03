@@ -1,4 +1,4 @@
-import { CheckCircle2, ClipboardList, Play, Plus, RefreshCw, Save, Trash2 } from "lucide-react";
+import { CheckCircle2, ClipboardList, Copy, Play, Plus, RefreshCw, Save, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 
 import { formatMarketIsk } from "../../lib/market";
@@ -12,6 +12,7 @@ type ManufacturingPageProps = {
 
 type DraftJob = {
   name: string;
+  facility: string;
   output_type_name: string;
   output_quantity: number;
   activity_flags: ManufacturingActivityFlag[];
@@ -50,6 +51,7 @@ const FALLBACK_CATEGORIES: ManufacturingCategory[] = [
 
 const emptyJob: DraftJob = {
   name: "",
+  facility: "",
   output_type_name: "",
   output_quantity: 1,
   activity_flags: ["manufacturing"],
@@ -310,7 +312,7 @@ function HubPriceMatrix({ result, lines }: { result: ManufacturingAppraisal | nu
   </div>;
 }
 
-function JobLedger({ jobs, selectedId, now, onSelect, onDelete, onStart, onSetStatus, formatDateTime }: { jobs: ManufacturingJob[]; selectedId?: number | null; now: number; onSelect: (job: ManufacturingJob) => void; onDelete: (job: ManufacturingJob) => void; onStart: (job: ManufacturingJob) => void; onSetStatus: (job: ManufacturingJob, status: ManufacturingJobStatus) => void; formatDateTime: (value?: string | null) => string }) {
+function JobLedger({ jobs, selectedId, now, onSelect, onDuplicate, duplicateDisabled, onDelete, onStart, onSetStatus, formatDateTime }: { jobs: ManufacturingJob[]; selectedId?: number | null; now: number; onSelect: (job: ManufacturingJob) => void; onDuplicate: (job: ManufacturingJob) => void; duplicateDisabled: boolean; onDelete: (job: ManufacturingJob) => void; onStart: (job: ManufacturingJob) => void; onSetStatus: (job: ManufacturingJob, status: ManufacturingJobStatus) => void; formatDateTime: (value?: string | null) => string }) {
   if (jobs.length === 0) return <p className="empty">No manufacturing jobs saved yet.</p>;
 
   return <div className="manufacturing-ledger-list">
@@ -320,10 +322,12 @@ function JobLedger({ jobs, selectedId, now, onSelect, onDelete, onStart, onSetSt
         <span>{job.output_quantity.toLocaleString()} x {job.output_type_name ?? job.output_type_id ?? "output"}</span>
         <small>Added by {job.created_by_display_name ?? "Unknown user"} · {formatDateTime(job.created_at)} · {job.items.length} row{job.items.length === 1 ? "" : "s"}</small>
         <small>{(job.activity_flags?.length ? job.activity_flags : ["manufacturing"]).map((flag) => activityLabel(flag as ManufacturingActivityFlag)).join(" · ")}</small>
+        {job.facility && <small>Facility: {job.facility}</small>}
         <small><span className={`manufacturing-status-badge status-${job.status}`}>{statusLabel(job.status)}</span> <span className={`manufacturing-status-badge output-${job.output_disposition}`}>{outputDispositionLabel(job.output_disposition)}</span></small>
         <small>{jobCountdownText(job, now)}</small>
       </button>
       <div className="manufacturing-ledger-actions">
+        {(job.status === "draft" || job.status === "completed") && <button type="button" className="compact-icon-button" onClick={() => onDuplicate(job)} disabled={duplicateDisabled} aria-label="Duplicate as draft" title={`Duplicate ${job.name} as draft`}><Copy size={15} /></button>}
         {job.status === "draft" && <button type="button" className="manufacturing-start-button" onClick={() => onStart(job)} title="Start job now"><Play size={14} /> Start Job</button>}
         {job.status === "running" && <button type="button" className="compact-icon-button" onClick={() => onSetStatus(job, "completed")} title="Mark completed"><CheckCircle2 size={15} /></button>}
         <button type="button" className="danger compact-icon-button" onClick={() => onDelete(job)} title="Delete job"><Trash2 size={15} /></button>
@@ -344,6 +348,7 @@ export function ManufacturingPage({ api, formatDateTime }: ManufacturingPageProp
   const [pricing, setPricing] = useState(false);
   const [outputPricing, setOutputPricing] = useState(false);
   const [outcomeSaving, setOutcomeSaving] = useState(false);
+  const [facilitySaving, setFacilitySaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
@@ -392,13 +397,14 @@ export function ManufacturingPage({ api, formatDateTime }: ManufacturingPageProp
     setLines((current) => [...current, newLine(category)]);
   }
 
-  function loadJob(job: ManufacturingJob) {
-    setSelectedJob(job);
+  function loadJob(job: ManufacturingJob, asCopy = false) {
+    setSelectedJob(asCopy ? null : job);
     setDraft({
-      name: job.name,
+      name: asCopy ? `${job.name.slice(0, 248)} (copy)` : job.name,
+      facility: job.facility ?? "",
       output_type_name: job.output_type_name ?? "",
       output_quantity: job.output_quantity,
-      activity_flags: job.activity_flags?.length ? job.activity_flags : ["manufacturing"],
+      activity_flags: job.activity_flags?.length ? [...job.activity_flags] : ["manufacturing"],
       research_runs: inputValue(job.research_runs),
       me_start: inputValue(job.me_start),
       me_target: inputValue(job.me_target),
@@ -406,21 +412,26 @@ export function ManufacturingPage({ api, formatDateTime }: ManufacturingPageProp
       te_target: inputValue(job.te_target),
       copy_runs: inputValue(job.copy_runs),
       invention_runs: inputValue(job.invention_runs),
-      invention_successes: inputValue(job.invention_successes),
-      status: job.status,
-      output_disposition: job.output_disposition ?? "pending",
-      output_sale_price: inputValue(job.output_sale_price),
-      output_sale_notes: job.output_sale_notes ?? "",
+      invention_successes: asCopy ? "" : inputValue(job.invention_successes),
+      status: asCopy ? "draft" : job.status,
+      output_disposition: asCopy ? "pending" : job.output_disposition ?? "pending",
+      output_sale_price: asCopy ? "" : inputValue(job.output_sale_price),
+      output_sale_notes: asCopy ? "" : job.output_sale_notes ?? "",
       cost_to_run: inputValue(job.cost_to_run),
       time_to_run: job.time_to_run ?? "",
-      date_started: job.date_started ?? "",
-      time_started: job.time_started ?? "",
+      date_started: asCopy ? "" : job.date_started ?? "",
+      time_started: asCopy ? "" : job.time_started ?? "",
       notes: job.notes ?? "",
     });
-    setLines(job.items.length ? job.items.map((item) => ({ ...item })) : [newLine("blueprint")]);
+    setLines(job.items.length ? job.items.map((item) => {
+      const copy = { ...item };
+      if (asCopy) delete copy.id;
+      return copy;
+    }) : [newLine("blueprint")]);
     setAppraisal(null);
     setOutputAppraisal(null);
-    setMessage(`Loaded ${job.name}.`);
+    setError(null);
+    setMessage(asCopy ? `Copied ${job.name}. Edit the copy, then Save ledger to create a separate draft.` : `Loaded ${job.name}.`);
   }
 
   function resetDraft() {
@@ -516,6 +527,22 @@ export function ManufacturingPage({ api, formatDateTime }: ManufacturingPageProp
     }
   }
 
+  async function saveFacility() {
+    if (!selectedJob) return;
+    setFacilitySaving(true);
+    setError(null);
+    try {
+      const updated = await api<ManufacturingJob>(`/manufacturing/jobs/${selectedJob.id}`, { method: "PATCH", body: JSON.stringify({ facility: draft.facility }) });
+      setJobs((current) => current.map((row) => row.id === updated.id ? updated : row));
+      setSelectedJob((current) => current?.id === updated.id ? updated : current);
+      setMessage(`Facility saved for ${updated.name}.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to save facility.");
+    } finally {
+      setFacilitySaving(false);
+    }
+  }
+
   async function setJobStatus(job: ManufacturingJob, status: ManufacturingJobStatus) {
     setError(null);
     try {
@@ -572,6 +599,7 @@ export function ManufacturingPage({ api, formatDateTime }: ManufacturingPageProp
       <div className="button-row compact">
         <button type="button" onClick={() => void load()}><RefreshCw size={16} /> Refresh</button>
         <button type="button" onClick={resetDraft}><Plus size={16} /> New build</button>
+        {selectedJob && (selectedJob.status === "draft" || selectedJob.status === "completed") && <button type="button" onClick={() => loadJob(selectedJob, true)} disabled={busy || pricing || outputPricing || outcomeSaving || facilitySaving}><Copy size={16} /> Duplicate as draft</button>}
       </div>
     </div>
 
@@ -581,11 +609,16 @@ export function ManufacturingPage({ api, formatDateTime }: ManufacturingPageProp
     <div className="manufacturing-layout">
       <aside className="panel manufacturing-ledger">
         <h4>Ledger</h4>
-        <JobLedger jobs={jobs} selectedId={selectedJob?.id} now={now} onSelect={loadJob} onDelete={(job) => void deleteJob(job)} onStart={(job) => void startJob(job)} onSetStatus={(job, status) => void setJobStatus(job, status)} formatDateTime={formatDateTime} />
+        <JobLedger jobs={jobs} selectedId={selectedJob?.id} now={now} onSelect={loadJob} onDuplicate={(job) => loadJob(job, true)} duplicateDisabled={busy || pricing || outputPricing || outcomeSaving || facilitySaving} onDelete={(job) => void deleteJob(job)} onStart={(job) => void startJob(job)} onSetStatus={(job, status) => void setJobStatus(job, status)} formatDateTime={formatDateTime} />
       </aside>
 
       <form className="manufacturing-workspace" onSubmit={(event) => void saveJob(event)}>
         <section className="manufacturing-summary-card">
+          <div className="manufacturing-facility-row">
+            <label>Facility<input value={draft.facility} maxLength={255} onChange={(event) => setDraft({ ...draft, facility: event.target.value })} placeholder="Structure or station name / system" /></label>
+            {selectedJob && <button type="button" onClick={() => void saveFacility()} disabled={facilitySaving || busy || outcomeSaving}><Save size={16} /> {facilitySaving ? "Saving facility" : "Save facility"}</button>}
+          </div>
+          <p className="muted">Record the facility used for this build. Enter material quantities after applying its bonuses; this field does not recalculate them.</p>
           <div className="manufacturing-title-row">
             <label>Build name<input value={draft.name} onChange={(event) => setDraft({ ...draft, name: event.target.value })} placeholder="Deimos, Raven Navy Issue, Core Temperature Regulators..." required /></label>
             <label>Output item<input value={draft.output_type_name} onChange={(event) => setDraft({ ...draft, output_type_name: event.target.value })} placeholder="Optional SDE item name" /></label>

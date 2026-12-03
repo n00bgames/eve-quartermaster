@@ -198,3 +198,7 @@ Deploy matching backend, worker and frontend. No new migration, dependency or ES
 ## Skill Point History — v2.5
 
 Deploy matching API/worker/frontend at 2.5.0; schema remains 0113. This owner-only history reader needs the Skills permission and no new ESI scopes. Existing snapshots are retained, and future trained/unallocated balance changes are preserved inside the hourly checkpoint window. Verify selected-pilot isolation, combined-SP accounting and coverage before interpreting an injection estimate. See [usage and limits](skill-point-history.md).
+
+## Manufacturing templates and facilities — v2.5.1
+
+Apply migration `0114_manufacturing_facility` after 0113 and deploy matching API, worker and frontend 2.5.1. The nullable facility column preserves older jobs as unknown; no backfill or new ESI scopes. Verify draft/completed **Duplicate as draft**, independent Save ledger, cleared start/sale/invention outcomes, facility corrections on existing jobs and reload persistence. Facility is a label; material quantities must already include applicable bonuses. The existing Android 2.5 APK loads the hosted interface.

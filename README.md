@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/n00bgames/eve-quartermaster"><img alt="Project" src="https://img.shields.io/badge/project-eve--quartermaster-e8b84d?style=for-the-badge"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.5.0-4fb3c7?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.5.1-4fb3c7?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-70c894?style=for-the-badge">
 </p>
 
@@ -23,7 +23,11 @@
 
 EVE Quartermaster is a containerized, database-first EVE Online quartermaster and alliance operations tool. It tracks characters, corporations, assets, blueprints, recipes, skills, standings/contact sync, wallet snapshots, permissions, audit events, and long-term analytics from EVE ESI plus imported SDE data.
 
-The current application/package version is **v2.5** (`2.5.0`). **Skills → SP History** charts recorded pilot SP gains, unallocated balances and configurable extra-SP estimates over a month, quarter, year or all retained history. [Usage and limits](docs/skill-point-history.md) · [Version notes](docs/releases/v2.5.md) · [Changelog](CHANGELOG.md). Matching Android **2.5.0 / build 44**: [download APK](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.5/EQM.apk). Existing saved server settings are retained. Deploy matching API/worker/frontend; schema remains 0113. The fitting module remains in development, with future work to come.
+The current application/package version is **v2.5.1** (`2.5.1`). Manufacturing drafts and completed jobs now have **Duplicate as draft** actions: copy a build, adjust it and save a separate ledger entry. [Version notes](docs/releases/v2.5.1.md) · [Changelog](CHANGELOG.md). Latest downloadable Android APK remains [2.5.0 / build 44](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.5/EQM.apk); it loads the updated hosted interface. Android source is 2.5.1 / build 45. Schema is 0114. The fitting module remains in development, with future work to come.
+
+**Manufacturing draft duplication (v2.5.1):** actual interface with synthetic records.
+
+![Duplicate manufacturing draft](static/ss/v2.5.1/manufacturing-duplicate/duplicate-desktop.png)
 
 **SP History (v2.5):** actual interface with synthetic records.
 

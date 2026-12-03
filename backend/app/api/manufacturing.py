@@ -71,6 +71,13 @@ def as_int(value: Any) -> int | None:
     return int(value)
 
 
+def clean_facility(value: Any) -> str | None:
+    facility = str(value or "").strip()
+    if len(facility) > 255:
+        raise HTTPException(status_code=400, detail="Facility must be 255 characters or fewer.")
+    return facility or None
+
+
 def clean_activity_flags(value: Any) -> str:
     raw_flags = value if isinstance(value, list) else str(value or "manufacturing").split(",")
     flags = []
@@ -149,6 +156,7 @@ def serialize_job(job: ManufacturingJob) -> dict[str, Any]:
     return {
         "id": job.id,
         "name": job.name,
+        "facility": job.facility,
         "output_type_id": job.output_type_id,
         "output_type_name": job.output_type.name if job.output_type else None,
         "output_quantity": job.output_quantity,
@@ -214,6 +222,7 @@ def create_manufacturing_job(payload: dict[str, Any], current_user: User = Depen
     output_type = resolve_type(db, str(payload.get("output_type_name") or name), payload.get("output_type_id"))
     job = ManufacturingJob(
         name=name,
+        facility=clean_facility(payload.get("facility")),
         output_type_id=output_type.type_id if output_type else None,
         output_quantity=max(1, int(payload.get("output_quantity") or 1)),
         activity_flags=clean_activity_flags(payload.get("activity_flags")),
@@ -298,6 +307,8 @@ def update_manufacturing_job(job_id: int, payload: dict[str, Any], _: User = Dep
     job = db.scalar(job_query().where(ManufacturingJob.id == job_id))
     if job is None:
         raise HTTPException(status_code=404, detail="Manufacturing job not found.")
+    if "facility" in payload:
+        job.facility = clean_facility(payload.get("facility"))
     if "status" in payload:
         job.status = clean_status(payload.get("status"))
     if "activity_flags" in payload:

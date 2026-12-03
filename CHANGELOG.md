@@ -6,6 +6,11 @@ Version sections are written as user-facing release notes first, with implementa
 
 ## [Unreleased]
 
+## [2.5.1] - 2026-12-02
+
+- Manufacturing: duplicate a saved draft or completed job from its ledger card or the selected draft toolbar. The editable copy keeps inputs, quantities, prices, notes and activity settings; saving creates a separate ledger entry.
+- Copies reset start times and output outcomes, with a new name and independent line items. Optional facility names can be recorded or corrected on any ledger job and are copied into new drafts. Migration 0114 adds a nullable facility field; no new dependency or ESI scope.
+
 ## [2.5.0] - 2026-12-01
 
 - Skills → SP History: personal pilot/all-pilot history over 30 days, 90 days, one year or all recorded observations; cumulative trained/unallocated/combined gains, monthly changes, largest intervals and CSV export.

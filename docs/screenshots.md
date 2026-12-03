@@ -1251,3 +1251,11 @@ Actual Skills → SP History UI with synthetic demo pilots. Personal combined-SP
 ![SP History — Daylight theme](../static/ss/v2.5.0/skill-point-history/history-light.png)
 
 [Phone layout](../static/ss/v2.5.0/skill-point-history/history-mobile.png) — charts and tables scroll sideways inside the page.
+
+## Manufacturing draft duplication — 2.5.1
+
+Actual React interface with synthetic records; [capture receipt](../static/ss/v2.5.1/manufacturing-duplicate/capture-receipt.json).
+
+![Editable duplicate draft](../static/ss/v2.5.1/manufacturing-duplicate/duplicate-desktop.png)
+
+![Phone duplicate actions](../static/ss/v2.5.1/manufacturing-duplicate/duplicate-mobile.png)
