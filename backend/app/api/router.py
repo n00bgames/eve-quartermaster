@@ -165,3 +165,6 @@ api_router.include_router(calendar_import_router)
 
 from app.api.skill_point_history import router as skill_point_history_router
 api_router.include_router(skill_point_history_router)
+
+from app.api.market_orders import router as market_orders_router
+api_router.include_router(market_orders_router)

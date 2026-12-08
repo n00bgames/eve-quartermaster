@@ -1,0 +1,41 @@
+{
+  "version": "2.5.2",
+  "captured_at": "2026-12-08T08:01:38.257414+00:00",
+  "source_base": "906a24269d3a84394f9e39f752d9897d477ddf63",
+  "source_state": "2.5.2 Market Orders working tree",
+  "method": "Headless Microsoft Edge via Playwright renders the actual React MarketOrdersPage and theme provider with a synthetic API fixture. No production character or market data.",
+  "checks": [
+    "Actual React module renders character summaries and four sell orders",
+    "Comparison shows five cheaper, own order, a separate tie and five higher prices",
+    "Lowest competitor is shown even when outside the nearest five",
+    "Undercut filter selects only flagged orders",
+    "Character and exact-location filters combine",
+    "Search filters by item without changing saved snapshots",
+    "Own-alt exclusion is passed to the private comparison API",
+    "Unavailable structure access shows guidance without a fabricated market book",
+    "Refresh failure keeps saved orders visible and reports an accessible error",
+    "Phone layout retains controls and comparison without page overflow"
+  ],
+  "files": [
+    {
+      "file": "market-orders-desktop.png",
+      "bytes": 165738,
+      "sha256": "70bb6a0f7b5156222b129c8079e3a47244b8761bbcd0371ff6531cf80cfb0037"
+    },
+    {
+      "file": "market-orders-detail.png",
+      "bytes": 169452,
+      "sha256": "a831b4b1b7ea93fb9542ecdfba8b96e340fb058ad1cac6f2c4439ac20828fb44"
+    },
+    {
+      "file": "market-orders-mobile.png",
+      "bytes": 270630,
+      "sha256": "52012ded7df7583e3e07be573564850998dabc7642e1dfae4972e8d9d3ec2f48"
+    }
+  ],
+  "source_sha256": {
+    "frontend/src/features/market-orders/MarketOrdersPage.tsx": "db2fc4be9d9fa41bc7b6da230d7c9fe95b1e809642b4f12ff02ca25cebdee64d",
+    "frontend/src/features/market-orders/market-orders.css": "bb898ebd0b1d50f0109a7cb526d2ef690c5887aead04147c31c0e5b0d1dd218f",
+    "backend/app/services/market_orders.py": "52b5f40c9ba4e3d6339abfa658758bcaee62650f145d829e79e94f9615f7f061"
+  }
+}

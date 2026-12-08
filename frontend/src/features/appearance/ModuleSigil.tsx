@@ -11,7 +11,7 @@ import {
 export const moduleIcons: Record<string, LucideIcon> = {
   overview:Orbit,navigation:Route,characters:ContactRound,skills:GraduationCap,fittings:Wrench,
   jump_clones:Fingerprint,roster:UsersRound,esi:KeyRound,local_scan:Radar,dscan:ScanLine,
-  matchups:Crosshair,intel_reports:Telescope,local_threat:ShieldAlert,market:ShoppingCart,
+  matchups:Crosshair,intel_reports:Telescope,local_threat:ShieldAlert,market:ShoppingCart,market_orders:ShoppingCart,
   receipts:ReceiptText,exchange:Store,hypernet:Dice5,plex:Gem,bounty_analytics:BadgeDollarSign,
   notes:NotebookPen,ship_reports:Ship,inventory_reports:ClipboardList,industry_reports:Workflow,
   quartermaster:PackageCheck,manufacturing:Factory,research_projects:FlaskConical,mining:Pickaxe,
@@ -23,7 +23,7 @@ export const moduleIcons: Record<string, LucideIcon> = {
 const sectors: Record<string,string[]> = {
   crew:["characters","skills","jump_clones","roster","recruiting","profile"],
   intelligence:["local_scan","dscan","matchups","intel_reports","local_threat","killboard","battle_reports","doctrines","srp","fleet_assignments"],
-  trade:["market","receipts","exchange","hypernet","plex","bounty_analytics","contracts"],
+  trade:["market","market_orders","receipts","exchange","hypernet","plex","bounty_analytics","contracts"],
   industry:["ship_reports","inventory_reports","industry_reports","quartermaster","manufacturing","research_projects","mining","planetary_industry","structures","corporations","ownership","assets","industry"],
   systems:["settings","audit","esi","fittings","notes","analytics"],
 };

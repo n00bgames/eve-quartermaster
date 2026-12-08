@@ -10,6 +10,8 @@ from app.services.permissions import base_role_for, effective_permissions, assig
 UTILITY_ROLES = {"quartermaster", "intel_analyst", "fleet_commander"}
 UTILITY_SCOPES = {"esi-calendar.read_calendar_events.v1", "esi-location.read_ship_type.v1", "esi-location.read_location.v1", "esi-location.read_online.v1", "esi-characters.read_contacts.v1", "esi-ui.open_window.v1", "publicData", "esi-ui.write_waypoint.v1", "esi-universe.read_structures.v1", "esi-search.search_structures.v1"}
 SCOPE_SECTIONS = {
+    "esi-markets.read_character_orders.v1": {"market_orders"},
+    "esi-markets.structure_markets.v1": {"market_orders"},
     "esi-calendar.read_calendar_events.v1": {"calendar_events"},
     "esi-location.read_location.v1": {"characters", "navigation", "undocked_reporter"},
     "esi-location.read_online.v1": {"navigation", "undocked_reporter"},
@@ -64,7 +66,7 @@ def is_utility_user(db, user):
     if bases == {"applicant"}:
         return False  # Recruiting requires its own explicit consent flow.
     permissions = effective_permissions(user, db)
-    collection_sections = {"characters", "assets", "skills", "industry", "manufacturing", "research_projects",
+    collection_sections = {"market_orders", "characters", "assets", "skills", "industry", "manufacturing", "research_projects",
                            "planetary_industry", "corporations", "structures", "mining", "contracts", "jump_clones", "fittings", "killboard"}
     return not any(permissions.get(section) for section in collection_sections)
 

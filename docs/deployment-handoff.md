@@ -202,3 +202,7 @@ Deploy matching API/worker/frontend at 2.5.0; schema remains 0113. This owner-on
 ## Manufacturing templates and facilities — v2.5.1
 
 Apply migration `0114_manufacturing_facility` after 0113 and deploy matching API, worker and frontend 2.5.1. The nullable facility column preserves older jobs as unknown; no backfill or new ESI scopes. Verify draft/completed **Duplicate as draft**, independent Save ledger, cleared start/sale/invention outcomes, facility corrections on existing jobs and reload persistence. Facility is a label; material quantities must already include applicable bonuses. The existing Android 2.5 APK loads the hosted interface.
+
+## Market Orders — v2.5.2
+
+Apply **0115_market_orders** after 0114; deploy matching backend, worker and frontend. Current core SSO authorization includes the character-orders and structure-markets read scopes when the new Market Orders section is enabled. Reconnect pilots missing scopes in ESI Sync. No auto-collection runs at deployment: the page queues due snapshots on open and while visible. Check owner isolation, exact-location comparisons, freshness, own-alt exclusion and missing structure access. Android **2.5.2 / build 46** is freshly rebuilt with the existing signing certificate. See [usage and limits](market-orders.md).

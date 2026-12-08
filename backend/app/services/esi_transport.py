@@ -132,7 +132,7 @@ class EsiTransport:
     async def request(self, method: str, path: str, *, headers: dict, params: dict, payload=None) -> httpx.Response:
         # Public routes share one conservative budget even if callers supply
         # different bearer tokens. Private routes use stable character claims.
-        private = bool(re.match(r"^/(characters|corporations)/\d+/.+", path)) or path.startswith(("/universe/structures/", "/ui/"))
+        private = bool(re.match(r"^/(characters|corporations)/\d+/.+", path)) or path.startswith(("/universe/structures/", "/markets/structures/", "/ui/"))
         if re.fullmatch(r"/(characters/\d+/(portrait|corporationhistory)|corporations/\d+/(icons|alliancehistory|fw/stats))/", path):
             private = False
         token = headers.get("Authorization", "").removeprefix("Bearer ") or None

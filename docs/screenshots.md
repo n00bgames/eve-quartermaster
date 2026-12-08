@@ -1259,3 +1259,13 @@ Actual React interface with synthetic records; [capture receipt](../static/ss/v2
 ![Editable duplicate draft](../static/ss/v2.5.1/manufacturing-duplicate/duplicate-desktop.png)
 
 ![Phone duplicate actions](../static/ss/v2.5.1/manufacturing-duplicate/duplicate-mobile.png)
+
+## Market Orders — 2.5.2
+
+Actual React UI with synthetic demo data; [capture receipt](../static/ss/v2.5.2/market-orders/capture-receipt.json).
+
+![Desktop](../static/ss/v2.5.2/market-orders/market-orders-desktop.png)
+
+![Order comparison](../static/ss/v2.5.2/market-orders/market-orders-detail.png)
+
+![Phone](../static/ss/v2.5.2/market-orders/market-orders-mobile.png)

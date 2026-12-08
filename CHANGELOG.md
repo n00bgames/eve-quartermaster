@@ -6,6 +6,12 @@ Version sections are written as user-facing release notes first, with implementa
 
 ## [Unreleased]
 
+## [2.5.2] - 2026-12-08
+
+- Added private Market Orders: character/location/search filters, sell quantities and values, undercuts, own-alt exclusion, nearest-five price comparisons, ties and lowest competing sells.
+- Durable shared market caching, authorization-scoped structure books, conditional requests, complete-page validation and freshness/error handling. Current core authorization includes market-read scopes only when the section is allowed.
+- Migration 0115; rebuilt Android APK 2.5.2 / build 46.
+
 ## [2.5.1] - 2026-12-02
 
 - Manufacturing: duplicate a saved draft or completed job from its ledger card or the selected draft toolbar. The editable copy keeps inputs, quantities, prices, notes and activity settings; saving creates a separate ledger entry.

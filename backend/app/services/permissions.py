@@ -38,6 +38,7 @@ SECTION_DEFINITIONS: dict[str, dict[str, object]] = {
     "roster": {"label": "Roster", "default_roles": ["admin", "director", "officer", "member", "view_only"]},
     "navigation": {"label": "Navigation", "default_roles": list(BUILT_IN_ROLES)},
     "market": {"label": "Market", "default_roles": list(BUILT_IN_ROLES)},
+    "market_orders": {"label": "Market Orders", "default_roles": ["admin", "director", "officer", "member", "view_only"]},
     "plex": {"label": "PLEX Tracker", "default_roles": ["admin", "director", "officer", "member", "view_only"]},
     "exchange": {"label": "Corporate Exchange", "default_roles": ["admin", "director", "officer", "member", "view_only"]},
     "hypernet": {"label": "HyperNet Tracker", "default_roles": ["admin", "director", "officer", "member", "view_only"]},

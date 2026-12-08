@@ -1,0 +1,15 @@
+# Market Orders
+
+Open **Finance & Trade → Market Orders** to monitor personal sell orders across **All My Characters**, or filter by character, exact station/structure, item text and undercut status. Remaining quantity and order value reflect saved snapshots. Expand **Compare** for five nearest cheaper sell orders, your order, separate equal-price orders (up to five), and five higher orders. The lowest competing price is shown separately. Own alts are excluded as competitors by default; uncheck the option to include them.
+
+## Consent and freshness
+
+This section is owner-only, including for Hosts. It requires the **Market Orders** section permission, a currently linked character and `esi-markets.read_character_orders.v1`. Use **ESI Sync** to reconnect with current core scopes if prompted. Opted-out, transferred, revoked or deleted characters are excluded. Corporation and buy orders are excluded. Structure books additionally require `esi-markets.structure_markets.v1` and the character's in-game market access; private books are never shared between users or authorizations. Existing known location names are used; an unresolved structure is shown by its ID.
+
+The page reads saved snapshots. On opening and every five minutes while visible, **Auto-check** queues a due-data refresh; switch it off for manual operation. This is page-based monitoring, not an offline alert service. Character order feeds normally cache for 20 minutes and market books for five. **Refresh due data** does not override ESI cache expiry. Both feed and book timestamps are visible. A newer book's matching own order supplies its updated price/quantity. Missing, expired or inaccessible books produce **Needs fresh data**, rather than a false undercut or sale claim. Failed/inconsistent pagination retains prior snapshots; authentication/access failures remove the affected private payload. Other sellers' identities are not available from ESI.
+
+## Implementation and deployment
+
+Migration `0115_market_orders` adds durable snapshots and refresh leases; it follows `0114_manufacturing_facility`. Public books are deduplicated by region/type, filtered to the order's location for comparison. Structure books are fetched once per currently authorized character/structure and filtered locally. Durable database leases coalesce concurrent tabs/processes. Conditional page ETags, server expiry, complete page counts, consistent Last-Modified, validation and Retry-After backoff protect collection. A crashed job/cache lease expires after at most 30 minutes. Collection is sequential and uses EQM's existing response-driven ESI transport and shared OAuth rotation service. No automatic repricing, sales inference, historical order tracking or outbound notifications are performed.
+
+GET `/api/market-orders?ignore_own=true` reads the signed-in owner's snapshot. POST `/api/market-orders/refresh` queues a background refresh and returns 202; repeated requests coalesce. Neither accepts another owner's ID. Deploy matching backend/worker/frontend and apply the migration through normal startup. No new runtime dependency. The Android wrapper continues to load the hosted UI.
