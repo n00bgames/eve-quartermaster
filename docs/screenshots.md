@@ -1,5 +1,27 @@
 # EQM screenshot gallery
 
+## EQMBot — EQM 2.6.1
+
+Actual Settings/Profile React components and management API with synthetic disposable accounts and mocked Discord transport. No full authenticated App, live bot, production credentials or actual Discord messages. [Receipt](../static/ss/v2.6.1/eqmbot-preview/capture-receipt.json).
+
+| View | Capture |
+| --- | --- |
+| Application and hidden credentials | [Desktop](../static/ss/v2.6.1/eqmbot-preview/eqmbot-application-desktop.png) |
+| Public watch creation/editing | [Desktop](../static/ss/v2.6.1/eqmbot-preview/eqmbot-watches-desktop.png) |
+| Full command role/channel policy editor | [Desktop](../static/ss/v2.6.1/eqmbot-preview/eqmbot-admin-desktop.png) · [Mobile](../static/ss/v2.6.1/eqmbot-preview/eqmbot-admin-mobile.png) |
+| Personal pairing with masked one-time code | [Desktop](../static/ss/v2.6.1/eqmbot-preview/eqmbot-link-desktop.png) |
+| Personal scope selection | [Mobile](../static/ss/v2.6.1/eqmbot-preview/eqmbot-link-mobile.png) |
+
+## Scoped API keys — EQM 2.6.1
+
+Actual IntegrationKeys React section and real management API with synthetic disposable accounts in headless Edge. Not a full authenticated App, live key, Discord bot or deployed release. [Receipt](../static/ss/v2.6.1/scoped-api-keys-preview/capture-receipt.json).
+
+| View | Capture |
+| --- | --- |
+| Thirteen scopes and owned key history | [Desktop](../static/ss/v2.6.1/scoped-api-keys-preview/integration-keys-desktop.png) |
+| One-time creation with masked plaintext | [Created](../static/ss/v2.6.1/scoped-api-keys-preview/integration-key-created-masked.png) |
+| Phone layout | [Mobile](../static/ss/v2.6.1/scoped-api-keys-preview/integration-keys-mobile.png) |
+
 ## Planet Resources — EQM 2.6
 
 Actual Planetary Industry React page and real resource API against an isolated synthetic SQLite fixture, in headless Edge. No full authenticated App, private player data, live ESI or in-game changes. [Receipt](../static/ss/v2.6.0/pi-resources/capture-receipt.json).

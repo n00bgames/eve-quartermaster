@@ -216,3 +216,8 @@ Deploy matching backend/worker/frontend version surfaces; schema remains 0115. A
 ## Planet Resources — v2.6
 
 Apply migration **0116_pi_resources** after 0115 and deploy matching backend/worker/frontend 2.6.0. Four additive tables preserve public community observations, cache leases, scoped survey history and reviewed previews. No new scopes/dependencies or automatic publishing of player data. Import local SDE planet/stargate data before using matching/nearby search. Host/Admin page-open checks the one fixed community feed at most daily; normal GET reads only saved data, retains last good data on failure and never calls ESI. Verify anonymous401, personal/shared isolation, preview conflicts, provider status and mobile table. Android2.6.0/build48 uses the existing certificate. [Guide](pi-resources.md).
+
+
+## Scoped integrations and EQMBot — v2.6.1
+
+Apply additive migrations 0117_integration_keys and 0118_eqmbot after 0116; deploy matching API/worker/frontend. Start the optional eqmbot-worker with Compose profile eqmbot using the existing project/overlays and TOKEN_ENCRYPTION_KEY. Six services run on the Windows host; PostgreSQL/Redis volumes and Caddy stay unchanged. The signed interactions endpoint responds only after Discord application configuration; absent credentials means paused. Verify normal readiness, exact revision/version, schema0118, anonymous denial on key/bot management and personal integrations, unsigned interaction rejection, and a healthy dedicated queue worker. Do not create live credentials, messages or watches as a deployment probe. Android2.6.1/build49 is rebuilt with the existing signing certificate. [Setup](eqmbot.md) · [API contract](integrations-v1.md).

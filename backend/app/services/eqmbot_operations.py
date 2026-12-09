@@ -1,0 +1,179 @@
+"""Registry-backed EQM API client and bounded Discord result formatting."""
+import json
+import re
+import httpx
+from app.services.eqmbot_registry import COMMANDS
+from app.services.pi_resource_catalog import RESOURCE_NAMES,normalized
+
+
+class BotError(Exception):
+    def __init__(self,message,status=0,retry_after=60):
+        self.status=status;self.retry_after=retry_after
+        super().__init__(message)
+
+
+class EQMClient:
+    def __init__(self, token, app=None):
+        if app is None:
+            from app.main import app
+        # Call the same ASGI API with the real scoped credential. No network
+        # host/URL supplied by Discord can receive that credential.
+        from app.core.config import get_settings
+        self.client=httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url='http://eqmbot.internal'+get_settings().api_prefix+'/integrations/v1/',
+            headers={'Authorization':'Bearer '+token},timeout=80,follow_redirects=False)
+
+    async def close(self):await self.client.aclose()
+
+    async def request(self,method,path,body=None,params=None):
+        if path.startswith('/') or '://' in path or '..' in path:raise BotError('Invalid registered EQM operation')
+        response=await self.client.request(method,path,json=body,params=params)
+        if response.status_code==429:
+            try:delay=max(1,min(3600,int(response.headers.get('Retry-After','60'))))
+            except ValueError:delay=60
+            raise BotError(f'EQM is rate-limiting this key. Retry after {delay} seconds.',429,delay)
+        if response.status_code in [401,403]:raise BotError('This EQM key is expired, revoked or missing a current permission. Relink your account or ask the bot administrator to review its public key.',response.status_code)
+        if response.status_code==404:raise BotError('The selected target or owned dataset is unavailable. Check your selection and current EVE consent.')
+        if response.status_code>=400:raise BotError(f'EQM could not complete this operation ({response.status_code}). Check the inputs and try later.',response.status_code)
+        return response.json()
+
+
+def comma_names(value,maximum):
+    names=[v.strip() for v in str(value or '').split(',') if v.strip()]
+    if len(names)>maximum:raise BotError(f'Provide at most {maximum} systems')
+    return names
+
+
+async def character(client,query,dataset):
+    rows=(await client.request('GET','personal/characters',params={'dataset':dataset}))['characters']
+    if query:matches=[r for r in rows if r['name'].casefold()==query.strip().casefold()]
+    else:matches=rows
+    if len(matches)!=1:
+        choices=', '.join(r['name'] for r in rows[:20]) or 'No active owned characters with current dataset consent'
+        raise BotError('Choose an exact owned character: '+choices)
+    return matches[0]
+
+
+async def execute(client,command,options):
+    if command=='intel':
+        resolved=await client.request('POST','intel/resolve',{'name':options['name'],'kind':options.get('kind','any')})
+        if len(resolved['rows'])!=1:return resolved
+        target=resolved['rows'][0]
+        if options.get('refresh'):await client.request('POST','intel/refresh',{'kind':target['kind'],'eve_id':target['eve_id']})
+        return await client.request('GET','intel/report',params={'kind':target['kind'],'eve_id':target['eve_id'],'days':options.get('days',30)})
+    if command=='price':return await client.request('POST','market/prices',{'text':options['item']+' '+str(options.get('quantity',1)),'hubs':[options.get('hub','jita')]})
+    if command=='route':return await client.request('POST','navigation/route',{'origin':options['origin'],'destination':options['destination'],
+        'highsec_only':options.get('highsec',False),'prefer_safer':options.get('safer',True),'avoid_systems':comma_names(options.get('avoid'),50)})
+    if command=='jump':return await client.request('POST','navigation/jump/route',{'origin':options['origin'],'destination':options['destination'],
+        'ship':options.get('ship','Rhea'),'jump_drive_calibration':options.get('calibration',5),'jump_fuel_conservation':options.get('conservation',5),
+        'waypoints':comma_names(options.get('waypoints'),10),'avoid_systems':comma_names(options.get('avoid'),50)})
+    if command=='gatecheck':return await client.request('POST','navigation/gatecheck',{'origin':options['origin'],'destination':options['destination'],
+        'hours':options.get('hours',1),'highsec_only':options.get('highsec',False),'avoid_systems':comma_names(options.get('avoid'),50)})
+    if command=='system':return await client.request('GET','navigation/system-intel',params={'system':options['name'],'mode':options.get('mode','pvp')})
+    if command in ['dscan','local']:return await client.request('POST','scans/'+command,{'text':options['text']})
+    if command=='sde':return await client.request('GET','sde/lookup',params={'q':options['query'],'kind':options.get('kind','item')})
+    if command=='esi':return await client.request('GET',f'esi/public/{options["kind"]}/{options["id"]}')
+    if command=='pi':
+        params={}
+        if options.get('character'):params['character_id']=(await character(client,options['character'],'pi'))['id']
+        return await client.request('GET','personal/pi',params=params)
+    if command in ['planet','planets']:
+        params={'limit':50}
+        if command=='planet':params['q']=options['name']
+        else:
+            aliases={normalized(k):k for k in RESOURCE_NAMES}|{normalized(v):k for k,v in RESOURCE_NAMES.items()}
+            resource=aliases.get(normalized(options['resource']))
+            if not resource:raise BotError('Choose a P0 resource: '+', '.join(RESOURCE_NAMES.values()))
+            params.update(center=options['near'],jumps=options.get('jumps',3),resource=resource,metric=options.get('metric','density'))
+        result=await client.request('GET','personal/pi/resources',params=params)
+        if command=='planet':
+            exact=[p for p in result['planets'] if p['name'].casefold()==options['name'].strip().casefold()]
+            if len(exact)!=1:raise BotError('Choose an exact planet name. Matches: '+', '.join(p['name'] for p in result['planets'][:15]))
+            result['planets']=exact
+        return result
+    if command=='skills':
+        pilot=await character(client,options.get('character'),'skills')
+        result=await client.request('GET',f'personal/skills/{pilot["id"]}')
+        view=options.get('view','queue');result['view']=view
+        if view=='queue':result.pop('skills',None);result.pop('categories',None)
+        elif view in ['points','categories']:result.pop('skills',None);result.pop('queue',None)
+        return result
+    raise BotError('This command has no approved operation')
+
+
+def clean(value):
+    return re.sub(r'([*_`~|\\])',r'\\\1',str(value or '')).replace('@','@\u200b')[:500]
+
+
+def contains_personal(result):
+    return bool(isinstance(result,dict) and (result.get('private') or (isinstance(result.get('result'),dict) and result['result'].get('private'))))
+
+
+def render(command,result):
+    """A useful summary plus a bounded JSON attachment for complete inspection."""
+    data=result.get('result',result) if isinstance(result,dict) else result
+    lines=[f'**EQMBot · {command}**']
+    if isinstance(data,dict):
+        if 'report' in data:
+            report=data['report'];summary=report.get('summary',{});lines.append(clean(report.get('target',{}).get('name')))
+            lines.append(f"Observed kills: {summary.get('kills',0):,} · losses: {summary.get('losses',0):,} · killmails: {summary.get('killmails',0):,}")
+            lines.extend('• '+clean(h.get('name'))+': '+str(h.get('appearances',0))+' appearances' for h in report.get('common_hulls',[])[:5])
+            lines.append('Public killmail observations only; coverage is incomplete.')
+        elif command=='skills':
+            lines.append(clean(data.get('character',{}).get('name')))
+            for k,label in [('total_skill_points','Trained SP'),('unallocated_skill_points','Unallocated SP')]:
+                v=data.get(k);lines.append(f'{label}: {v:,}' if isinstance(v,int) else label+': unknown')
+            if data.get('view')=='queue':lines.extend('• '+clean(q['skill_name'])+' '+str(q['finished_level'])+' · '+str(q.get('finish_date') or 'paused/unknown finish') for q in data.get('queue',[])[:8])
+            elif data.get('view')=='categories':lines.extend('• '+clean(c['name'])+f": {c['skill_points']:,} SP" for c in data.get('categories',[])[:12])
+            lines.append('Cached skill/queue observations; see timestamps in the attached result.')
+        elif command in ['planets','planet']:
+            for p in data.get('planets',[])[:10 if command=='planets' else 1]:
+                values=[]
+                for key,cell in p['cells'].items():
+                    if command=='planets' and data.get('filters',{}).get('resource') not in [None,'',key]:continue
+                    density=cell.get('density');measured=cell.get('measured')
+                    parts=[]
+                    if density:parts.append(f'{density["value"]:g}% ({density["source"]})')
+                    if measured:parts.append(f'yield index {measured["index"]:g} (n={measured["samples"]})')
+                    values.append(RESOURCE_NAMES[key]+': '+(' · '.join(parts) or 'unknown'))
+                if command=='planet':
+                    lines.append('**'+clean(p['name'])+'**');lines.extend('• '+clean(v) for v in values)
+                else:
+                    lines.append('• '+clean(p['name'])+': '+clean('; '.join(values) or 'No surveys'))
+            lines.append('Density and normalized yield indices differ; fetched time is not survey time.')
+        elif command=='pi':
+            s=data.get('summary',{});lines.append(f"Colonies: {s.get('colonies',0)} · expired extractors: {s.get('expired_extractors',0)} · starved factories: {s.get('starved_factories',0)}")
+            lines.extend('• '+clean(c.get('character_name'))+' · '+clean(c.get('planet_name')) for c in data.get('colonies',[])[:10])
+            lines.append('Cached ESI checkpoints with current EQM projections; no live ESI refresh.')
+        elif command in ['route','jump']:
+            lines.append(clean(data.get('origin',{}).get('name'))+' → '+clean(data.get('destination',{}).get('name')))
+            lines.append(f"Jumps: {data.get('jump_count','unknown')}")
+            if command=='jump':lines.append(f"Distance: {data.get('total_distance_ly','unknown')} LY · fuel: {data.get('total_fuel_units','unknown')} units. Skill assumptions are in the attached route; default calibration/conservation V.")
+            else:lines.append(' → '.join(clean(s.get('name')) for s in data.get('systems',[])[:25]))
+            lines.append('Planning guidance is not a guarantee of travel, docking or cyno safety.')
+        elif command=='system':
+            lines.append(clean(data.get('system',{}).get('name'))+' · '+clean(data.get('risk_label') or 'unrated'))
+            count=data.get('total_kills',data.get('total_industrial_kills'))
+            lines.append('Observed retained killmails: '+str(count if count is not None else 'unknown'))
+            lines.append('Observation window: '+str(data.get('days','unknown'))+' days · source fetched '+str(data.get('cache',{}).get('fetched_at') or 'unknown'))
+            lines.append('Coverage is incomplete; no observed kills does not establish safety.')
+        elif command=='gatecheck':
+            lines.append('Public route activity analysis; inspect the per-system details and source errors in the attached result before travel.')
+        elif command=='price':
+            for item in data.get('items',[])[:5]:
+                lines.append(clean(item.get('type_name') or item.get('name')))
+                for hub,prices in item.get('hubs',{}).items():lines.append(f'{clean(hub)} · buy {prices.get("buy")} · sell {prices.get("sell")} ISK/unit')
+        elif command=='local':
+            lines.append(f"Pilots resolved: {data.get('character_count',0)} / {data.get('input_count',0)}")
+            lines.extend('• '+clean(p.get('name'))+' · '+clean(p.get('corporation_name') or 'unknown corporation')+' · '+clean(p.get('alliance_name') or 'no known alliance') for p in data.get('pilots',[])[:10])
+        elif command=='dscan':
+            lines.append(f"Objects: {data.get('object_count',0)} · ships: {data.get('ship_count',0)}")
+            lines.extend('• '+clean(c.get('name'))+': '+str(c.get('count')) for c in data.get('classes',[])[:10])
+        elif isinstance(data.get('rows'),list):lines.extend('• '+clean(r.get('name'))+' · '+str(r.get('eve_id',r.get('type_id',r.get('system_id','')))) for r in data['rows'][:12])
+        elif command=='esi':lines.append(clean(data.get('name') or result.get('result',{}).get('name')))
+        if data.get('notice'):lines.append(clean(data['notice']))
+    raw=json.dumps(result,ensure_ascii=False,default=str,indent=2).encode()
+    if len(raw)>2*1024*1024:
+        raw=json.dumps({'notice':'Result exceeds the 2 MiB Discord attachment limit; request one character or a narrower report.'}).encode()
+        lines.append('Full result too large: narrow the request to one character/target.')
+    lines.append('Detailed JSON attached. Automatic mentions are disabled.')
+    return '\n'.join(lines)[:1850],raw

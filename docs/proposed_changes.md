@@ -2,6 +2,10 @@
 
 Use this file for good ideas that should not interrupt the current frontend segmentation pass.
 
+## EQMBot — requested December 9, 2026
+
+User requested starting EQMBot after the scoped integration API is complete. Extensible Discord commands, role/channel permissions, web configuration, public SDE/ESI/zKill, corporation/market watches and explicitly owner-scoped PI/skills commands. [Detailed plan](design/eqmbot-plan.md). API keys, thirteen scopes, signed Discord commands, Settings administration, owner pairing and public watches are implemented in the working tree. Included in 2.6.1; actual Discord activation requires application credentials and server configuration. [Setup and limits](eqmbot.md).
+
 ## Fitting Dogma Fidelity
 
 Continue improving fitting simulation Dogma fidelity as real fittings expose gaps. Prioritize targeted, evidence-backed modifiers over broad rewrites until the full effect graph is ready.

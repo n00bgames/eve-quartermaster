@@ -1,0 +1,35 @@
+{
+  "application_version": "2.6.0 unchanged",
+  "status": "Unreleased after 2.6; no commit/release/deployment or live Discord activation requested",
+  "source_base_commit": "5f1c1f29da4253db1d562bb4c62af5d337913d64",
+  "working_tree": "Uncommitted API/EQMBot implementation",
+  "captured_at": "2026-12-09T23:48:18.101938+00:00",
+  "method": "Headless Edge, actual React components and real management API, isolated loopback HTTPServer/TestClient and synthetic SQLite accounts",
+  "provenance": "Synthetic identities/keys only. Discord transports mocked; no actual registration/messages, full authenticated App or private production data. Secret values masked in captures.",
+  "checks": {
+    "passed": [
+      "Manager is loaded on demand and exposes all thirteen v1 operation scopes",
+      "Default key selects only identity resolution and public intel reads",
+      "Creation returns a single masked secret and prevents overwriting it with another key",
+      "Copy works and listing/reloading never retrieves the dismissed plaintext secret",
+      "Revocation requires confirmation, can be canceled and removes active key access",
+      "Thirteen scope controls and credential history fit a 390px phone layout",
+      "Other accounts cannot see keys and can select only their currently permitted scopes"
+    ],
+    "errors": []
+  },
+  "images": {
+    "integration-key-created-masked.png": {
+      "bytes": 24349,
+      "sha256": "dd21cb682a03059ae2741d2a198eb60517abc794b69ce329b2dd81fe2c3495b7"
+    },
+    "integration-keys-desktop.png": {
+      "bytes": 270863,
+      "sha256": "8eefd02f460015de3f85b1d7d9a45292be166a2a42d614b06abdc02e7e695191"
+    },
+    "integration-keys-mobile.png": {
+      "bytes": 289673,
+      "sha256": "0ded8c3253427105b006e537440f083f4b29a86f8d70180926f01e19bd9798b5"
+    }
+  }
+}

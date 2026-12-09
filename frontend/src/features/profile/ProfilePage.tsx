@@ -3,6 +3,8 @@ import {LayoutRegion} from "../appearance/LayoutRegion";
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 
 import { MainCharacterSettings } from "./MainCharacterSettings";
+import { IntegrationKeys } from "./IntegrationKeys";
+import { EQMBotLink } from "./EQMBotLink";
 import { UsersAdmin } from "./UsersAdmin";
 
 import { formatDateTime, preferredTimeZone, timezoneChoices } from "../../lib/time";
@@ -235,6 +237,8 @@ export function ProfilePage({ currentUser, onUserUpdated, focus, api, ManagedFor
 
   return (
     <LayoutRegion region="profile" className="profile-page">
+      <div key="profile-integration-keys" data-layout-id="profile-integration-keys" data-layout-label="Integration API keys"><IntegrationKeys api={api}/></div>
+      <div key="profile-eqmbot" data-layout-id="profile-eqmbot" data-layout-label="EQMBot account connection"><EQMBotLink api={api}/></div>
       <div key="profile-notifications" data-layout-id="profile-notifications" data-layout-label="Notifications"><NotificationCenter api={api}/></div>
       <section key="profile-1" data-layout-id="profile-1" data-layout-label="Profile" className="panel stacked">
         <h3>Profile</h3>

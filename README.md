@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/n00bgames/eve-quartermaster"><img alt="Project" src="https://img.shields.io/badge/project-eve--quartermaster-e8b84d?style=for-the-badge"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.6.0-4fb3c7?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.6.1-4fb3c7?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-70c894?style=for-the-badge">
 </p>
 
@@ -23,12 +23,18 @@
 
 EVE Quartermaster is a containerized, database-first EVE Online quartermaster and alliance operations tool. It tracks characters, corporations, assets, blueprints, recipes, skills, standings/contact sync, wallet snapshots, permissions, audit events, and long-term analytics from EVE ESI plus imported SDE data.
 
-The current application/package version is **v2.6** (`2.6.0`). **Planet Resources** adds searchable PI planet surveys, cached community data and private/shared survey imports with preview and history. [Version notes](docs/releases/v2.6.md) · [Guide](docs/pi-resources.md) · [Changelog](CHANGELOG.md) · [Android APK 2.6.0 / build 48](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.6/EQM.apk). Schema **0116**. The fitting module remains in development.
+The current application/package version is **v2.6.1** (`2.6.1`). **EQMBot and scoped integrations** add Discord commands, server role/channel controls, private account pairing and public market/killboard watches. [Version notes](docs/releases/v2.6.1.md) · [Bot setup](docs/eqmbot.md) · [API guide](docs/integrations-v1.md) · [Changelog](CHANGELOG.md) · [Android APK 2.6.1 / build 49](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.6.1/EQM.apk). Schema **0118**. Discord application configuration is required; the bot defaults to paused. The fitting module remains in development.
 
 **Planet Resources (v2.6):** actual Planetary Industry page with synthetic survey data.
 
 ![Planet Resources](static/ss/v2.6.0/pi-resources/planet-resources-desktop.png)
 
+
+**Scoped API keys and EQMBot (2.6.1).** Thirteen API scopes, sixteen Discord commands, role/channel policies, private owner pairing and public market/corporation watches. Configure your Discord application and server policies to activate the bot. [API contract](docs/integrations-v1.md) · [EQMBot setup/commands](docs/eqmbot.md).
+
+![EQMBot settings — synthetic development preview](static/ss/v2.6.1/eqmbot-preview/eqmbot-application-desktop.png)
+
+![Scoped API key manager — synthetic development preview](static/ss/v2.6.1/scoped-api-keys-preview/integration-keys-desktop.png)
 
 **Market Orders (v2.5.2):** actual interface with synthetic demo data.
 

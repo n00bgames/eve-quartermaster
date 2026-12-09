@@ -22,7 +22,7 @@ JDC_RANGE_BONUS_PER_LEVEL = 0.2
 JFC_FUEL_REDUCTION_PER_LEVEL = 0.1
 ESI_SYSTEM_JUMPS_URL = "https://esi.evetech.net/latest/universe/system_jumps/?datasource=tranquility"
 ESI_SYSTEM_KILLS_URL = "https://esi.evetech.net/latest/universe/system_kills/?datasource=tranquility"
-USER_AGENT = "EVE-Quartermaster/2.6.0 jump-capable-route-intel"
+USER_AGENT = "EVE-Quartermaster/2.6.1 jump-capable-route-intel"
 
 FUEL_TYPE_NAMES = {
     16274: "Helium Isotopes",
@@ -970,6 +970,7 @@ def plan_jump_freighter_route(
     jump_activity_hours: int = 6,
     avoid_system_queries: list[str] | None = None,
     waypoint_queries: list[str] | None = None,
+    public_only: bool = False,
 ) -> dict[str, Any]:
     ship = ship_config(ship_name)
     origin = resolve_system(db, origin_query)
@@ -979,6 +980,10 @@ def plan_jump_freighter_route(
             raise ValueError(f"{system.name} is in Pochven, which is excluded from the jump planner.")
     max_range = jump_range_ly(ship, jump_drive_calibration)
     station_safety = station_safety.strip().lower()
+    if public_only and requires_keepstar(ship):
+        # Integration keys cannot infer private imported Keepstar locations,
+        # including via route eligibility or alternative-system suggestions.
+        station_safety = 'pos'
     kill_filter = kill_filter.strip().lower()
     if kill_filter not in {"industrial", "all"}:
         raise ValueError("Unknown kill filter. Use industrial or all.")
@@ -1043,7 +1048,7 @@ def plan_jump_freighter_route(
     ordered = [systems_by_id.get(system_id) or db.get(EveSystem, system_id) for system_id in path_ids]
     ordered = [system for system in ordered if system is not None]
 
-    station_profiles = _station_profiles(db, ship)
+    station_profiles = {} if public_only and requires_keepstar(ship) else _station_profiles(db, ship)
     known_systems = _known_space_systems(db)
     excluded_ids = set(path_ids) | {system.system_id for system in avoid_systems}
     alternatives_by_index: dict[int, list[dict[str, Any]]] = {}
@@ -1063,7 +1068,7 @@ def plan_jump_freighter_route(
         for rows in alternatives_by_index.values()
         for row in rows
     }
-    station_map = stations_by_system(db, [system.system_id for system in ordered], ship)
+    station_map = {} if public_only and requires_keepstar(ship) else stations_by_system(db, [system.system_id for system in ordered], ship)
     jump_activity_cache = refresh_system_jump_observations(
         db,
         [system.system_id for system in ordered] + sorted(alternate_system_ids),

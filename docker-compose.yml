@@ -129,6 +129,36 @@ services:
       redis:
         condition: service_started
 
+  eqmbot-worker:
+    profiles: ["eqmbot"]
+    labels:
+      com.n00bgames.eqm.revision: ${EQM_UPDATE_REVISION:-}
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    command: ["sh", "-c", "python -m app.db.wait_for_db && python -m app.db.wait_for_schema && exec rq worker --url redis://redis:6379/0 eqmbot"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://eve:eve@postgres:5432/eve_quartermaster
+      DB_APPLICATION_NAME: eqm-discord
+      EQM_UPDATE_REVISION: ${EQM_UPDATE_REVISION:-}
+      DB_POOL_SIZE: 3
+      DB_MAX_OVERFLOW: 3
+      REDIS_URL: redis://redis:6379/0
+      TOKEN_ENCRYPTION_KEY: ${TOKEN_ENCRYPTION_KEY:-}
+      AUTH_SECRET_KEY: ${AUTH_SECRET_KEY:-dev-change-me}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+      API_PREFIX: ${API_PREFIX:-/api}
+      ESI_COMPATIBILITY_DATE: ${ESI_COMPATIBILITY_DATE:-2026-07-22}
+      ESI_MAX_CONNECTIONS: ${ESI_MAX_CONNECTIONS:-8}
+      ESI_RATE_LIMIT_CUSHION: ${ESI_RATE_LIMIT_CUSHION:-0.05}
+      EQM_CORE_BINARY: ${EQM_CORE_BINARY:-/usr/local/bin/eqm-core}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
   backend-tests:
     profiles: ["test"]
     build:

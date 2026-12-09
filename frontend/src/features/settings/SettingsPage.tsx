@@ -6,6 +6,7 @@ import { isAdminRole, isHostRole } from "../../lib/roles";
 import type { EqmCharacter } from "../../types/characters";
 import type { PermissionMatrix, RoleDefinition, SectionSettings, SdeImportProgress, SdeStatus } from "../../types/settings";
 import { DatabaseAdministration } from "./DatabaseAdministration";
+import { EQMBotAdmin } from "./EQMBotAdmin";
 import { AppUpdatePanel, type useAppUpdate } from "./AppUpdate";
 import "./sdeMaintenance.css";
 
@@ -150,6 +151,7 @@ export function SettingsPage({ currentUser, api, Metric, ManagedForm, accountLab
 
   return (
     <LayoutRegion region="settings" className="stacked">
+      {adminAccess && <div key="settings-eqmbot" data-layout-id="settings-eqmbot" data-layout-label="EQMBot"><EQMBotAdmin api={api}/></div>}
       <section key="settings-1" data-layout-id="settings-1" data-layout-label="Character Privacy" className="panel stacked">
         <h3>Character Privacy</h3>
         {message && <div className="notice inline">{message}</div>}

@@ -1,0 +1,96 @@
+# Scoped integration API v1 — EQM 2.6.1
+
+Released in EQM 2.6.1. Apply migrations **0117_integration_keys → 0118_eqmbot** after 0116 with matching backend/frontend when a release is authorized. Android 2.6.1/build49 is rebuilt. No new ESI scope is required.
+
+## Generate and manage a key
+
+Open **Profile → Integration API keys → Manage API keys**. Name the integration, select only the necessary scopes, choose an expiry (1–365 days) and request limit (1–60/minute), plus a shared heavy-operation allowance (1–120/hour, default 6), then **Generate API key**. The default selection is public intel resolve/read, when available. Market/navigation/scan scopes require explicit selection.
+
+Copy the key into the bot's secret configuration before dismissing it. The server stores only a SHA-256 digest of a randomly generated 256-bit secret. The full key appears only in the creation response; lists/audit events contain its label, public prefix, scopes and timestamps. Plaintext is held only in component memory until dismissal, manager closure or navigation away; it is not saved to browser storage. **Revoke → Confirm revoke** invalidates access; create a replacement to rotate a key. Owners can manage only their own keys, including revoking keys after permission loss. At most 20 unrevoked/unexpired keys may exist per owner; the latest 100 are listed.
+
+Keys are accepted only under **`/api/integrations/v1`**, using **`Authorization: Bearer YOUR_API_KEY`** over HTTPS. They cannot sign into the website, generate additional keys, invoke arbitrary EQM endpoints, run arbitrary ESI URLs, or use query strings/cookies for authentication. Management requires a normal EQM session. A key's usable permissions are its selected scopes intersected with its owner's **current** permissions. Deleted accounts, expired/revoked keys, password reset requirements and changed password/session versions invalidate access. Permission changes are rechecked after external requests before results are returned. A public cache operation already running may complete, but its result is not returned after access is withdrawn; Intel refreshes specifically recheck before canonical persistence.
+
+## Scopes and operations
+
+All paths below are relative to `/api/integrations/v1`. Every response is JSON, private/no-store. Public scopes never expose personal character data. Explicit personal scopes below read only the key owner’s cached PI/skills and personal survey overrides. No endpoint exposes private notes, standings/highlights, internal sightings, account-owned inventory/orders/wallets or imported private Keepstar locations.
+
+| Scope | Current EQM authorization | Operations |
+| --- | --- | --- |
+| `intel:resolve` | Intel Reports section + existing Intel Analyst/Officer/Recruiter requirement | `POST /intel/resolve` — exact public EVE identity resolution; `kind` any/character/corporation/alliance/system |
+| `intel:read` | Same Intel Reports authorization | `GET /intel/report?kind=…&eve_id=…&days=30` — retained public combat projection, 1–90 days |
+| `intel:refresh` | Same + normal write eligibility | `POST /intel/refresh` — bounded public zKill/ESI pull, normal shared target cooldowns |
+| `market:read` | Market section | `GET /market/items?q=…`; `POST /market/prices` — up to 20 pasted item lines and 3 of jita/amarr/hek/dodixie/rens |
+| `navigation:route` | Navigation section | `GET /navigation/systems?q=…`; `POST /navigation/route` — gate routing with safer/highsec settings, avoidance and map context |
+| `navigation:jump` | Navigation section | `GET /navigation/jump/ships`; `POST /navigation/jump/route` — available hull profiles, JDC/JFC, fuel, waypoints, avoidance, range and public station guidance |
+| `navigation:intel` | Navigation section | `GET /navigation/system-intel?system=…&mode=pvp&hours=24&days=30` (mode pvp/industrial); `POST /navigation/gatecheck` |
+| `scans:dscan` | D-Scan section | `POST /scans/dscan` — pasted scan + optional manual recon counts, at most 1,000 parsed objects |
+| `scans:local` | Local Scan section | `POST /scans/local` — public affiliations for at most 250 pasted unique pilot names |
+
+| `sde:read` | Any Market/Navigation/Industry section access | `GET /sde/lookup?q=…&kind=item` (item/skill/blueprint/system); public type/system ESI metadata |
+| `pi:read` | PI section + same-owner ESI consent | `GET /personal/characters?dataset=pi`; `GET /personal/pi?character_id=…` (optional internal EQM character ID) |
+| `pi:resources` | PI section | `GET /personal/pi/resources?q=…&center=…&jumps=3&resource=felsic_magma&metric=density&limit=10`; personal/shared/community precedence |
+| `skills:read` | Skills section + same-owner ESI consent | `GET /personal/characters?dataset=skills`; `GET /personal/skills/{internal_character_id}` — queue, SP and category totals |
+
+`GET /esi/public/{kind}/{eve_id}` permits character/corporation/alliance metadata with `intel:read`, or public type/system metadata with `sde:read`. It uses a shared ten-minute cache and bounded public ESI calls; arbitrary routes and private EVE tokens are excluded.
+
+Personal responses have `private: true`. Eligible characters must be owned by the key owner, have an active same-owner ESI token containing the normal dataset scopes, and have collection enabled. Host privileges cannot bypass another owner’s boundary. No live character refresh is initiated. Personal resource responses preserve provenance, survey dates, measured-index sample sizes and explicit filter settings. Cached queue/SP observations are not injection history.
+
+Any usable key can call **`GET /capabilities`** to inspect its effective scopes, expiry, request limit and heavy-operation budget. Section access is reevaluated for each request; a market-only key cannot read intel even when its owner is a Host. Existing role/section controls continue to govern which scopes are grantable. Read-only Quartermaster users can manage their own credentials for the public operations their current sections permit, without gaining unrelated write access.
+
+### Limits, freshness and privacy
+
+- Fixed minute request quotas are stored in the database and shared across API processes. The selected per-key limit defaults to 20/minute. Denied scopes do not grant access to another tool.
+- `intel:refresh`, `navigation:intel` (including gatechecks) and `scans:local` share the key’s selected **heavy requests per fixed hour** allowance (default 6; maximum 120). Four database-backed operation slots are shared across those asynchronous integration workloads; abandoned slots recover after 120 seconds. Honor **HTTP 429 `Retry-After`**. Multiple bot actions should reuse returned results rather than poll expensive endpoints.
+- Normal gate routes read SDE data. Jump routes reuse the existing planner and public activity caches. Supercapital integration routes always use explicit **POS/open-space geometry**, excluding private Keepstar data from route choice, alternative stations and responses. This checks range, not actual docking/cyno access, POS existence, placement or safety. No in-game waypoint-setting or ship action is performed.
+- Prices use EQM's existing public-market client/caches and the selected NPC hubs. This is appraisal, not a character-order feed or automatic repricing. Local observation/coverage warnings remain in the underlying results.
+- Public name resolution caches successful results for ten minutes, shared across keys, and reports ambiguity rather than choosing a type silently. Failed upstream lookups are not cached as definitive empty matches. Resolve an exact name before requesting its report.
+- Intel reads do not fetch new killmails. Refresh uses existing bounded ten-page collection and target cooldowns; it may return `cached: true`. Public killmail coverage is incomplete and does not establish online time, fleet membership or intent. Navigation system intel honors its existing caches and does not expose a force-refresh switch.
+- Scans analyze only the text submitted by the caller plus SDE/public ESI metadata. They do **not** save scan reports, publish bearer links, add internal sightings, apply private standings/highlights or enumerate previous scans. Submit optional local text separately to `/scans/local` with its own scope and combine responses in the bot. D-scan's manual additions support Huginn, Lachesis, Rook and Curse, each 0–1,000. Parsing errors retain line/reason, not arbitrary rejected input.
+- Network-heavy adapters have overall timeouts around 55 seconds. Use a client timeout of at least 70 seconds and defer Discord's interaction response while awaiting them. Long inputs are rejected before source calls. No full-history backfill is implied.
+
+## Request/response contract
+
+Example exact-name lookup:
+
+```http
+POST /api/integrations/v1/intel/resolve
+Authorization: Bearer YOUR_API_KEY
+Content-Type: application/json
+
+{"name":"ESCALATE","kind":"any"}
+```
+
+Response fields: `schema_version: eqm.integration-resolve.v1`, `rows: [{kind,eve_id,name}]`, `ambiguous`, `notice`, `cached`. When `ambiguous` is true, ask the user to choose. An empty result accompanied by an upstream-unavailable notice does not prove the entity does not exist.
+
+```http
+GET /api/integrations/v1/intel/report?kind=alliance&eve_id=RESOLVED_ID&days=30
+Authorization: Bearer YOUR_API_KEY
+```
+
+Response: `schema_version: eqm.integration-intel.v1`, `report` (the existing `eqm.intel-report.v1` public projection), `refresh` (status/cooldown/coverage). It never contains the staff report's internal-sightings envelope. Public snapshot publication remains a separate, explicit web workflow.
+
+Tool adapters return **`{schema_version:"eqm.integration-tools.v1", result:…}`** with the underlying EQM public result:
+
+```json
+{"text":"Tritanium 1000\nPyerite 500","hubs":["jita","hek"]}
+```
+
+Send that to `POST /market/prices`. For ordinary routes:
+
+```json
+{"origin":"Hek","destination":"Jita","prefer_safer":true,"highsec_only":false,"avoid_systems":[],"context_gate_hops":1}
+```
+
+Send to `POST /navigation/route`; add `hours` (1–24) and `industrial_only` for `/navigation/gatecheck`. Jump routing takes `origin`, `destination`, `ship` (default Rhea), `jump_drive_calibration`/`jump_fuel_conservation` (0–5), `station_safety`, `kill_filter`, `jump_activity_hours`, `avoid_systems` (max50) and `waypoints` (max10). Look up supported ship keys with `/navigation/jump/ships`; supercapital output explicitly reports open-space mode.
+
+Local Scan body: `{"text":"Pilot One\nPilot Two"}`. D-Scan body: `{"text":"Name\tType\tDistance\nExample\tRifter\t100 km","manual_recons":{"Curse":1}}`. Use actual clipboard rows; the server resolves type IDs/names against SDE.
+
+HTTP errors use FastAPI's **`{"detail":…}`** shape: **401** missing/invalid/expired/revoked key or invalid owner credentials; **403** selected scope or current owner permission denied; **404** unresolved/unknown target or non-owned management key; **409** active-key cap or expired refresh lease; **422** invalid/bounded input; **429** quota/capacity/cooldown, with `Retry-After` when applicable; **504** bounded adapter timeout. A public Intel refresh may instead return a structured `error`/`partial` status retaining previous evidence; inspect its status and notice, not just HTTP200.
+
+Keep secrets out of Discord messages, URLs, exception text and request/response logs. Treat names, ship names and source descriptions as untrusted display text: escape Discord mentions/formatting as appropriate and disable automatic `@everyone`/role mentions. Guild/role/channel command policy belongs to the bot and complements EQM's API scopes; it cannot broaden those scopes. A link to an EQM webpage does not authenticate its reader with the bot key.
+
+## Validation and extension
+
+Tests cover hashing/one-time disclosure, ownership, rejected scopes, JWT/cookie/query isolation, expiry/revocation/password/role/section changes, persisted quotas, shared leases, source-wait revocation, public-only projections, workload caps, migration rollback and private Keepstar exclusion. Browser checks use synthetic accounts and an isolated real API; public captures never reveal a plaintext key. SQLite tests cannot reproduce PostgreSQL row-lock interleavings; production uses PostgreSQL `FOR UPDATE` for creation caps and quota updates.
+
+Future endpoints require an explicit scope, current permission/ownership checks and response projection before registration. Only the three explicitly personal scopes grant own PI, surveys or skill data. [EQMBot setup and command guide](eqmbot.md) describes owner pairing, Discord role/channel policies and public watches. Generic API key management stores hashes; the EQMBot subsystem additionally encrypts its own credentials so its worker can authenticate. No plaintext credential is returned by bot configuration endpoints.

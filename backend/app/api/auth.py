@@ -165,6 +165,9 @@ def get_current_user(
     quartermaster_utility = quartermaster_utility or (request.method == "POST" and utility_path in {"/industry-reports", "/industry-reports/reports/delete", "/receipts", "/receipts/parse", "/receipts/preview", "/receipts/route", "/receipts/reports/delete"})
     quartermaster_utility = quartermaster_utility or (request.method == "PATCH" and utility_path == "/appearance/me") or (request.method == "PUT" and utility_path == "/appearance/me/banner")
     quartermaster_utility = quartermaster_utility or (request.method == "PATCH" and utility_path == "/auth/me")
+    quartermaster_utility = quartermaster_utility or (request.method == "POST" and utility_path == "/integration-keys")
+    quartermaster_utility = quartermaster_utility or (request.method == "POST" and utility_path == "/eqmbot/me/pair") or (request.method == "DELETE" and utility_path == "/eqmbot/me/link")
+    quartermaster_utility = quartermaster_utility or (request.method == "POST" and re.fullmatch(r"/integration-keys/[0-9a-f]{32}/revoke", utility_path) is not None)
     quartermaster_utility = quartermaster_utility or (request.method in {"PATCH", "DELETE"} and re.fullmatch(r"/journey/characters/\d+", utility_path) is not None)
     quartermaster_refresh = request.method == "POST" and request.url.path.rstrip("/") == f"{get_settings().api_prefix}/quartermaster-oversight/sync"
     if quartermaster_read_only(user, db) and request.method not in {"GET", "HEAD", "OPTIONS"} and not quartermaster_refresh and not quartermaster_utility:

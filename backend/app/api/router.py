@@ -1,4 +1,11 @@
 from app.api.ship_analytics import router as ship_analytics_router
+from app.api.integration_keys import router as integration_keys_router
+from app.api.integrations import router as integrations_router
+from app.api.integration_tools import router as integration_tools_router
+from app.api.integration_personal import router as integration_personal_router
+from app.api.integration_esi_public import router as integration_esi_public_router
+from app.api.eqmbot import router as eqmbot_router
+from app.api.eqmbot_interactions import router as eqmbot_interactions_router
 from app.api.ship_reports import router as ship_reports_router
 from app.api.account_sso import router as account_sso_router
 from app.api.asset_downloads import router as asset_downloads_router
@@ -64,6 +71,13 @@ from app.api.client_links import router as client_links_router
 api_router = APIRouter()
 api_router.include_router(intel_reports_router)
 api_router.include_router(public_intel_reports_router)
+api_router.include_router(integration_keys_router)
+api_router.include_router(integrations_router)
+api_router.include_router(integration_tools_router)
+api_router.include_router(integration_personal_router)
+api_router.include_router(integration_esi_public_router)
+api_router.include_router(eqmbot_router)
+api_router.include_router(eqmbot_interactions_router)
 api_router.include_router(client_links_router)
 api_router.include_router(account_sso_router)
 api_router.include_router(ship_reports_router)

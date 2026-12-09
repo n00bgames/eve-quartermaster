@@ -4,6 +4,15 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.6.1] - 2026-12-09
+
+- Add Profile integration API key management: one-time secrets, hashed storage, expiry, per-key scopes/quotas, current-permission checks, history and revocation.
+- Add versioned public-data integration adapters for intel resolve/read/refresh, market prices/SDE items, gate/jump routes, system intel/gatechecks and ephemeral D-Scan/Local Scan.
+- Add migration 0117_integration_keys; API keys cannot authenticate ordinary web or private ESI endpoints. Public jump routes exclude private imported Keepstars.
+- Add EQMBot’s sixteen signed Discord slash subcommands, Settings configuration, role/channel allowlists, private account pairing and optional dedicated worker; migration 0118_eqmbot.
+- Add explicitly owner-bound cached PI/skill/queue/SP reads, personal survey comparisons, public SDE/ESI metadata, and configurable heavy-operation quotas.
+- Add opt-in public corporation killboard and market watches with baseline, lease, deduplication, backoff and uncertain-delivery status. No live Discord application or messages were activated.
+
 ## [2.6.0] - 2026-12-09
 
 - Add Planet Resources in PI: searchable, sortable SDE planet comparisons with region, nearby jumps, resource density and coverage filters.

@@ -30,9 +30,12 @@ async def lifespan(_: FastAPI):
     from app.services.undocked import start_worker as start_undocked, stop_worker as stop_undocked
     from app.services.notification_delivery import start_worker as start_delivery, stop_worker as stop_delivery
     start_undocked(); start_delivery()
+    from app.services.eqmbot_worker import start_worker as start_eqmbot, stop_worker as stop_eqmbot
+    start_eqmbot()
     try:
         yield
     finally:
+        await stop_eqmbot()
         await stop_delivery()
         await stop_undocked()
         await stop_timers()
@@ -45,7 +48,7 @@ async def lifespan(_: FastAPI):
         await close_esi_transport()
 
 
-app = FastAPI(title="eve-quartermaster", version="2.6.0", lifespan=lifespan)
+app = FastAPI(title="eve-quartermaster", version="2.6.1", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

@@ -1,4 +1,6 @@
 from app.models.account_sso import AccountSsoAttempt
+from app.models.integration_key import IntegrationKey
+from app.models.eqmbot import EQMBotConfig, EQMBotGuild, EQMBotLink, EQMBotPair, EQMBotJob, EQMBotWatch, EQMBotDelivery
 from app.models.sde_maintenance import SdeMaintenanceJob
 from app.models.password_recovery import PasswordReset, RecoveryRateLimit
 from app.models.local_scan import LocalScanReport, ScanHighlight
@@ -182,6 +184,8 @@ __all__ = [
     "SystemKillFetchCache",
     "SystemPvpKillObservation",
     "User",
+    "IntegrationKey",
+    "EQMBotConfig", "EQMBotGuild", "EQMBotLink", "EQMBotPair", "EQMBotJob", "EQMBotWatch", "EQMBotDelivery",
     "UserInvite",
     "UserSectionPermission",
     "ZkillEnrichment",
