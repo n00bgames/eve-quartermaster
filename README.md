@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/n00bgames/eve-quartermaster"><img alt="Project" src="https://img.shields.io/badge/project-eve--quartermaster-e8b84d?style=for-the-badge"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.5.2-4fb3c7?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.5.3-4fb3c7?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-70c894?style=for-the-badge">
 </p>
 
@@ -23,7 +23,7 @@
 
 EVE Quartermaster is a containerized, database-first EVE Online quartermaster and alliance operations tool. It tracks characters, corporations, assets, blueprints, recipes, skills, standings/contact sync, wallet snapshots, permissions, audit events, and long-term analytics from EVE ESI plus imported SDE data.
 
-The current application/package version is **v2.5.2** (`2.5.2`). **Market Orders** monitors your characters’ personal sell orders with neighboring prices, undercut status, own-alt exclusion and shared ESI caching. [Version notes](docs/releases/v2.5.2.md) · [Changelog](CHANGELOG.md) · [Android APK 2.5.2 / build 46](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.5.2/EQM.apk). Schema is **0115**. The fitting module remains in development.
+The current application/package version is **v2.5.3** (`2.5.3`). This hotfix clarifies attribute remapping: see exactly which stats to increase or decrease and the final green-point settings. [Version notes](docs/releases/v2.5.3.md) · [Changelog](CHANGELOG.md) · [Android APK 2.5.3 / build 47](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.5.3/EQM.apk). Schema remains **0115**. The fitting module remains in development.
 
 **Market Orders (v2.5.2):** actual interface with synthetic demo data.
 
@@ -1311,3 +1311,12 @@ Unreleased v2.4.0: saved Intel dossiers can filter recurring co-attackers by fig
 **Next scheduled-event carousel — next-release preview:** Hover over the header event card to browse up to five permitted scheduled events, or use its arrows. Touch/keyboard controls, pause/resume and reduced-motion support included. [Details](docs/event-carousel.md).
 
 ![Header event carousel — actual synthetic preview](static/ss/v2.4.8/event-carousel/carousel-desktop.png)
+
+
+## Attribute remapping instructions — 2.5.3
+
+Included in hotfix 2.5.3. Remapping now separates the fixed 17 Base Points from green Remappable points. Results say Increase by N, Decrease by N, or No change, and provide each final green-point setting. A selected accelerator is only used to recover current points after an explicit already-active assertion and review.
+
+![Attribute remapping changes — synthetic demo](https://raw.githubusercontent.com/n00bgames/eve-quartermaster/main/static/ss/v2.5.3/attribute-remapper/attribute-remapper-active-accelerator-desktop.png)
+
+[Desktop/mobile capture provenance](static/ss/v2.5.3/attribute-remapper/capture-receipt.json)

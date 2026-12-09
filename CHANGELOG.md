@@ -4,6 +4,12 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.5.3] - 2026-12-09
+
+- Fix confusing remapper inputs: separate the fixed 17 Base Points from green Remappable points, and display exact increases/decreases plus final allocations.
+- Explicitly recover current allocations using a user-confirmed active accelerator; preserve legal-point validation and separate implant bonuses.
+- Fresh Android APK 2.5.3 / build 47; no schema change or new scopes.
+
 ## [Unreleased]
 
 ## [2.5.2] - 2026-12-08

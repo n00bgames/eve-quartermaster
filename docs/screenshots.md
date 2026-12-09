@@ -1269,3 +1269,12 @@ Actual React UI with synthetic demo data; [capture receipt](../static/ss/v2.5.2/
 ![Order comparison](../static/ss/v2.5.2/market-orders/market-orders-detail.png)
 
 ![Phone](../static/ss/v2.5.2/market-orders/market-orders-mobile.png)
+
+
+## Attribute remapping instructions — 2.5.3
+
+Included in hotfix 2.5.3. Remapping now separates the fixed 17 Base Points from green Remappable points. Results say Increase by N, Decrease by N, or No change, and provide each final green-point setting. A selected accelerator is only used to recover current points after an explicit already-active assertion and review.
+
+![Attribute remapping changes — synthetic demo](https://raw.githubusercontent.com/n00bgames/eve-quartermaster/main/static/ss/v2.5.3/attribute-remapper/attribute-remapper-active-accelerator-desktop.png)
+
+[Desktop/mobile capture provenance](../static/ss/v2.5.3/attribute-remapper/capture-receipt.json)

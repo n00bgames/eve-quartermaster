@@ -21,7 +21,7 @@
 .attribute-remapper-metrics>div,.attribute-remapper-values>div { display:grid; gap:5px; padding:12px; border:1px solid var(--eqm-border, #303741); border-radius:8px; min-width:0; }
 .attribute-remapper-metrics small,.attribute-remapper-values small { opacity:.8; font-size:.8rem; }
 .attribute-remapper-values { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
-.attribute-remapper-values strong { font-size:1.65rem; }
+.attribute-remapper-values strong { font-size:1.2rem; line-height:1.3; }
 .attribute-remapper-selected { background:color-mix(in srgb,var(--eqm-accent,#4fb3c7) 13%,transparent); }
 @media(max-width:760px) {
   .attribute-remapper-metrics,.attribute-remapper-values { grid-template-columns:repeat(2,minmax(0,1fr)); }

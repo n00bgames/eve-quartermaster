@@ -22,6 +22,15 @@ test("implants are subtracted once and temporary bonuses do not become remappabl
   assert.equal(inferBase(effective,null),null);
   assert.equal(inferBase({...effective,memory:effective.memory+4},uniformAttributes(3)),null);
 });
+
+test("an explicitly confirmed active accelerator can recover the current allocation",()=>{
+  const effective={intelligence:32,perception:42,memory:32,willpower:36,charisma:32};
+  const expected={intelligence:17,perception:27,memory:17,willpower:21,charisma:17};
+  assert.equal(inferBase(effective,uniformAttributes(5)),null);
+  assert.deepEqual(inferBase(effective,uniformAttributes(5),uniformAttributes(10)),expected);
+  assert.equal(inferBase(effective,uniformAttributes(5),uniformAttributes(4)),null);
+  assert.equal(inferBase(effective,null,uniformAttributes(10)),null);
+});
 test("single-pair optimum uses 27 primary / 21 secondary",()=>{
   const result=optimizeRemap([row()],DEFAULT_BASE,uniformAttributes(0));
   assert.equal(result.base.perception,27);assert.equal(result.base.willpower,21);
@@ -89,7 +98,12 @@ test("an already optimal map stays unchanged and never claims negative savings",
   const optimum={intelligence:17,perception:27,memory:17,willpower:21,charisma:17};
   const r=optimizeRemap([row()],optimum,uniformAttributes(0));assert.deepEqual(r.base,optimum);assert.equal(r.savedSeconds,0);
 });
-test("copy text clearly names base rather than effective attributes",()=>{
-  const text=remapCopy(optimizeRemap([row()],DEFAULT_BASE,uniformAttributes(5)));
-  assert.match(text,/BASE attributes/);assert.match(text,/Perception: 27/);assert.match(text,/Total: 99/);
+test("copy tells the player which green points to move, separate from the fixed 17",()=>{
+  const text=remapCopy(optimizeRemap([row()],DEFAULT_BASE,uniformAttributes(5)),DEFAULT_BASE);
+  assert.match(text,/Perception: Increase by 7; set green Remappable points to 10/);
+  assert.match(text,/Willpower: Increase by 1; set green Remappable points to 4/);
+  assert.match(text,/Intelligence: Decrease by 3; set green Remappable points to 0/);
+  assert.match(text,/17 fixed Base Points \+ 10 = 27/);assert.match(text,/Allocate 14 green points/);
+  const optimum={intelligence:17,perception:27,memory:17,willpower:21,charisma:17};
+  assert.match(remapCopy(optimizeRemap([row()],optimum,uniformAttributes(0)),optimum),/Perception: No change/);
 });

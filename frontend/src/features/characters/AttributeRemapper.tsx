@@ -2,7 +2,7 @@ import { Copy, SlidersHorizontal } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CharacterSkillProfile } from "../../types/skills";
 import {
-  ATTRIBUTES, inferBase, optimizeRemap, remainingWork, remapCopy, remapDuration, uniformAttributes, validBase,
+  ATTRIBUTES, inferBase, optimizeRemap, remainingWork, remapAdjustment, remapCopy, remapDuration, uniformAttributes, validBase,
 } from "./attributeRemap";
 import type { Attribute, Attributes, Boost, RemapInput, RemapResult } from "./attributeRemap";
 import "./attributeRemap.css";
@@ -12,7 +12,7 @@ type Draft = Record<Attribute,string>;
 const draft = (values?: Attributes | null): Draft => Object.fromEntries(ATTRIBUTES.map(a=>[a,values ? String(values[a]) : ""])) as Draft;
 const numeric = (values: Draft): Attributes => Object.fromEntries(ATTRIBUTES.map(a=>[a,values[a].trim()==="" ? NaN : Number(values[a])])) as Attributes;
 const label = (value: string) => value[0].toUpperCase()+value.slice(1);
-const compactBase = (base: Attributes) => ATTRIBUTES.map(a=>`${a.slice(0,3).toUpperCase()} ${base[a]}`).join(" · ");
+const compactBase = (base: Attributes) => ATTRIBUTES.map(a=>`${a.slice(0,3).toUpperCase()} ${base[a]-17}`).join(" · ");
 
 export function AttributeRemapper({profile,api,currentUser}: {
   profile: CharacterSkillProfile; api: ApiClient; currentUser: {id:number;role:string};
@@ -47,10 +47,12 @@ export function AttributeRemapper({profile,api,currentUser}: {
   const boost=useMemo<Boost|undefined>(()=>acceleratorId==="none" ? undefined : {
     bonuses:accelerator?.bonuses ?? uniformAttributes(customBonus.trim()==="" ? NaN : Number(customBonus)),seconds:hours.trim()==="" ? NaN : Number(hours)*3600,
   },[acceleratorId,accelerator,customBonus,hours]);
+  const boostedBase=data && boost ? inferBase(data.attributes,implants,boost.bonuses) : null;
+  const allocatedPoints=ATTRIBUTES.every(a=>Number.isFinite(base[a])) ? ATTRIBUTES.reduce((sum,a)=>sum+base[a]-17,0) : null;
   const calculation=useMemo(()=>{
     if (!data || !work || !work.rows.length || work.problems.length) return {rows:[],problem:null};
-    if (!confirmed) return {rows:[],problem:"Confirm the current base attributes and implant bonuses to calculate."};
-    if (!validBase(base)) return {rows:[],problem:"Current base attributes must be whole numbers from 17 to 27 and total exactly 99."};
+    if (!confirmed) return {rows:[],problem:"Confirm that the green Remappable points and implant bonuses match your client."};
+    if (!validBase(base)) return {rows:[],problem:"Allocate exactly 14 green Remappable points, with 0–10 in each attribute. The 17 fixed Base Points are added automatically."};
     const scenarios=[{id:"active",name:"Current implant bonuses",bonuses:implants},...Array.from({length:6},(_,n)=>({id:String(n),name:n===0 ? "No implants (+0)" : `Full +${n} implant set`,bonuses:uniformAttributes(n)}))];
     try {
       const rows=scenarios.map(s=>{
@@ -71,8 +73,8 @@ export function AttributeRemapper({profile,api,currentUser}: {
     if (accelerator) setHours(String(Math.round(accelerator.base_duration_seconds*(1+.2*level)/3600*1000)/1000));
   }
   async function copy(result: RemapResult) {
-    try { await navigator.clipboard.writeText(remapCopy(result));setCopyMessage("Copied the five base attributes."); }
-    catch { setCopyMessage("Clipboard unavailable. Use the base values in the table below."); }
+    try { await navigator.clipboard.writeText(remapCopy(result,base));setCopyMessage("Copied the five remapping changes and final green-point allocations."); }
+    catch { setCopyMessage("Clipboard unavailable. Use the remapping instructions below."); }
   }
   const availableDate=data?.remap_available_after ? Date.parse(data.remap_available_after) : null;
   const availability=data ? (data.bonus_remaps ?? 0)>0 ? `${data.bonus_remaps} bonus remap${data.bonus_remaps===1 ? "" : "s"} available`
@@ -94,28 +96,31 @@ export function AttributeRemapper({profile,api,currentUser}: {
         <div className="attribute-remapper-snapshot"><span>Snapshot fetched {new Date(data.fetched_at).toLocaleString()} · ESI caching applies</span><strong>{availability}</strong></div>
         {(data.bonus_remaps ?? 0)===0 && availableDate!==null && availableDate>Date.now() && <p className="attribute-remapper-note">No remap is currently shown as available. Estimates assume a remap could be applied now; waiting until the cooldown ends is not modeled.</p>}
         <p className="attribute-remapper-note">Remaps usually last until the next annual remap; this recommendation covers only this queue. It does not change attributes or the queue in EVE.</p>
-        {!inferBase(data.attributes,data.implant_bonuses) && <div className="mini-alert">ESI totals cannot be separated into a legal base remap automatically. Temporary accelerators or missing implant data may be involved. Enter your client’s five base attributes and implant bonuses below.</div>}
+        {!inferBase(data.attributes,data.implant_bonuses) && (!confirmed || !validBase(base)) && <p className="attribute-remapper-note">ESI totals include bonuses that cannot be identified automatically. Enter the green Remappable points from your client below. If the selected accelerator is already active, you can use it to read the current allocation.</p>}
         {data.implant_note && <p className="scope-warn">{data.implant_note}</p>}
+        <p className="attribute-remapper-note">EVE shows 17 fixed <strong>Base Points</strong> for every attribute. Enter only the green <strong>Remappable</strong> points here: 0–10 per attribute, 14 points in total. Implants and accelerators are separate.</p>
         <div className="attribute-remapper-scroll" role="region" aria-label="Current attributes and implant inputs" tabIndex={0}>
-          <table><thead><tr><th>Attribute</th><th>ESI effective total</th><th>Current base</th><th>Implant bonus</th></tr></thead><tbody>{ATTRIBUTES.map(a=><tr key={a}><th scope="row">{label(a)}</th><td>{data.attributes[a] ?? "Unknown"}</td><td><input type="number" min="17" max="27" step="1" aria-label={`Current base ${a}`} value={baseDraft[a]} onChange={e=>setBaseDraft({...baseDraft,[a]:e.target.value})}/></td><td><input type="number" min="0" max="10" step="1" aria-label={`Implant bonus ${a}`} value={implantsDraft[a]} onChange={e=>setImplantsDraft({...implantsDraft,[a]:e.target.value})}/></td></tr>)}</tbody></table>
+          <table><thead><tr><th>Attribute</th><th>ESI effective total</th><th>Fixed Base Points</th><th>Current green Remappable points</th><th>Implant bonus</th></tr></thead><tbody>{ATTRIBUTES.map(a=><tr key={a}><th scope="row">{label(a)}</th><td>{data.attributes[a] ?? "Unknown"}</td><td>17</td><td><input type="number" min="0" max="10" step="1" aria-label={`Remappable points ${a}`} value={baseDraft[a]==="" ? "" : Number(baseDraft[a])-17} onChange={e=>setBaseDraft({...baseDraft,[a]:e.target.value==="" ? "" : String(Number(e.target.value)+17)})}/></td><td><input type="number" min="0" max="10" step="1" aria-label={`Implant bonus ${a}`} value={implantsDraft[a]} onChange={e=>setImplantsDraft({...implantsDraft,[a]:e.target.value})}/></td></tr>)}</tbody></table>
         </div>
-        <label className="attribute-remapper-confirm"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>Base values exclude implants and temporary boosters; implant bonuses are correct.</label>
+        <p className="attribute-remapper-note">{allocatedPoints===null ? "Enter all five current green-point allocations." : `Allocated Remappable points: ${allocatedPoints} / 14.`}</p>
+        <label className="attribute-remapper-confirm"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>Green Remappable points match my client; implant bonuses are correct.</label>
         <div className="attribute-remapper-controls">
           <label>Training speed<select aria-label="Clone training speed" value={clone} onChange={e=>setClone(e.target.value)}><option value="omega">Omega (assumed)</option><option value="alpha">Alpha (half speed)</option></select></label>
           <label>Cerebral accelerator<select aria-label="Cerebral accelerator" value={acceleratorId} onChange={e=>chooseAccelerator(e.target.value)}><option value="none">None</option>{data.accelerators.map(a=><option key={a.type_id} value={a.type_id}>{a.name}</option>)}<option value="custom">Custom / manually entered</option></select></label>
           {acceleratorId!=="none" && <><label>Biology level<select aria-label="Biology level" value={biology} onChange={e=>changeBiology(Number(e.target.value))}>{[0,1,2,3,4,5].map(n=><option key={n} value={n}>{n}</option>)}</select></label><label>Time remaining (hours)<input aria-label="Accelerator time remaining hours" type="number" min="0.001" max="8760" step="any" value={hours} onChange={e=>setHours(e.target.value)}/></label>{acceleratorId==="custom" && <label>Bonus to every attribute<input aria-label="Custom accelerator attribute bonus" type="number" min="0" max="100" step="1" value={customBonus} onChange={e=>setCustomBonus(e.target.value)}/></label>}</>}
         </div>
         {acceleratorId!=="none" && <p className="attribute-remapper-note">One accelerator starts now and expires after the entered time, including mid-skill. Presets use SDE base duration × (1 + 0.2 × Biology). Adjust for an already-running boost or duration implants. Item expiry/age restrictions and active boosters are not detected; verify usability in the client.</p>}
+        {boostedBase && data && !inferBase(data.attributes,data.implant_bonuses) && <p className="attribute-remapper-note"><button type="button" onClick={()=>{setBaseDraft(draft(boostedBase));setConfirmed(false);}}>Use selected accelerator as already active</button> Only use this if that accelerator is currently active on this clone. Review the filled green points and confirm them above.</p>}
         {clone==="alpha" && <p className="attribute-remapper-note">Alpha is a half-speed timing scenario; skill eligibility and the Alpha SP cap are not checked.</p>}
         {work?.problems.length ? <div className="mini-alert" role="alert"><strong>A complete-queue recommendation is unavailable.</strong><ul>{work.problems.slice(0,8).map((p,i)=><li key={i}>{p}</li>)}</ul>{work.problems.length>8 && <span>And {work.problems.length-8} more missing entries.</span>}</div> : work && !work.rows.length ? <p className="empty">No remaining queued skill points to optimize. Reload after adding skills in EVE.</p> : null}
         {calculation.problem && <div className="mini-alert" role="alert">{calculation.problem}</div>}
         {chosen && work && <>
-          <div className="attribute-remapper-metrics"><div><small>At current base</small><strong>{remapDuration(chosen.result.currentSeconds)}</strong></div><div><small>With optimal base</small><strong>{remapDuration(chosen.result.optimalSeconds)}</strong></div><div><small>Remap saves</small><strong>{remapDuration(chosen.result.savedSeconds)} ({chosen.result.savedPercent.toFixed(1)}%)</strong></div><div><small>Remaining queue</small><strong>{work.rows.length} levels · {Math.ceil(work.totalSp).toLocaleString()} SP</strong></div></div>
-          <div className="section-heading compact"><h4>{chosen.name}: recommended base attributes</h4><button type="button" onClick={()=>void copy(chosen.result)}><Copy size={15}/>Copy remap</button></div>
-          <div className="attribute-remapper-values">{ATTRIBUTES.map(a=><div key={a}><span>{label(a)}</span><strong>{chosen.result.base[a]}</strong><small>was {base[a]} · effective {chosen.result.base[a]+chosen.bonuses[a]}{boost ? ` (+${boost.bonuses[a]} during boost)` : ""}</small></div>)}</div>
+          <div className="attribute-remapper-metrics"><div><small>At current remap</small><strong>{remapDuration(chosen.result.currentSeconds)}</strong></div><div><small>With optimal remap</small><strong>{remapDuration(chosen.result.optimalSeconds)}</strong></div><div><small>Remap saves</small><strong>{remapDuration(chosen.result.savedSeconds)} ({chosen.result.savedPercent.toFixed(1)}%)</strong></div><div><small>Remaining queue</small><strong>{work.rows.length} levels · {Math.ceil(work.totalSp).toLocaleString()} SP</strong></div></div>
+          <div className="section-heading compact"><h4>{chosen.name}: changes to make in EVE</h4><button type="button" onClick={()=>void copy(chosen.result)}><Copy size={15}/>Copy remap</button></div>
+          <div className="attribute-remapper-values">{ATTRIBUTES.map(a=><div key={a}><span>{label(a)}</span><strong>{remapAdjustment(base[a],chosen.result.base[a])}</strong><small>Set green points to {chosen.result.base[a]-17} / 10 · currently {base[a]-17}</small><small>17 fixed + {chosen.result.base[a]-17} remappable = {chosen.result.base[a]} · effective {chosen.result.base[a]+chosen.bonuses[a]}{boost ? ` (+${boost.bonuses[a]} during boost)` : ""}</small></div>)}</div>
           {copyMessage && <p role="status">{copyMessage}</p>}
           <p>{chosen.result.candidates.toLocaleString()} legal allocations compared · each attribute 17–27 · total 99. {work.projected>0 && "Active-level progress is estimated from ESI training dates."} {work.paused && "Undated/paused queue entries are included assuming training resumes now."}</p>
-          <div className="attribute-remapper-scroll" role="region" aria-label="Implant and optimal remap comparison" tabIndex={0}><table><thead><tr><th>Implant scenario</th><th>Current base time</th><th>Best remap time</th><th>Remap saves</th>{boost && <th>Accelerator saves*</th>}<th>Best base: INT / PER / MEM / WIL / CHA</th><th>Show</th></tr></thead><tbody>{calculation.rows.map(s=><tr key={s.id} className={chosen.id===s.id ? "attribute-remapper-selected" : ""}><th scope="row">{s.name}</th><td>{remapDuration(s.result.currentSeconds)}</td><td>{remapDuration(s.result.optimalSeconds)}</td><td>{remapDuration(s.result.savedSeconds)}</td>{boost && <td>{remapDuration(s.acceleratorSaved)}</td>}<td>{compactBase(s.result.base)}</td><td><button type="button" aria-label={`Show remap for ${s.name}`} aria-pressed={chosen.id===s.id} onClick={()=>{setSelected(s.id);setCopyMessage("");}}>Show</button></td></tr>)}</tbody></table></div>
+          <div className="attribute-remapper-scroll" role="region" aria-label="Implant and optimal remap comparison" tabIndex={0}><table><thead><tr><th>Implant scenario</th><th>Current remap time</th><th>Best remap time</th><th>Remap saves</th>{boost && <th>Accelerator saves*</th>}<th>Green points: INT / PER / MEM / WIL / CHA</th><th>Show</th></tr></thead><tbody>{calculation.rows.map(s=><tr key={s.id} className={chosen.id===s.id ? "attribute-remapper-selected" : ""}><th scope="row">{s.name}</th><td>{remapDuration(s.result.currentSeconds)}</td><td>{remapDuration(s.result.optimalSeconds)}</td><td>{remapDuration(s.result.savedSeconds)}</td>{boost && <td>{remapDuration(s.acceleratorSaved)}</td>}<td>{compactBase(s.result.base)}</td><td><button type="button" aria-label={`Show remap for ${s.name}`} aria-pressed={chosen.id===s.id} onClick={()=>{setSelected(s.id);setCopyMessage("");}}>Show</button></td></tr>)}</tbody></table></div>
           <p className="attribute-remapper-note">Each row is optimized separately. Full +1…+5 sets are scenarios, not implant purchases or installation checks. {boost && "*Accelerator saving compares the best boosted remap with the best unboosted remap for that implant set; remap saving compares bases under the same boost."} No queue gaps, injections, repeated accelerator use or future clone changes are modeled.</p>
         </>}
       </>}

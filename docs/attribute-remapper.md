@@ -1,14 +1,14 @@
 # Optimal Attribute Remapper
 
-**Included in EQM 2.4.7 and Android build 39.**
+**Originally included in EQM 2.4.7; green-point inputs and step-by-step instructions updated in hotfix 2.5.3 / Android build 47.**
 
 On **Skills → Character Skills**, choose a pilot and click **Optimal Attribute Remapper**. The calculator reads that character's ESI queue, trained SP, effective attributes, remap availability and—when its existing scope permits—active-clone implants. It reads only on demand; opening Skills does not fetch every pilot's ESI data. The main Skills card keeps its stored sync snapshot; the calculator has its own fetched timestamp.
 
 ## Read the result
 
-- **Current base** means remappable attributes before implants or temporary boosters. Valid remaps have five integer values between 17 and 27, totalling 99. The calculator tests all **2,885** legal allocations against the remaining queue.
-- **At current base**, **With optimal base**, and **Remap saves** compare continuous training under the selected implant/accelerator scenario. The best allocation minimizes total training time, weighting remaining SP rather than the number of skills. Current maps that are already optimal are retained on a tie.
-- The five result cards and **Copy remap** show the **base values to enter in EVE**, not effective totals. Implants and an accelerator are displayed separately.
+- **Fixed Base Points** matches EVE's always-17 column. Enter the separate green **Remappable** points: 0–10 per attribute, 14 in total. EQM adds the fixed 17 internally, producing five values between 17 and 27 totalling 99. The calculator tests all **2,885** legal allocations against the remaining queue.
+- **At current remap**, **With optimal remap**, and **Remap saves** compare continuous training under the selected implant/accelerator scenario. The best allocation minimizes total training time, weighting remaining SP rather than the number of skills. Current maps that are already optimal are retained on a tie.
+- The five result cards and **Copy remap** say **Increase by N**, **Decrease by N** or **No change**, and give the final green-point setting. This tells you which bars to move in EVE. Combined attribute totals, implants and an accelerator are displayed separately.
 - The table contains the active implant bonuses and full **+0, +1, +2, +3, +4 and +5** implant sets. Every row is optimized separately; select **Show** to inspect or copy that row's map. These are hypothetical full sets, not purchase advice or implant installation/skill checks.
 - Remap availability is shown from ESI's bonus count and timed-remap date. An unavailable remap does not become available through EQM. Estimates assume immediate application and do not simulate waiting for the cooldown.
 
@@ -18,7 +18,9 @@ The recommendation is for **one remap covering this queue in its current order**
 
 ESI effective attributes may include both active implants and temporary accelerators. EQM subtracts known implant bonuses once and automatically populates the base only if the result is a legal 99-point remap. If that split is uncertain, it leaves the base blank and requires your client-confirmed values. Missing implant scope or SDE dogma never silently becomes a zero-implant assumption: enter the five bonuses manually. No new mandatory ESI scope is introduced; automatic implant data uses the existing optional `esi-clones.read_implants.v1` scope.
 
-You can edit the base and implant fields, then confirm they exclude temporary boosters. Illegal totals or missing values suppress estimates. On narrow displays, the input/comparison tables scroll horizontally.
+You can edit the green-point and implant fields, then confirm they match your client. Illegal totals or missing values suppress estimates. On narrow displays, the input/comparison tables scroll horizontally.
+
+If a selected accelerator is already active on this clone and subtracting its bonuses yields a legal allocation, **Use selected accelerator as already active** can fill the green points from ESI totals. This is an explicit user assertion, not automatic booster detection. Review and confirm the filled values before calculation. Simply selecting a hypothetical accelerator never overwrites the current allocation.
 
 ## Cerebral accelerator scenarios
 

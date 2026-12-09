@@ -32,9 +32,9 @@ export function validBase(base: Attributes): boolean {
     && ATTRIBUTES.reduce((sum, a) => sum + base[a], 0) === 99;
 }
 
-export function inferBase(effective: Attributes, implants: Attributes | null): Attributes | null {
-  if (!implants || !ATTRIBUTES.every(a => finite(effective[a]) && finite(implants[a]))) return null;
-  const base = Object.fromEntries(ATTRIBUTES.map(a => [a, effective[a] - implants[a]])) as Attributes;
+export function inferBase(effective: Attributes, implants: Attributes | null, activeBoost?: Attributes): Attributes | null {
+  if (!implants || !ATTRIBUTES.every(a => finite(effective[a]) && finite(implants[a]) && (!activeBoost || finite(activeBoost[a])))) return null;
+  const base = Object.fromEntries(ATTRIBUTES.map(a => [a, effective[a] - implants[a] - (activeBoost?.[a] ?? 0)])) as Attributes;
   return validBase(base) ? base : null;
 }
 
@@ -150,7 +150,11 @@ export function remapDuration(seconds: number): string {
   const minutes=Math.ceil(Math.max(0,seconds)/60), days=Math.floor(minutes/1440), hours=Math.floor(minutes%1440/60), mins=minutes%60;
   return [days ? `${days}d` : "", hours ? `${hours}h` : "", mins ? `${mins}m` : ""].filter(Boolean).join(" ") || "0m";
 }
-export function remapCopy(result: RemapResult): string {
-  return "Recommended BASE attributes (before implants/accelerator):\n"+ATTRIBUTES.map(a=>`${a[0].toUpperCase()+a.slice(1)}: ${result.base[a]}`).join("\n")
-    +`\nTotal: 99\nEstimated queue saving: ${remapDuration(result.savedSeconds)}`;
+export function remapAdjustment(current: number, target: number): string {
+  const change=target-current;
+  return change>0 ? `Increase by ${change}` : change<0 ? `Decrease by ${-change}` : "No change";
+}
+export function remapCopy(result: RemapResult, current?: Attributes): string {
+  return "Recommended EVE Neural Remapping changes:\n"+ATTRIBUTES.map(a=>`${a[0].toUpperCase()+a.slice(1)}: ${current ? remapAdjustment(current[a],result.base[a])+"; " : ""}set green Remappable points to ${result.base[a]-17} (17 fixed Base Points + ${result.base[a]-17} = ${result.base[a]} before implants/accelerator)`).join("\n")
+    +`\nAllocate 14 green points in total.\nEstimated queue saving: ${remapDuration(result.savedSeconds)}`;
 }

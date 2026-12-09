@@ -206,3 +206,8 @@ Apply migration `0114_manufacturing_facility` after 0113 and deploy matching API
 ## Market Orders — v2.5.2
 
 Apply **0115_market_orders** after 0114; deploy matching backend, worker and frontend. Current core SSO authorization includes the character-orders and structure-markets read scopes when the new Market Orders section is enabled. Reconnect pilots missing scopes in ESI Sync. No auto-collection runs at deployment: the page queues due snapshots on open and while visible. Check owner isolation, exact-location comparisons, freshness, own-alt exclusion and missing structure access. Android **2.5.2 / build 46** is freshly rebuilt with the existing signing certificate. See [usage and limits](market-orders.md).
+
+
+## Attribute Remapper hotfix — v2.5.3
+
+Deploy matching backend/worker/frontend version surfaces; schema remains 0115. Android 2.5.3/build47 is rebuilt with the existing signing lineage. Inputs match EVE fixed Base Points plus green Remappable points; recommendations/copy show increase/decrease/no change. Active-accelerator inference requires an explicit user assertion and review. No game writes, new scopes or migration. Verify all seven implant scenarios, unknown-bonus handling, current/optimal allocations and mobile table scrolling.

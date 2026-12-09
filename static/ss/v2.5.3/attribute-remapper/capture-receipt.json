@@ -1,0 +1,25 @@
+{
+  "captured_at_utc": "2026-12-09T17:52:36.639218+00:00",
+  "app_version": "2.5.2",
+  "status": "Released in 2.5.3; captured against the same remapper code in the pre-version-bump working tree; capture app_version preserved",
+  "source_baseline_commit": "e134de1f49c4e459f46e0e9edceb2118c3e7a34e",
+  "method": "Headless Edge rendering the actual CharacterSkills and AttributeRemapper React components in a local synthetic fixture, desktop 1540px and mobile390px. Desktop/mobile captures visually inspected.",
+  "data_provenance": "Synthetic Demo Capsuleer / Demo Explorer, mocked read-only API, no real pilot IDs/tokens or live ESI calls. Includes +12 accelerator/+3 implant example and explicit user-confirmed inference.",
+  "validation": [
+    "21 calculator tests passed",
+    "10 actual UI browser checks passed",
+    "TypeScript noEmit passed",
+    "Isolated production frontend build passed"
+  ],
+  "images": {
+    "attribute-remapper-active-accelerator-desktop.png": {
+      "sha256": "3984d1449da33905e821925d364e452ca4245d8099287e28f386e90f1391ab37",
+      "bytes": 297556
+    },
+    "attribute-remapper-active-accelerator-mobile.png": {
+      "sha256": "3c0333f8d62f86304c92f58be847e16423ed9bf530b201677621759f85187f26",
+      "bytes": 256854
+    }
+  },
+  "release_version": "2.5.3"
+}
