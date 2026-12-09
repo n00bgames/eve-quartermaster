@@ -5,6 +5,7 @@ import { scopePlanetaryCharacters } from "./planetaryCharacterScope";
 import { HangarAssetSync } from "./HangarAssetSync";
 import { PlanetaryFacilitiesReportPanel } from "./PlanetaryFacilitiesReportPanel";
 import { PiPlanner } from "./PiPlanner";
+import { PlanetResources } from "./PlanetResources";
 import { ProductionCalculator, type PiHangar } from "./ProductionCalculator";
 import "./piSupply.css";
 
@@ -55,7 +56,7 @@ export function PlanetaryIndustryPage({
   formatDateTime: (value?: string | null) => string;
 }) {
   const [data, setData] = useState<PlanetaryIndustryPayload | null>(null);
-  const [view, setView] = useState<"colonies" | "planner">("colonies");
+  const [view, setView] = useState<"colonies" | "planner" | "resources">("colonies");
   const [plannerOpened, setPlannerOpened] = useState(false);
   const [character, setCharacter] = useState("mine");
   const [system, setSystem] = useState("all");
@@ -236,8 +237,10 @@ export function PlanetaryIndustryPage({
     <nav className="pi-tabs" aria-label="Planetary Industry views">
       <button type="button" aria-current={view === "colonies" ? "page" : undefined} onClick={() => setView("colonies")}>Colonies & supply</button>
       <button type="button" aria-current={view === "planner" ? "page" : undefined} onClick={() => { setPlannerOpened(true); setView("planner"); }}>Operation planner</button>
+      <button type="button" aria-current={view === "resources" ? "page" : undefined} onClick={() => setView("resources")}>Planet Resources</button>
     </nav>
     <div hidden={view !== "planner"}>{plannerOpened && <PiPlanner api={api} />}</div>
+    {view === "resources" && <PlanetResources api={api} />}
     <div hidden={view !== "colonies"} className="planetary-existing-view">
     <div className="section-heading">
       <div><h3>Planetary Industry</h3><p>Colony layouts, extractor cycles, routed production, storage, and factory health from ESI.</p></div>

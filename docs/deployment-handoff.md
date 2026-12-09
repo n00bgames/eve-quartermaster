@@ -211,3 +211,8 @@ Apply **0115_market_orders** after 0114; deploy matching backend, worker and fro
 ## Attribute Remapper hotfix — v2.5.3
 
 Deploy matching backend/worker/frontend version surfaces; schema remains 0115. Android 2.5.3/build47 is rebuilt with the existing signing lineage. Inputs match EVE fixed Base Points plus green Remappable points; recommendations/copy show increase/decrease/no change. Active-accelerator inference requires an explicit user assertion and review. No game writes, new scopes or migration. Verify all seven implant scenarios, unknown-bonus handling, current/optimal allocations and mobile table scrolling.
+
+
+## Planet Resources — v2.6
+
+Apply migration **0116_pi_resources** after 0115 and deploy matching backend/worker/frontend 2.6.0. Four additive tables preserve public community observations, cache leases, scoped survey history and reviewed previews. No new scopes/dependencies or automatic publishing of player data. Import local SDE planet/stargate data before using matching/nearby search. Host/Admin page-open checks the one fixed community feed at most daily; normal GET reads only saved data, retains last good data on failure and never calls ESI. Verify anonymous401, personal/shared isolation, preview conflicts, provider status and mobile table. Android2.6.0/build48 uses the existing certificate. [Guide](pi-resources.md).

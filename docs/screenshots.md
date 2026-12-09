@@ -1,5 +1,15 @@
 # EQM screenshot gallery
 
+## Planet Resources — EQM 2.6
+
+Actual Planetary Industry React page and real resource API against an isolated synthetic SQLite fixture, in headless Edge. No full authenticated App, private player data, live ESI or in-game changes. [Receipt](../static/ss/v2.6.0/pi-resources/capture-receipt.json).
+
+| View | Capture |
+| --- | --- |
+| Resource comparison, source status and filters | [Desktop](../static/ss/v2.6.0/pi-resources/planet-resources-desktop.png) |
+| Review dated survey changes | [Preview](../static/ss/v2.6.0/pi-resources/planet-survey-preview.png) |
+| Controls and horizontal resource table on a phone | [Mobile](../static/ss/v2.6.0/pi-resources/planet-resources-mobile.png) |
+
 ## HyperNet planning from item history — EQM 2.4.9
 
 Actual React tracker, history dialog and offer form with synthetic records in headless Microsoft Edge. No private account, full authenticated App or EVE writes are shown. [Receipt](../static/ss/v2.4.9/hypernet-prefill/capture-receipt.json).

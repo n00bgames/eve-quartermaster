@@ -1,0 +1,26 @@
+.pi-resource-page {display:grid;gap:14px;min-width:0;}
+.pi-resource-page h3 {display:flex;align-items:center;gap:8px;}
+.pi-resource-page .section-heading {flex-wrap:wrap;gap:12px;}
+.pi-resource-source,.pi-resource-editor {display:grid;gap:10px;padding:14px;border:1px solid var(--eqm-border,#39424d);border-radius:10px;min-width:0;}
+.pi-resource-source small,.pi-resource-help {opacity:.85;line-height:1.5;}
+.pi-resource-filters {display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;}
+.pi-resource-filters label {display:grid;gap:6px;min-width:0;font-size:.87rem;}
+.pi-resource-filters input,.pi-resource-filters select {width:100%;min-width:0;}
+.pi-resource-help label {display:inline-flex;align-items:center;gap:7px;margin-inline:8px;}
+.pi-resource-help input[type=checkbox] {width:18px;height:18px;min-height:0;flex:0 0 18px;}
+.pi-resource-scroll {max-width:100%;max-height:600px;overflow:auto;border:1px solid var(--eqm-border,#39424d);border-radius:8px;}
+.pi-resource-scroll table {border-collapse:separate;border-spacing:0;width:100%;font-size:.85rem;}
+.pi-resource-scroll th,.pi-resource-scroll td {padding:10px;white-space:nowrap;border-bottom:1px solid var(--eqm-border,#39424d);text-align:left;}
+.pi-resource-table thead th {position:sticky;top:0;background:var(--eqm-panel,#1b222c);z-index:2;}
+.pi-resource-table th button {font:inherit;white-space:nowrap;color:inherit;background:transparent;border:0;cursor:pointer;padding:2px;}
+.pi-resource-table tbody th {position:sticky;left:0;z-index:1;background:var(--eqm-panel,#1b222c);}
+.pi-resource-table td>button {display:flex;margin:3px 0;gap:5px;align-items:center;}
+.pi-resource-table small {display:block;max-width:220px;font-size:.73rem;}
+.pi-density {font-weight:650;}
+.pi-resource-local {border-inline-start:2px solid var(--eqm-accent,#52b9d2);}
+.pi-yield-index {color:var(--eqm-warning,#e6b455);margin-top:4px;}
+.pi-resource-editor textarea {width:100%;min-width:0;resize:vertical;}
+.pi-resource-editor article {border-bottom:1px solid var(--eqm-border,#39424d);padding-block:10px;overflow-wrap:anywhere;}
+.pi-resource-editor .pi-resource-scroll td {white-space:normal;min-width:120px;overflow-wrap:anywhere;}
+.pi-resource-page .button-row {flex-wrap:wrap;align-items:center;gap:8px;}
+@media(max-width:600px){.pi-resource-filters{grid-template-columns:minmax(0,1fr);}.pi-resource-source{padding:10px;}.pi-resource-page .section-heading>div{min-width:0;}.pi-resource-help label{margin:8px 0;}}

@@ -1,0 +1,28 @@
+{
+  "application_version": "2.6.0",
+  "release_tag": "v2.6",
+  "captured_at": "2026-12-09T22:01:43.389382+00:00",
+  "source_base_commit": "3a111aa75fbf1689cd75ab869f5b416ea3b56a13",
+  "source_status": "2.6 feature working tree, before release commit",
+  "method": "Headless Microsoft Edge, actual PlanetaryIndustryPage React component and real new API in a disposable synthetic fixture",
+  "provenance": "Invented systems, surveys and roles; no private ESI/account data; existing page dependencies use synthetic empty payloads",
+  "limitations": [
+    "Not a full authenticated App or physical Android device",
+    "Community fetch is represented by synthetic saved observations; transport/cache validated separately"
+  ],
+  "images": {
+    "planet-resources-desktop.png": {
+      "bytes": 218646,
+      "sha256": "410e8988673aa370265890059a1b45c6cf37b17a2df8b66d4c89837726aae144"
+    },
+    "planet-resources-mobile.png": {
+      "bytes": 169625,
+      "sha256": "82a53c10e15a3559b8d6fd7d5530d38e722440e93f073299d1f7b6d944800793"
+    },
+    "planet-survey-preview.png": {
+      "bytes": 78251,
+      "sha256": "03273125f4e25b6fe4cb43a0c34a0eb30f338908993077f9d177bf881d3c3f64"
+    }
+  },
+  "browser_checks": 10
+}

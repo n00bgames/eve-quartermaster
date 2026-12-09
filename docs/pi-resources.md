@@ -1,0 +1,37 @@
+# Planet Resources — EQM 2.6
+
+Open **Planetary Industry → Planet Resources** to compare SDE planets and dated resource surveys. Search system, planet, type, constellation or region; filter by planet type, region, exact nearby system and gate jumps, resource, minimum density and survey coverage. Click column headings to sort; unknown values remain last. The complete table scrolls horizontally on smaller screens.
+
+## What the numbers mean
+
+- **Density %** is a survey observation, not a promise of units per hour. ESI and the official SDE do not provide these planet-wide percentages or a live resource heatmap.
+- **—** means an eligible resource has no recorded survey; **N/A** means the resource is unavailable on that planet type. An explicitly entered local zero remains a measured zero.
+- **Mine / Shared** identifies a local observation. Hover for its survey date and notes; **History** lists the latest 50 visible changes, including cleared overrides.
+- **⚡ index · n=…** is eveindustry.net's normalized pooled extraction-output annotation and sample count. It can exceed 100 and is independently sortable. It is not a density percentage or a storm bonus. Existing ESI ECU projections remain in **Colonies & supply**.
+
+## Community coverage and refresh
+
+The fixed anonymous source is [eveindustry.net's public planet feed](https://eveindustry.net/api/planets), an internal, unversioned endpoint with no published integration SLA. Its manually submitted survey values cover only part of New Eden. The December 9, 2026 research snapshot contained 6,318 planets and did not cover Dudreda, Hakisalki, Ansen, Arwa, Arifsdald or Hagilur; local surveys are needed there.
+
+An Admin or Host opening the tab triggers a due refresh, or can select **Check community data**. One persisted cache is shared by all users, with a daily refresh interval, cross-process lease and one-hour retry delay after failure. A normal table GET never contacts the provider or ESI. If the feed is unavailable or structurally invalid, the last good observations remain visible with stale/error information. Individual rows with invalid densities, incompatible resources or conflicting SDE planet types are quarantined and counted; their earlier saved observations retain their original timestamp. Planets missing from a later feed retain their original fetched timestamp. Import time is displayed separately: the source does not supply observation dates.
+
+The importer uses only the fixed HTTPS endpoint, no credentials/cookies, no redirects, a 40-second overall download bound and an 8 MiB decoded limit. Canonical planet identities and resource/type combinations are checked against the local SDE. Unresolved source planets are counted; ambiguous identities are never guessed. The saved 6,318-row research feed matched 6,178 valid planets against the deployed SDE, with 31 unresolved and 109 quarantined rows. No local surveys or colony data are sent to the provider.
+
+## Record or import your own survey
+
+1. In EVE, open **Agency → Resource Harvesting → Planets → Planetary Industry**. Select the planet and hover each available P0 resource's density display. Record the percentages and date you actually checked.
+2. Select **Survey [planet]** and enter only checked values, or **Paste surveys** to paste CSV/TSV from a spreadsheet. **Survey template** downloads a header row. Use `System, Planet, Base Metals, …` or `Planet ID, Resource, Density`. Planet numbers may be Roman or numeric; optional `Observed On` and `Notes` columns override the form defaults per row.
+3. Choose **Personal** (default) or, if permitted, **Shared**. Enter a survey date and optional notes. Blank cells preserve earlier observations. Each planet/resource may appear once per import; maximum 1,000 rows.
+4. Select **Preview survey changes**, inspect the resolved planets and values, then **Apply reviewed surveys**. Editing invalidates the preview. Previews expire after 15 minutes and cannot overwrite an intervening edit in the same scope; reload/review again if needed.
+
+Priority is **your personal observation → shared observation → community observation** for each resource. New edits become the current observation for that scope, even if you enter an older survey date; inspect History before replacing a newer survey. Community refresh cannot erase local observations. **Clear personal/shared override** restores inherited values and appends a history entry rather than erasing the record.
+
+PI access is required throughout. Members may edit their own personal surveys; Officer and higher roles may edit shared surveys; Admin/Host may refresh the community cache. Custom/additive roles use the existing effective-role checks. Even Hosts do not see other users' personal survey records. No new ESI scope or automatic sharing of private colony locations/yields is introduced.
+
+Resource hotspots deplete and regenerate. There is no compulsory every-reset resurvey schedule; recheck relevant planets when choosing colonies, moving extractors or investigating declining output. Survey comparisons complement the in-game heatmap and ESI projections.
+
+## Deployment and validation
+
+Apply migration **0116_pi_resources** after 0115 and deploy matching backend, worker and frontend **2.6.0**. Four additive tables store the community cache/state, survey history and expiring previews. Android **2.6.0 / build 48** is rebuilt with the existing signing certificate. No new dependency or ESI scope.
+
+Coverage includes malformed imports, scope/owner isolation, stale previews, atomic application, overrides/history, bounded anonymous transport, cache failures/coalescing, migration round-trip and actual React desktop/mobile workflows. Synthetic screenshots are in the [gallery](screenshots.md). Seven existing `test_pi_character_scope.py` failures reproduce unchanged on the 2.5.3 baseline; this release preserves that existing permission behavior. Native-engine tests requiring an unavailable extension are explicitly skipped by their existing fixtures.

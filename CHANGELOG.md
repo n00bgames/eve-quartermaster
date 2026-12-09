@@ -4,6 +4,13 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.6.0] - 2026-12-09
+
+- Add Planet Resources in PI: searchable, sortable SDE planet comparisons with region, nearby jumps, resource density and coverage filters.
+- Add one bounded, cached community feed and distinct normalized extraction indices; show unknown observations, stale snapshots and source dates honestly.
+- Add private-by-default survey entry and CSV/TSV previews, permission-scoped shared observations, conflict checks, override history and inherited-value restoration.
+- Apply additive schema 0116_pi_resources. No new ESI scopes. Rebuild Android 2.6.0 / build 48 with the existing signing lineage.
+
 ## [2.5.3] - 2026-12-09
 
 - Fix confusing remapper inputs: separate the fixed 17 Base Points from green Remappable points, and display exact increases/decreases plus final allocations.

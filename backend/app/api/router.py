@@ -48,6 +48,7 @@ from app.api.notifications import router as notifications_router
 from app.api.notes import router as notes_router
 from app.api.planetary_industry import router as planetary_industry_router
 from app.api.planetary_analytics import router as planetary_analytics_router
+from app.api.pi_resources import router as pi_resources_router
 from app.api.quartermaster import router as quartermaster_router
 from app.api.research_projects import router as research_projects_router
 from app.api.recruiting import router as recruiting_router
@@ -109,6 +110,7 @@ api_router.include_router(notification_delivery_router)
 api_router.include_router(notes_router)
 api_router.include_router(planetary_industry_router)
 api_router.include_router(planetary_analytics_router)
+api_router.include_router(pi_resources_router)
 api_router.include_router(quartermaster_router)
 api_router.include_router(research_projects_router)
 api_router.include_router(recruiting_router)
