@@ -154,6 +154,7 @@ def save_watch(db,body,row=None):
         item=db.get(EveType,body.type_id)
         if item is None:raise HTTPException(422,'Choose a valid imported SDE item')
         options={'type_id':item.type_id,'name':item.name,'hub':body.hub,'side':body.side,'direction':body.direction,'threshold':body.threshold,'change_percent':body.change_percent}
+    elif body.kind=='character_kills':options={'character_name':body.character_name.strip()}
     else:options={'corporation_name':body.corporation_name.strip()}
     if row is None:row=EQMBotWatch();db.add(row)
     if row.options!=options:row.cursor={}

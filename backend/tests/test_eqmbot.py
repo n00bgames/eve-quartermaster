@@ -345,7 +345,22 @@ def test_multiple_corporation_watches_remain_independent_when_edited_or_deleted(
     assert third['options']['corporation_name']=='Synthetic Corp Three' and third['channel_id']==CHANNEL and third['interval_minutes']==15
 
 
-@pytest.mark.parametrize('interval',[3,14,15.5,1441])
+def test_character_killboard_watches_are_independent_and_allow_five_minute_interval(bot):
+    (db,c,_),_=bot
+    rows=[]
+    for name in ['Odd Pilot One','Odd Pilot Two']:
+        response=c.post('/eqmbot/watches',headers=auth(db),json={'guild_id':GUILD,'channel_id':CHANNEL,'label':name+' feed','kind':'character_kills','character_name':name,'interval_minutes':5})
+        assert response.status_code==200,response.text
+        rows.append(response.json())
+    assert {r['options']['character_name'] for r in rows}=={'Odd Pilot One','Odd Pilot Two'}
+    assert all(r['interval_minutes']==5 for r in rows)
+    updated=c.put('/eqmbot/watches/'+str(rows[0]['id']),headers=auth(db),json={'guild_id':GUILD,'channel_id':OTHER,'label':'Revised pilot feed','kind':'character_kills','character_name':'Odd Pilot One','interval_minutes':5})
+    assert updated.status_code==200 and updated.json()['options']['character_name']=='Odd Pilot One'
+    saved=c.get('/eqmbot/watches',headers=auth(db)).json()['watches']
+    assert next(r for r in saved if r['id']==rows[1]['id'])['options']['character_name']=='Odd Pilot Two'
+
+
+@pytest.mark.parametrize('interval',[3,4,15.5,1441])
 def test_invalid_watch_intervals_do_not_create_or_overwrite_watches(bot,interval):
     (db,c,_),_=bot
     body={'guild_id':GUILD,'channel_id':CHANNEL,'label':'Valid feed','kind':'corporation_kills','corporation_name':'Synthetic Corp','interval_minutes':60}
@@ -417,6 +432,24 @@ def test_corporation_watch_cold_start_and_new_records_only(bot,monkeypatch):
     for _ in range(2):
         db.expire_all();db.get(EQMBotWatch,watch_id).lease_until=time.time()+180;db.commit();asyncio.run(watches.perform(watch_id,'lease'))
     assert len(FakeDiscord.outputs)==1 and '/kill/2/' in FakeDiscord.outputs[0][1]
+
+
+def test_character_watch_cold_start_and_new_records_only(bot,monkeypatch):
+    (db,c,_),_=bot;watch_id=watch_row(bot,'character_kills');row=db.get(EQMBotWatch,watch_id);row.options={'character_name':'Odd Pilot'};db.commit();records=[dict(killmail_id=11,time='2026-12-09T00:00:00Z',hull_name='Jackdaw')];FakeDiscord.outputs=[]
+    class Transport(FakeDiscord):
+        async def send_watch(self,*args):self.outputs.append(args);return {'id':'987654321987654321'}
+    class Client:
+        def __init__(self,token):pass
+        async def close(self):pass
+        async def request(self,method,path,*args,**kwargs):
+            if path=='intel/resolve':return {'rows':[{'kind':'character','eve_id':99000001,'name':'Odd Pilot'}]}
+            if path=='intel/refresh':return {'status':'completed'}
+            return {'report':{'recent_killmails':records}}
+    monkeypatch.setattr(watches,'Discord',Transport);monkeypatch.setattr(watches,'EQMClient',Client)
+    asyncio.run(watches.perform(watch_id,'lease'));assert not FakeDiscord.outputs
+    records.insert(0,dict(killmail_id=12,time='2026-12-09T01:00:00Z',hull_name='Jackdaw'))
+    db.expire_all();db.get(EQMBotWatch,watch_id).lease_until=time.time()+180;db.commit();asyncio.run(watches.perform(watch_id,'lease'))
+    assert len(FakeDiscord.outputs)==1 and '/kill/12/' in FakeDiscord.outputs[0][1] and 'Odd Pilot' in FakeDiscord.outputs[0][1]
 
 
 def test_bot_migration_roundtrip_preserves_integration_key(bot):

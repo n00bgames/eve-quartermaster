@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/n00bgames/eve-quartermaster"><img alt="Project" src="https://img.shields.io/badge/project-eve--quartermaster-e8b84d?style=for-the-badge"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.7.2-4fb3c7?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.7.3-4fb3c7?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-70c894?style=for-the-badge">
 </p>
 
@@ -29,7 +29,7 @@
 
 EVE Quartermaster is a containerized, database-first EVE Online quartermaster and alliance operations tool. It tracks characters, corporations, assets, blueprints, recipes, skills, standings/contact sync, wallet snapshots, permissions, audit events, and long-term analytics from EVE ESI plus imported SDE data.
 
-The current application/package version is **v2.7.2**. Detailed EQMBot planet rankings, count/gate-range controls, full resource lists and a separate public community-only PI API scope. [Release notes](docs/releases/v2.7.2.md) · [Changelog](CHANGELOG.md) · [Android APK 2.7.2 / build 55](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.7.2/EQM.apk). Schema **0119** unchanged. Re-register Discord commands for the new options. The fitting module remains in development.
+The current application/package version is **v2.7.3**. Detailed EQMBot planet rankings, count/gate-range controls, full resource lists and a separate public community-only PI API scope. [Release notes](docs/releases/v2.7.3.md) · [Changelog](CHANGELOG.md) · [Android APK 2.7.3 / build 56](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.7.3/EQM.apk). Schema **0119** unchanged. Re-register Discord commands for the new options. The fitting module remains in development.
 
 **Route activity (2.6.4):** gate and jump commands show per-system three-reported-hour jumps/kills and the latest three known public killmails, with full TXT + JSON attachments and explicit partial-history labels. [Coverage/scopes](docs/releases/v2.6.4.md). Released in 2.6.4.
 
@@ -1374,10 +1374,10 @@ P0 resources in Product Chains open a planet finder using your EQM main characte
 [Finder guide](docs/pi-product-chains.md#nearby-planets-for-a-p0-resource-271) · [CSV guide](docs/pi-resources.md#direct-csv-template-and-import-controls-271) · [Preview notes](docs/releases/v2.7.1.md) · [Gallery](docs/screenshots.md)
 
 
-### EQMBot PI resource intelligence - 2.7.2
+### EQMBot PI resource intelligence - 2.7.3
 
 Rank nearby eligible planets with `/eqm planets near:Dudreda resource:Base Metals jumps:10 count:6 public:true`, or get an exact planet's full resource list. Defaults remain private; explicitly public replies use only cached community/SDE data and a separate scope. Includes distances, provenance/staleness, zero versus unknown and complete TXT/JSON attachments. After updating, re-register commands and explicitly select the public-key scope for public planet replies.
 
-![EQMBot planet search - unreleased synthetic formatter preview](static/ss/v2.7.2/pi-resources/planets-desktop.png)
+![EQMBot planet search - unreleased synthetic formatter preview](static/ss/v2.7.3/pi-resources/planets-desktop.png)
 
-[Behavior and operator steps](docs/releases/v2.7.2.md) · [API contract](docs/integrations-v1.md#detailed-pi-resource-lookups---272) · [Gallery and capture provenance](docs/screenshots.md#eqmbot-pi-resource-intelligence---272)
+[Behavior and operator steps](docs/releases/v2.7.3.md) · [API contract](docs/integrations-v1.md#detailed-pi-resource-lookups---272) · [Gallery and capture provenance](docs/screenshots.md#eqmbot-pi-resource-intelligence---272)

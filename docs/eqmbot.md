@@ -62,8 +62,9 @@ Guild commands require both server role/channel permission and EQM permission. D
 
 ## Watches
 
-Create explicit watches in Settings for a configured server/channel. Enable each and choose 15–1,440-minute intervals (default 60). Only the shared public credential is used; application, guild and watch must all be enabled. First successful checks establish baselines without alerts. Pausing preserves baseline; changing target/trigger resets it.
+Create explicit watches in Settings for a configured server/channel. Enable each and choose 5–1,440-minute intervals (default 60). Only the shared public credential is used; application, guild and watch must all be enabled. First successful checks establish baselines without alerts. Pausing preserves baseline; changing target/trigger resets it.
 
+- **Character killboard:** resolve an exact character name, use normal shared refresh cooldowns and the latest 25 retained report records within seven days; send at most five new-to-the-watch records per check. This watches only that character, not their corporation.
 - **Corporation killboard:** resolve an exact corporation name, use normal shared refresh cooldowns and the latest 25 retained report records within seven days; send at most five new-to-the-watch records per check. This is bounded observation, not an exhaustive feed. Busy corporations can exceed coverage, and old-looking records may be newly observed.
 - **Market item:** choose an SDE type, NPC hub, buy/sell side and threshold crossing or percentage change since the last successful check. Missing/zero quotes preserve baseline. This watches public quotes, not character orders or an executable transaction price.
 
@@ -87,7 +88,7 @@ Actual React components and real management API with disposable synthetic accoun
 
 The 2.6.2 update separates **Saved watches** from **Create a watch**. The saved section always appears, including when empty, and lists independent corporation/market watches with edit, pause/enable and confirmed-delete controls. Multiple corporation watches are supported within the existing total limit of 100.
 
-Successful creates/updates reset all fields, selected item/search results and edit state so another watch can be added. Failed submissions preserve the draft. Validation and server errors appear beside the watch editor. Intervals must be whole minutes from 15 to 1,440; the screenshot's three-minute interval is rejected, with no API write. Defaults remain 60 minutes and paused. There is no polling-limit, schema or production-watch change in this UI update.
+Successful creates/updates reset all fields, selected item/search results and edit state so another watch can be added. Failed submissions preserve the draft. Validation and server errors appear beside the watch editor. Intervals must be whole minutes from 5 to 1,440; a shorter interval is rejected, with no API write. Defaults remain 60 minutes and paused. Character and corporation watches are independent records and never broaden one another's target. There is no polling-limit, schema or production-watch change in this UI update.
 
 [Synthetic previews](screenshots.md#eqmbot-watch-management--eqm-262). Released in 2.6.2.
 

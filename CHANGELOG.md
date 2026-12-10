@@ -4,6 +4,12 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.7.3] - 2026-12-10
+
+- Add independent character killboard watches alongside corporation killboard watches; character watches monitor only the selected pilot and never broaden to the pilot's corporation.
+- Lower the minimum watch interval from 15 minutes to 5 minutes while retaining bounded public-source polling, baselines and delivery deduplication.
+- Update EQMBot watch management, API validation, operator documentation and focused coverage.
+
 ## [2.7.2] - 2026-12-10
 
 - Extend EQMBot planet searches with `count` (default five, up to twenty), explicit gate-jump range, ranked resource readings, security, provenance and readable complete TXT/JSON attachments.

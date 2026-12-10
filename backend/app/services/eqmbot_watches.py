@@ -93,14 +93,17 @@ async def perform(watch_id,lease):
             client=EQMClient(token);discord=Discord(unseal(config.bot_token_encrypted))
             options=dict(watch.options);cursor=dict(watch.cursor or {});label=watch.label;kind=watch.kind;guild_id=watch.guild_id
             db.rollback()
-            if kind=='corporation_kills':
+            if kind in {'character_kills','corporation_kills'}:
                 target=cursor.get('target')
                 if not target:
-                    found=await client.request('POST','intel/resolve',{'name':options['corporation_name'],'kind':'corporation'})
-                    if len(found['rows'])!=1:raise BotError('Exact corporation could not be resolved; check the watch name')
+                    target_kind='character' if kind=='character_kills' else 'corporation'
+                    target_name=options['character_name'] if kind=='character_kills' else options['corporation_name']
+                    found=await client.request('POST','intel/resolve',{'name':target_name,'kind':target_kind})
+                    if len(found['rows'])!=1:raise BotError(f'Exact {target_kind} could not be resolved; check the watch name')
                     target=found['rows'][0]
-                refresh=await client.request('POST','intel/refresh',{'kind':'corporation','eve_id':target['eve_id']})
-                report=await client.request('GET','intel/report',params={'kind':'corporation','eve_id':target['eve_id'],'days':7})
+                target_kind='character' if kind=='character_kills' else 'corporation'
+                refresh=await client.request('POST','intel/refresh',{'kind':target_kind,'eve_id':target['eve_id']})
+                report=await client.request('GET','intel/report',params={'kind':target_kind,'eve_id':target['eve_id'],'days':7})
                 records=report['report'].get('recent_killmails',[]);seen=set(cursor.get('seen',[]));uncertain=0;sent=0
                 if not cursor.get('initialized') and not records and refresh.get('status') in ['error','running']:
                     raise BotError('Public source unavailable or still refreshing; initial baseline postponed')
@@ -112,7 +115,7 @@ async def perform(watch_id,lease):
                         outcome=await deliver(db,discord,watch_id,lease,principal,scopes,'kill:'+str(r['killmail_id']),message)
                         seen.add(r['killmail_id']);sent+=outcome=='sent';uncertain+=outcome=='uncertain'
                 cursor={'initialized':True,'target':target,'seen':sorted(seen,reverse=True)[:200]}
-                status=f'Checked retained public records; {sent} delivered, {uncertain} uncertain. Recent-report limit is 25 records.'
+                status=f'Checked {target_kind} retained public records; {sent} delivered, {uncertain} uncertain. Recent-report limit is 25 records.'
             elif kind=='market':
                 result=await client.request('POST','market/prices',{'text':options['name']+' 1','hubs':[options['hub']]})
                 rows=result['result']['items'];prices=rows[0].get('hubs',{}).get(options['hub'],{}) if rows else {}

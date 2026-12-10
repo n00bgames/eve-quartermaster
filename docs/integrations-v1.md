@@ -1,10 +1,10 @@
-# Scoped integration API v1 — EQM 2.7.2
+# Scoped integration API v1 — EQM 2.7.3
 
-**PI resource extension (2.7.2):** detailed planet rankings and separate public community-only access are documented below.
+**PI resource extension (2.7.3):** detailed planet rankings and separate public community-only access are documented below.
 
 **Organization-name repair (2.7):** report reads may now make a bounded public ESI lookup for missing corporation/alliance names. Existing public names are reused, failures retain IDs with a notice, and old snapshots remain frozen. This is separate from combat/character collection; existing permissions/scopes suffice. [Behavior and limits](releases/v2.7.0.md).
 
-Released in EQM 2.6.1. Apply migrations **0117_integration_keys → 0118_eqmbot** after 0116 with matching backend/frontend when a release is authorized. Current Android release: 2.7.2/build55; current schema: 0119_pi_survey_size (introduced in 2.7.0). No new ESI scope is required.
+Released in EQM 2.6.1. Apply migrations **0117_integration_keys → 0118_eqmbot** after 0116 with matching backend/frontend when a release is authorized. Current Android release: 2.7.3/build55; current schema: 0119_pi_survey_size (introduced in 2.7.0). No new ESI scope is required.
 
 ## Connection and OpenAPI specification
 
@@ -139,7 +139,7 @@ Explicit Keepstar routes require known Keepstars at all automatic stops and manu
 The published OpenAPI contract includes the new input and optional private scope.
 
 
-## Detailed PI resource lookups - 2.7.2
+## Detailed PI resource lookups - 2.7.3
 
 Public community projection, requiring explicit `pi:resources:public` and current PI section permission:
 
@@ -161,4 +161,4 @@ Both support `q=Dudreda%20I&exact=true&limit=1` for a full applicable resource l
 
 The public endpoint has `private=false`, `data_scope=public_community`: only SDE identities and the community cache are queried; all manual surveys, notes, reported sizes, character data and provider error details are excluded. The private endpoint has `private=true`, `data_scope=owner_surveys`, preserving the key owner's personal > shared > community precedence. Other owners' personal records are never visible. Both use ordinary key quotas, private/no-store response headers and current permission checks before and after reading. No source refresh, ESI request or in-game action is initiated.
 
-Existing credentials are not automatically granted `pi:resources:public`; explicitly select it on a newly generated/replacement key. It is allowed in the bot's public-only credential, while `pi:resources` remains prohibited there. [EQMBot rollout and previews](releases/v2.7.2.md).
+Existing credentials are not automatically granted `pi:resources:public`; explicitly select it on a newly generated/replacement key. It is allowed in the bot's public-only credential, while `pi:resources` remains prohibited there. [EQMBot rollout and previews](releases/v2.7.3.md).

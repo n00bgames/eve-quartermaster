@@ -82,7 +82,7 @@ Actual Settings/watch-manager React components and real watch API with synthetic
 | View | Capture |
 | --- | --- |
 | Separate saved management and clean creation form | [Desktop](../static/ss/v2.6.2/watch-management-preview/watch-management-desktop.png) |
-| Clear error for a rejected three-minute interval | [Validation](../static/ss/v2.6.2/watch-management-preview/watch-interval-validation.png) |
+| Clear error for a rejected below-five-minute interval | [Validation](../static/ss/v2.6.2/watch-management-preview/watch-interval-validation.png) |
 | Phone layout | [Mobile](../static/ss/v2.6.2/watch-management-preview/watch-management-mobile.png) |
 
 ## EQMBot — EQM 2.6.1

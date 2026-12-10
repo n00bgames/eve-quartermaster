@@ -46,9 +46,10 @@ class WatchInput(Strict):
     guild_id: Snowflake
     channel_id: Snowflake
     label: str=Field(min_length=1,max_length=80)
-    kind: Literal['corporation_kills','market']
+    kind: Literal['character_kills','corporation_kills','market']
     enabled: bool=False
-    interval_minutes: int=Field(60,ge=15,le=1440,strict=True)
+    interval_minutes: int=Field(60,ge=5,le=1440,strict=True)
+    character_name: str=Field('',max_length=255)
     corporation_name: str=Field('',max_length=255)
     type_id: int | None=Field(None,gt=0,le=2147483647,strict=True)
     hub: Literal['jita','amarr','hek','dodixie','rens']='jita'
@@ -59,6 +60,7 @@ class WatchInput(Strict):
 
     @model_validator(mode='after')
     def valid_target(self):
+        if self.kind=='character_kills' and not self.character_name.strip():raise ValueError('Enter the exact character name')
         if self.kind=='corporation_kills' and not self.corporation_name.strip():raise ValueError('Enter the exact corporation name')
         if self.kind=='market' and not self.type_id:raise ValueError('Choose an SDE item')
         if self.kind=='market' and self.direction in ['above','below'] and self.threshold is None:raise ValueError('Enter a price threshold')

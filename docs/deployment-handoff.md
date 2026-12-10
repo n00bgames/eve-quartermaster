@@ -251,3 +251,8 @@ Deploy matching API/frontend/both workers; schema0119 unchanged. Preserve survey
 ## Detailed EQMBot PI resources — v2.7.2
 
 Deploy matching backend/frontend/both workers and static integration specification. Schema0119 unchanged; no new migration/dependency/EVE consent. Preserve existing keys, surveys, roles, channels and watches. Re-register Discord commands explicitly after deployment for count/public options. Public planet replies require new pi:resources:public, selected on a replacement custom key or explicitly generated/rotated managed public-tools key by a current PI-authorized administrator; no automatic scope expansion. Private pi:resources pairing remains valid. Verify public endpoint denies anonymous/old-scope keys, owner-scope isolation, community-only projection, real runtime command options, unchanged database volumes, and APK2.7.2/build55 signing lineage. No live key rotation, registration or Discord message as a deployment probe.
+
+
+## EQMBot character killboard watches — v2.7.3
+
+No migration or new consent scope. Deploy matching backend/frontend and worker images. Verify `character_kills` validation, exact character resolution, corporation-watch isolation, five-minute minimum validation, cold-start baselines, delivery deduplication and unchanged database volumes.
