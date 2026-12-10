@@ -1,4 +1,6 @@
-# EQMBot — EQM 2.6.4
+# EQMBot — EQM 2.7.0
+
+**Organization-name repair (2.7):** report reads may now make a bounded public ESI lookup for missing corporation/alliance names. Existing public names are reused, failures retain IDs with a notice, and old snapshots remain frozen. This is separate from combat/character collection; existing permissions/scopes suffice. [Behavior and limits](releases/v2.7.0.md).
 
 EQMBot adds Discord slash commands backed by EQM’s scoped integration API, with Settings administration, personal account pairing and public corporation/market watches. Released in 2.6.1. Discord activation requires your own application credentials and server policies; installation defaults to paused. Apply migrations **0117_integration_keys → 0118_eqmbot** with the matching app when releasing.
 

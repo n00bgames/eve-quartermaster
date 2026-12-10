@@ -1,5 +1,7 @@
 # Intel report builder and share links
 
+**Organization-name repair (2.7):** report reads may now make a bounded public ESI lookup for missing corporation/alliance names. Existing public names are reused, failures retain IDs with a notice, and old snapshots remain frozen. This is separate from combat/character collection; existing permissions/scopes suffice. [Behavior and limits](releases/v2.7.0.md).
+
 **Unreleased EQM v2.4.0.** The module is **Intel Reports** for systems, characters, corporations and alliances. Open **Intel → Intel Reports → Run / share a report**. The separate **Saved dossiers and notes** tab preserves the existing affiliation tree, priority flags, staff notes, collections and authorized ESI workflow.
 
 ## Run a report

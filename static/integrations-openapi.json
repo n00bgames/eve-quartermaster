@@ -3,7 +3,7 @@
   "info": {
     "title": "EVE Quartermaster Scoped Integration API",
     "description": "Scoped EQM API for external integrations. Create a key in Profile → Integration API keys. Authenticate with Authorization: Bearer YOUR_EQM_API_KEY. Scopes are selected per key and intersect the owner’s current permissions. No website/session/admin endpoints are part of this contract. Personal endpoints require explicit owner-bound scopes. Honor 429 Retry-After. Intel collection, Local Scan and navigation intel also share a heavy-operation budget. Intel auto-refresh requires intel:refresh; missing/partial public evidence does not establish zero activity or safety. See https://github.com/n00bgames/eve-quartermaster/blob/main/docs/integrations-v1.md for coverage and field semantics.",
-    "version": "2.6.4"
+    "version": "2.7.0"
   },
   "paths": {
     "/capabilities": {
@@ -346,7 +346,7 @@
         "x-optional-scopes": [
           "intel:refresh"
         ],
-        "description": "Required scope(s): intel:read.\n\nJSON includes report, profile, refresh, refresh_policy and evidence_status. Default refresh_mode=auto collects new/stale combat evidence only with intel:refresh; never uses cached combat only; always requires refresh scope but respects shared cooldowns. Quota/capacity blocks can return retained evidence and refresh_policy.blocked_status on HTTP200. profile.data.member_count is ESI membership, not online/combat pilots.\n\nformat=json returns the structured JSON result. format=pdf downloads an ephemeral readable PDF, at most 2 MiB, with Content-Disposition attachment; no saved report/public token is created."
+        "description": "Required scope(s): intel:read.\n\nJSON includes report, profile, refresh, refresh_policy and evidence_status. Default refresh_mode=auto collects new/stale combat evidence only with intel:refresh; never uses cached combat only; always requires refresh scope but respects shared cooldowns. Quota/capacity blocks can return retained evidence and refresh_policy.blocked_status on HTTP200. profile.data.member_count is ESI membership, not online/combat pilots. Missing referenced corporation/alliance names are repaired using bounded shared public identity lookups under intel:read; report.name_resolution describes unresolved IDs/limits. profile.data includes available corporation_name/alliance_name/executor_corporation_name. format=pdf shows names with IDs retained as references.\n\nformat=json returns the structured JSON result. format=pdf downloads an ephemeral readable PDF, at most 2 MiB, with Content-Disposition attachment; no saved report/public token is created."
       }
     },
     "/intel/refresh": {

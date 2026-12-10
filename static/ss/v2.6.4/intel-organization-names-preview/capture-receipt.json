@@ -1,0 +1,62 @@
+{
+  "captured_at": "2026-12-10T08:34:10.141420+00:00",
+  "client_date": "2026-12-10",
+  "app_version": "2.6.4",
+  "base_commit": "871b59eba46f78209ab7dd51fa19a85e21a8c9d0",
+  "status": "UNRELEASED source changes; not deployed or published",
+  "method": "Headless Edge/Playwright renders the actual IntelPublicProfileFields and IntelAssociates components with an authenticated dossier API response from disposable SQLite and a synthetic public ESI transport.",
+  "api_provenance": {
+    "method": "Real authenticated dossier API on disposable SQLite with synthetic public ESI transport",
+    "lookup_batches": [
+      [
+        8002,
+        7001,
+        8003,
+        7002,
+        8010
+      ]
+    ],
+    "cache_name_repaired": 5,
+    "tracked_placeholder_preserved": true
+  },
+  "browser_checks": {
+    "passed": [
+      "Actual profile fields show corporation/alliance names first, IDs second, and the correct public links",
+      "Actual associate table displays repaired corporation name from the real synthetic API response",
+      "Actual associate table switches to resolved alliance names",
+      "Missing names remain explicitly unavailable while retaining the real organization IDs",
+      "Phone rendering contains organization cards and scrolls the existing associate table without page overflow"
+    ],
+    "errors": [],
+    "external_requests": []
+  },
+  "limitations": "Synthetic component preview, not full live app/Discord/end-to-end production validation. No external requests, production API calls or enrollment.",
+  "fixtures_sha256": "7291e558d2ff0bd1fb2886410a9f503a6a1ee4b22731f655f41ef95106d5d840",
+  "component_sha256": {
+    "frontend/src/features/intel/IntelPublicProfileFields.tsx": "e1c6e30302dc7ea085a2032a42a72a1b9dc53bdc6dee7be2285d79e7c26bca01",
+    "frontend/src/features/intel/IntelAssociates.tsx": "c2bf9a896db369743dfc884e4ba9b459c672b83280e11adf8d835c8d78aaab48"
+  },
+  "files": [
+    {
+      "file": "alliance-associates.png",
+      "bytes": 104742,
+      "width": 1150,
+      "height": 1052,
+      "sha256": "b86170016d81bc5c55e3e20e57e31bb0daecbee04ab8b5c0085e5ae4d144536f"
+    },
+    {
+      "file": "organization-names-desktop.png",
+      "bytes": 106026,
+      "width": 1150,
+      "height": 1052,
+      "sha256": "228044e75f9e72b6fc2cf5b6bc3690093e448f90a0ea671c7dcdb0755dfc460f"
+    },
+    {
+      "file": "organization-names-mobile.png",
+      "bytes": 99722,
+      "width": 390,
+      "height": 1435,
+      "sha256": "707eb448a2f9d6d2da4295d829fa64f4c1e113966869b0d11eeb95877ac0e4e9"
+    }
+  ]
+}

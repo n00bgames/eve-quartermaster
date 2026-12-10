@@ -46,6 +46,7 @@ export type PlanetaryPin = {
   is_extractor: boolean;
   has_inbound_route: boolean;
   stored_volume: number;
+  capacity_m3?: number | null;
   observed_stored_volume: number;
   contents: PlanetaryPinContent[];
   observed_contents: PlanetaryPinContent[];
@@ -75,6 +76,9 @@ export type PlanetaryColony = {
   planet_id: number;
   planet_name: string;
   planet_type?: string | null;
+  radius_km?: number | null;
+  diameter_km?: number | null;
+  reported_size?: { value: number; basis: string; source: string; observed_on: string; notes: string } | null;
   solar_system_id?: number | null;
   solar_system_name?: string | null;
   security_status?: number | null;
@@ -122,7 +126,7 @@ export type PlanetaryIndustryPayload = {
   corporation_scope_notice?: string | null;
   character_scopes?: { id: "mine" | "corp" | "all"; name: string; character_ids: number[] }[];
   as_of: string;
-  characters: { id: number; name: string; portrait_url?: string | null }[];
+  characters: { id: number; name: string; portrait_url?: string | null; account_id?: number | null; account_name?: string | null }[];
   sync_tokens: PlanetarySyncToken[];
   schematics?: PlanetarySchematic[];
   colonies: PlanetaryColony[];

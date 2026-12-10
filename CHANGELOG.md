@@ -4,6 +4,15 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.7.0] - 2026-12-10
+
+- Add a PI account/pilot overview with extraction, configured recipes, replenishment deficits, surplus output, storage fill and cached gross-value estimates. Preserve filters and existing building details.
+- Give Planet Resources icons, density shading, type chips, sortable SDE radius/diameter and separately scoped reported sizes. Import and correct sizes through reviewed surveys/history; requires migration 0119_pi_survey_size.
+- Add SDE P0–P4 product catalogs and horizontal single-chain diagrams with dashed connectors, shared ingredient nodes and per-item ESI averages or bounded on-request station sell minima. Missing/stale quotes remain explicit.
+
+- Resolve missing corporation/alliance names inside Intel dossiers, affiliation/history rows, associated entities and scoped API/EQMBot reports using bounded shared public ESI metadata lookups. Reuse verified names and prevent generated ID labels from overriding them.
+- Lead organization identity cards and PDF identity rows with names, retaining IDs as references. Explain unresolved names without inventing identity data; previously saved snapshots remain immutable.
+
 ## [2.6.4] - 2026-12-09
 
 - Add per-system three-reported-hour gate-jump, ship-kill and pod-kill summaries to EQMBot gate and jump routes, including the origin. Label partial/missing/stale history explicitly; retain compact global hourly snapshots using cached public ESI feeds.

@@ -236,3 +236,8 @@ Deploy matching backend/frontend/both workers. No migration; schema0118 unchange
 ## Route activity — v2.6.4
 
 Deploy matching backend/frontend/both workers. No migration; schema0118 unchanged. The backend lifespan starts the leased public hourly collector; allow up to three hours for full reported-hour coverage after first startup. Preserve existing bot/shared/paired keys and policies; grant no scopes automatically. Both /eqm route and /eqm jump add activity and full TXT+JSON without changing slash options, so no command re-registration is needed. Fresh kill lookup requires effective navigation:intel plus the shared heavy allowance. Verify optional include_activity inputs, complete/partial/unknown statuses, timestamps, bounded public kill refresh and continued private Keepstar denials. Fresh Android2.6.4/build52 retains the established certificate.
+
+
+## PI network and Intel names — v2.7.0
+
+Deploy matching backend, frontend and both workers. Backend startup applies migration0119_pi_survey_size after0118, adding nullable size fields without replacing SDE geometry. Preserve existing scopes, survey ownership and bot settings. Rebuilt Android2.7.0/build53 uses the existing certificate. Verify PI grouping/size geometry/price unknown states, authenticated survey preview/history and Intel names in JSON/PDF; do not import player surveys or generate keys as a deployment probe. Existing saved snapshots remain immutable. Slash command options unchanged; no command re-registration needed.

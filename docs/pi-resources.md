@@ -35,3 +35,15 @@ Resource hotspots deplete and regenerate. There is no compulsory every-reset res
 Apply migration **0116_pi_resources** after 0115 and deploy matching backend, worker and frontend **2.6.0**. Four additive tables store the community cache/state, survey history and expiring previews. Android **2.6.0 / build 48** is rebuilt with the existing signing certificate. No new dependency or ESI scope.
 
 Coverage includes malformed imports, scope/owner isolation, stale previews, atomic application, overrides/history, bounded anonymous transport, cache failures/coalescing, migration round-trip and actual React desktop/mobile workflows. Synthetic screenshots are in the [gallery](screenshots.md). Seven existing `test_pi_character_scope.py` failures reproduce unchanged on the 2.5.3 baseline; this release preserves that existing permission behavior. Native-engine tests requiring an unavailable extension are explicitly skipped by their existing fixtures.
+
+## Reported sizes and the resource matrix (2.7)
+
+The preview adds planet-type chips, SDE resource/planet icons and fixed 0–100% density shading. Percentages remain visible; unavailable resources, unobserved values and measured zero remain distinct. SDE radius and diameter are separately labelled in kilometres and sortable. A third sortable Reported size (km) column preserves a supplied size without treating an unspecified number as radius or diameter.
+
+The [blank CSV header](../static/templates/eqm-pi-survey-template.csv) and in-app Survey template include Planet Type, Reported Size km, Size Basis, all 15 P0 columns, Observed On and Notes. Use unspecified, radius or diameter as Size Basis. A single Radius km or Diameter km input column also works. Conflicting size columns/bases are rejected. Quoted thousands separators are accepted. Sizes must be finite, positive and at most 10,000,000 km; they never overwrite SDE geometry.
+
+Choose a CSV/TSV file in Paste surveys, or paste its text. Enter a date and retain provenance notes when copying a table with an unknown original observation date. An import date does not establish a fresh in-game survey. Preview resolves identities/types against the local SDE and displays values and sizes before saving. Blanks preserve readings, including size; zero is an actual 0% density. Size-only updates work. Later density-only updates do not erase a prior size.
+
+Size history has the same personal/shared precedence and visibility as resource observations. Clear override relinquishes density and size in that scope, restoring inherited values without erasing history. Other users' personal sizes remain private, including from Hosts. Colony rows show only the viewer's visible size observations.
+
+Requires migration 0119_pi_survey_size after 0118: two nullable survey-table columns, reported_size_km and size_basis. Matching backend/frontend are required to retain sizes; older deployments ignore unrecognized CSV metadata columns. Existing readings/previews remain compatible. Included in 2.7.0. Survey imports remain an explicit user action.

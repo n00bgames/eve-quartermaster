@@ -6,6 +6,8 @@ import { HangarAssetSync } from "./HangarAssetSync";
 import { PlanetaryFacilitiesReportPanel } from "./PlanetaryFacilitiesReportPanel";
 import { PiPlanner } from "./PiPlanner";
 import { PlanetResources } from "./PlanetResources";
+import { PlanetaryOverview } from "./PlanetaryOverview";
+import { PiProductChains } from "./PiProductChains";
 import { ProductionCalculator, type PiHangar } from "./ProductionCalculator";
 import "./piSupply.css";
 
@@ -56,7 +58,7 @@ export function PlanetaryIndustryPage({
   formatDateTime: (value?: string | null) => string;
 }) {
   const [data, setData] = useState<PlanetaryIndustryPayload | null>(null);
-  const [view, setView] = useState<"colonies" | "planner" | "resources">("colonies");
+  const [view, setView] = useState<"colonies" | "planner" | "resources" | "chains">("colonies");
   const [plannerOpened, setPlannerOpened] = useState(false);
   const [character, setCharacter] = useState("mine");
   const [system, setSystem] = useState("all");
@@ -68,7 +70,6 @@ export function PlanetaryIndustryPage({
   const [inventoryError, setInventoryError] = useState<string | null>(null);
   const [nativeReport, setNativeReport] = useState<{ key: string; report: PlanetaryShortageReport } | null>(null);
   const [reportError, setReportError] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [syncJob, setSyncJob] = useState<CharacterSyncJob | null>(null);
   const [authInfo, setAuthInfo] = useState<EsiAuthInfo | null>(null);
@@ -238,9 +239,11 @@ export function PlanetaryIndustryPage({
       <button type="button" aria-current={view === "colonies" ? "page" : undefined} onClick={() => setView("colonies")}>Colonies & supply</button>
       <button type="button" aria-current={view === "planner" ? "page" : undefined} onClick={() => { setPlannerOpened(true); setView("planner"); }}>Operation planner</button>
       <button type="button" aria-current={view === "resources" ? "page" : undefined} onClick={() => setView("resources")}>Planet Resources</button>
+      <button type="button" aria-current={view === "chains" ? "page" : undefined} onClick={() => setView("chains")}>Product Chains</button>
     </nav>
     <div hidden={view !== "planner"}>{plannerOpened && <PiPlanner api={api} />}</div>
     {view === "resources" && <PlanetResources api={api} />}
+    {view === "chains" && <PiProductChains recipes={data?.schematics ?? []} api={api} />}
     <div hidden={view !== "colonies"} className="planetary-existing-view">
     <div className="section-heading">
       <div><h3>Planetary Industry</h3><p>Colony layouts, extractor cycles, routed production, storage, and factory health from ESI.</p></div>
@@ -283,6 +286,8 @@ export function PlanetaryIndustryPage({
     {character === "corp" && <small>My Corp Pilots includes corporations where one of your own linked characters has verified corporate roles. Corporate-role ESI access is required.</small>}
     {data?.corporation_scope_notice && <p className="notice warning">{data.corporation_scope_notice}</p>}
     {data && !data.character_scopes && <p className="notice warning">Update the backend to enable character groups. Individual character selection remains available.</p>}
+    {data && scopedData && <PlanetaryOverview data={scopedData} colonies={colonies} api={api} formatDateTime={formatDateTime}
+      renderDetails={(colony, close) => <ColonyRow colony={colony} expanded onToggle={close} formatDateTime={formatDateTime} />} />}
     <PlanetaryFacilitiesReportPanel data={data} scope={{ character, system, planet_type: planetType }} />
     <div className="pi-hangar-monitor">
       <label>Corporate inventory to monitor<select value={hangarId} onChange={e => {
@@ -311,11 +316,7 @@ export function PlanetaryIndustryPage({
     <div className="planetary-token-row">
       {data?.sync_tokens.map((token) => <button type="button" key={token.token_id} disabled={busy || !token.can_sync || !token.has_scope} onClick={() => void syncCharacter(token.token_id)} title={!token.has_scope ? "Reauthorize ESI to grant the PI scope" : `Sync ${token.character_name}`}>{token.character_name}<small>{token.has_scope ? "PI ready" : "Reauth required"}</small></button>)}
     </div>
-    <div className="planetary-colony-list">
-      {colonies.map((colony) => <ColonyRow key={colony.id} colony={colony} expanded={expanded === colony.id} onToggle={() => setExpanded(expanded === colony.id ? null : colony.id)} formatDateTime={formatDateTime} />)}
-      {data && colonies.length === 0 && <p className="empty">No colonies match these filters.</p>}
-      {!data && !error && <p className="empty">Loading planetary colonies...</p>}
-    </div>
+    {!data && !error && <p className="empty">Loading planetary colonies...</p>}
     </div>
   </section>;
 }

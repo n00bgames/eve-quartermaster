@@ -4,6 +4,7 @@ import asyncio
 import uuid
 from datetime import datetime, timezone
 from typing import Any
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
@@ -60,6 +61,43 @@ router = APIRouter(prefix="/planetary-industry", tags=["planetary-industry"])
 
 PLANET_SCOPE = "esi-planets.manage_planets.v1"
 PLANETARY_SYNC_JOBS: dict[str, dict[str, Any]] = {}
+
+
+class ChainPriceRequest(BaseModel):
+    hub: Literal["jita", "amarr", "hek", "dodixie", "rens"] = "jita"
+    type_ids: list[int] = Field(min_length=1, max_length=9)
+
+
+@router.post("/chain-prices")
+async def load_chain_prices(body: ChainPriceRequest, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    require_planetary_view(current_user, db)
+    allowed = set(db.scalars(select(EvePlanetSchematic.output_type_id)))
+    allowed.update(db.scalars(select(EvePlanetSchematicInput.type_id)))
+    if any(type(t) is not int or t <= 0 or t not in allowed for t in body.type_ids):
+        raise HTTPException(422, "Choose PI commodities from the local SDE")
+    from app.services.pi_chain_prices import chain_prices
+    db.commit()
+    quotes = await chain_prices(sorted(set(body.type_ids)), body.hub)
+    db.refresh(current_user)
+    if current_user.deleted_at:
+        raise HTTPException(403, "Account is unavailable")
+    require_planetary_view(current_user, db)
+    return {"hub": body.hub, "quotes": quotes, "basis": "Minimum sell at the selected NPC trade-hub station, from complete ESI order books"}
+
+
+@router.post("/overview-prices")
+async def load_overview_prices(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    require_planetary_view(current_user, db)
+    from app.services.pi_overview_prices import overview_prices
+    result = await overview_prices(db)
+    db.refresh(current_user)
+    if current_user.deleted_at:
+        raise HTTPException(403, "Account is unavailable")
+    require_planetary_view(current_user, db)
+    # The shared cache is public, but this view only needs PI commodity prices.
+    type_ids = set(db.scalars(select(EvePlanetSchematic.output_type_id)))
+    type_ids.update(db.scalars(select(EvePlanetSchematicInput.type_id)))
+    return {**result, "prices": {key: value for key, value in result["prices"].items() if int(key) in type_ids}}
 
 
 @router.get("/inventory-hangars")
@@ -358,6 +396,7 @@ def serialize_colony(db: Session, colony: PlanetaryColony) -> dict[str, Any]:
                 "contents": projected_contents,
                 "observed_contents": observed_contents,
                 "stored_volume": projected_volume,
+                "capacity_m3": known_pin_capacity_m3(pin.pin_type.name if pin.pin_type else ""),
                 "observed_stored_volume": observed_volume,
                 "projected_produced": serialize_contents(pin_projection.get("produced", {})),
                 "projected_blocked": serialize_contents(pin_projection.get("blocked", {})),
@@ -518,6 +557,22 @@ def build_planetary_payload(current_user, db, characters, scopes, verification_f
         .order_by(PlanetaryColony.planet_name)
     ).all()
     payload = [serialize_colony(db, colony) for colony in colonies]
+    from app.models.system_objects import EveSystemObject
+    radii = dict(db.execute(select(EveSystemObject.object_id, EveSystemObject.radius).where(
+        EveSystemObject.kind == "planet", EveSystemObject.object_id.in_({row["planet_id"] for row in payload}),
+    )).all()) if payload else {}
+    for row in payload:
+        radius = radii.get(row["planet_id"])
+        row["radius_km"] = radius / 1000 if radius and radius > 0 else None
+        row["diameter_km"] = radius * 2 / 1000 if radius and radius > 0 else None
+    from app.services.pi_resource_surveys import visible_surveys, latest_sizes, resolve_size
+    sizes = latest_sizes(visible_surveys(db, current_user.id, [row["planet_id"] for row in payload]))
+    for row in payload:
+        row["reported_size"] = resolve_size(row["planet_id"], sizes)
+    account_ids = {row.owner_user_id for row in characters if row.owner_user_id is not None}
+    accounts = {row.id: row.display_name for row in db.scalars(select(User).where(
+        User.id.in_(account_ids), User.deleted_at.is_(None),
+    )).all()} if account_ids else {}
     schematic_catalog = db.scalars(
         select(EvePlanetSchematic)
         .options(
@@ -531,7 +586,9 @@ def build_planetary_payload(current_user, db, characters, scopes, verification_f
         "character_scopes": scopes,
         "corporation_scope_notice": ("Some corporate roles could not be verified; unverified corporations are excluded." if verification_failed else None),
         "characters": [
-            {"id": row.id, "name": row.name, "portrait_url": row.portrait_url}
+            {"id": row.id, "name": row.name, "portrait_url": row.portrait_url,
+             "account_id": row.owner_user_id,
+             "account_name": accounts.get(row.owner_user_id)}
             for row in characters
         ],
         "sync_tokens": sync_token_payload(db, current_user, character_ids),

@@ -1,5 +1,29 @@
 # EQM screenshot gallery
 
+## PI network and chain explorer — EQM 2.7
+
+Actual PlanetaryIndustryPage, PlanetResources, PlanetaryOverview and PiProductChains components in headless Edge, with synthetic in-memory API responses and the repository SDE recipe fixture. Public EVE image assets supply the icons; no live EQM, ESI market or Discord calls. [Overview](pi-network-overview.md) · [Chains](pi-product-chains.md) · [Receipt](../static/ss/v2.7.0/pi-network/capture-receipt.json).
+
+| View | Capture |
+| --- | --- |
+| Account/pilot overview and planet rows | [Desktop](../static/ss/v2.7.0/pi-network/colony-overview-desktop.png) |
+| Phone colony cards with icons/storage | [Phone](../static/ss/v2.7.0/pi-network/colony-overview-mobile.png) |
+| Resource matrix and independent sizes | [Matrix](../static/ss/v2.7.0/pi-network/resource-matrix-desktop.png) |
+| SDE P0–P4 catalog | [Catalog](../static/ss/v2.7.0/pi-network/product-catalog-desktop.png) |
+| Horizontal single chain with dashed connections | [Single chain](../static/ss/v2.7.0/pi-network/single-chain-desktop.png) |
+| Phone product and price controls | [Phone chains](../static/ss/v2.7.0/pi-network/single-chain-mobile.png) |
+
+
+## Intel organization names — EQM 2.7
+
+Actual public-profile fields and association components using the real authenticated dossier API on disposable SQLite with synthetic public ESI data. No production data or Discord messages. Captured during 2.6.4 development; released in 2.7.0. [Feature notes](releases/v2.7.0.md) · [Capture receipt](../static/ss/v2.7.0/intel-organization-names/capture-receipt.json).
+
+| View | Capture |
+| --- | --- |
+| Corporation/alliance names and corporation associations | [Desktop](../static/ss/v2.7.0/intel-organization-names/organization-names-desktop.png) |
+| Resolved alliance associations | [Alliances](../static/ss/v2.7.0/intel-organization-names/alliance-associates.png) |
+| Phone cards and contained association table | [Phone](../static/ss/v2.7.0/intel-organization-names/organization-names-mobile.png) |
+
 ## Route activity — EQM 2.6.4
 
 Actual `/eqm route` and `/eqm jump` response text rendered in a local preview with synthetic systems, counts and killmails. Not a live Discord screenshot. Captured during 2.6.3 development; released in 2.6.4. Original unreleased labels record capture provenance. [Feature/coverage notes](releases/v2.6.4.md) · [Capture receipt](../static/ss/v2.6.4/route-activity/capture-receipt.json).
@@ -892,7 +916,7 @@ November 2, 2026. Actual React/receipt/navigation/auth APIs and isolated synthet
 
 [Two-page PDF example](examples/receipt-demo.pdf) · [Controls, privacy and rollout](receipts.md) · [Capture receipt](../static/ss/v2.0.1/capture-receipt.json). Source/build/provenance recorded; not a deployment or published release.
 
-### Receipts: rounded unit-price follow-up (unreleased)
+### Receipts: rounded unit-price follow-up (2.7)
 
 Actual public receipt with fictional purchases, showing pasted/effective prices and exact partial exclusion totals. No operational transaction data.
 

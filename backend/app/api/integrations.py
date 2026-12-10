@@ -116,6 +116,11 @@ async def report(kind: Kind, eve_id: int = Query(gt=0, le=2147483647), days: int
     start, end = window(end-timedelta(days=days), end)
     # Explicit public projection only: never return the staff /intel-reports/report envelope.
     result = builder.build_public(db, identity, start, end)
+    from app.services.intel_organization_names import hydrate
+    profile=dict(profile)
+    profile_data=dict(profile['data']) if isinstance(profile.get('data'),dict) else None
+    if profile_data is not None:profile['data']=profile_data
+    result=await hydrate(db,result,lambda:keys.checked(db,principal,'intel:read'),profile=profile_data,source_factory=PublicSource)
     keys.checked(db, principal, 'intel:read')
     state = refresh.status(db, kind, eve_id)
     attempt['required'] = not state.get('finished_at') or state.get('status') != 'completed'

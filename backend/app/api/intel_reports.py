@@ -19,6 +19,7 @@ from app.models.local_scan import LocalScanReport
 from app.services.intel_reports import name_map, require_intel
 from app.services.intel_sources import PublicSource
 from app.services import intel_report_builder as builder, intel_report_refresh as refresh
+from app.services.intel_organization_names import hydrate
 from app.services.local_scan import RETENTIONS, active_reports
 from app.services.permissions import quartermaster_read_only
 from app.services.report_identity import report_identity
@@ -59,6 +60,13 @@ def target(db,kind,eid):
     else:
         names=name_map(db,kind,{eid});cached=db.get(IntelSourceCache,f'intel-report-target:{kind}:{eid}')
         name=names.get(eid) or (cached.payload.get('name') if cached else None)
+        if not name:
+            # A known entity with an old generated label remains a valid target;
+            # report-time name repair will resolve it without inventing an identity.
+            from app.models import EveCharacter,EveCorporation,EveAlliance
+            from app.models.intel import IntelSubject
+            model,column={'character':(EveCharacter,EveCharacter.character_id),'corporation':(EveCorporation,EveCorporation.corporation_id),'alliance':(EveAlliance,EveAlliance.alliance_id)}[kind]
+            name=db.scalar(select(model.name).where(column==eid)) or db.scalar(select(IntelSubject.name).where(IntelSubject.kind==kind,IntelSubject.eve_id==eid))
         if name:return dict(kind=kind,eve_id=eid,name=name)
     raise HTTPException(404,'Resolve and choose a known target first; systems require imported SDE data')
 def writable(db,user):
@@ -98,9 +106,11 @@ async def resolve(payload:ResolveInput,user:User=Depends(get_current_user),db:Se
     return {'rows':[dict(kind=payload.kind,eve_id=eid,name=name) for eid,name in sorted(matches.items(),key=lambda p:(p[1].casefold(),p[0]))[:20]],'notice':notice}
 
 @router.get('/report')
-def report(kind:Kind,eve_id:int=Query(gt=0,le=2147483647),from_at:datetime=Query(),to_at:datetime=Query(),user:User=Depends(get_current_user),db:Session=Depends(get_db)):
+async def report(kind:Kind,eve_id:int=Query(gt=0,le=2147483647),from_at:datetime=Query(),to_at:datetime=Query(),user:User=Depends(get_current_user),db:Session=Depends(get_db)):
     start,end=window(from_at,to_at);identity=target(db,kind,eve_id)
     public=builder.build_public(db,identity,start,end)
+    uid=user.id
+    public=await hydrate(db,public,lambda:revalidate(db,uid),source_factory=source_factory)
     return {'public_report':public,'internal_sightings':builder.internal_sightings(db,eve_id,start,end,user.id) if kind=='system' else None,'refresh':refresh.status(db,kind,eve_id)}
 
 @router.post('/refresh')
@@ -137,13 +147,17 @@ def metadata(row):
         retention=row.retention,application_version=row.application_version,share_path=None if row.is_private else f'#intel-report/{row.token}')
 
 @router.post('/snapshots',status_code=201)
-def save(payload:SaveInput,request:Request,user:User=Depends(get_current_user),db:Session=Depends(get_db)):
+async def save(payload:SaveInput,request:Request,user:User=Depends(get_current_user),db:Session=Depends(get_db)):
     writable(db,user);start,end=window(payload.from_at,payload.to_at);identity=target(db,payload.kind,payload.eve_id)
     count=db.scalar(select(func.count()).select_from(LocalScanReport).where(LocalScanReport.report_kind=='intel',LocalScanReport.created_by_user_id==user.id,LocalScanReport.created_at>now()-timedelta(minutes=1))) or 0
     if count>=10:raise HTTPException(429,'Save at most 10 Intel snapshots per minute')
     # Only this public projection is stored. No staff response/request object is
     # accepted or reused, even when the source report has private observations.
-    snapshot=builder.build_public(db,identity,start,end);creator,anonymous=report_identity(db,user,payload.anonymous)
+    snapshot=builder.build_public(db,identity,start,end);uid=user.id
+    def authorize():writable(db,revalidate(db,uid))
+    snapshot=await hydrate(db,snapshot,authorize,source_factory=source_factory)
+    user=revalidate(db,uid);writable(db,user)
+    creator,anonymous=report_identity(db,user,payload.anonymous)
     at=now();lifetime=RETENTIONS[payload.retention]
     row=LocalScanReport(report_kind='intel',token=secrets.token_urlsafe(32),created_by_user_id=user.id,account_name=creator,anonymous=anonymous,
         is_private=payload.is_private,application_version=request.app.version,created_at=at,expires_at=at+timedelta(seconds=lifetime) if lifetime else None,

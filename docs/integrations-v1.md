@@ -1,4 +1,6 @@
-# Scoped integration API v1 — EQM 2.6.4
+# Scoped integration API v1 — EQM 2.7.0
+
+**Organization-name repair (2.7):** report reads may now make a bounded public ESI lookup for missing corporation/alliance names. Existing public names are reused, failures retain IDs with a notice, and old snapshots remain frozen. This is separate from combat/character collection; existing permissions/scopes suffice. [Behavior and limits](releases/v2.7.0.md).
 
 Released in EQM 2.6.1. Apply migrations **0117_integration_keys → 0118_eqmbot** after 0116 with matching backend/frontend when a release is authorized. Android 2.6.4/build52 is rebuilt. No new ESI scope is required.
 

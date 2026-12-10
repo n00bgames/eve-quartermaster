@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/n00bgames/eve-quartermaster"><img alt="Project" src="https://img.shields.io/badge/project-eve--quartermaster-e8b84d?style=for-the-badge"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.6.4-4fb3c7?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.7.0-4fb3c7?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-70c894?style=for-the-badge">
 </p>
 
@@ -19,13 +19,17 @@
 
 # EVE Quartermaster
 
+**Intel organization names (2.7):** repair missing corporation/alliance names in dossiers, history, associations and API/EQMBot/PDF reports; names lead identity cards while IDs remain available. [Coverage and behavior](docs/releases/v2.7.0.md). Included in 2.7.0.
+
+![Organization names — actual components with synthetic API data](static/ss/v2.7.0/intel-organization-names/organization-names-desktop.png)
+
 [Privacy Policy](https://eqm.easyduneadmin.app/privacy-policy.html) · [Terms of Service](https://eqm.easyduneadmin.app/terms-of-service.html) · [Repository policy](PRIVACY.md)
 
 **EVE is Excel in a flight suit.**
 
 EVE Quartermaster is a containerized, database-first EVE Online quartermaster and alliance operations tool. It tracks characters, corporations, assets, blueprints, recipes, skills, standings/contact sync, wallet snapshots, permissions, audit events, and long-term analytics from EVE ESI plus imported SDE data.
 
-The current application/package version is **v2.6.4** (`2.6.4`). Route-activity hotfix: three-reported-hour per-system gate jumps/ship kills/pod kills, latest three known public killmails and complete TXT + JSON attachments in EQMBot gate/jump routes. [Version notes](docs/releases/v2.6.4.md) · [Bot setup](docs/eqmbot.md) · [API guide](docs/integrations-v1.md) · [Changelog](CHANGELOG.md) · [Android APK 2.6.4 / build 52](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.6.4/EQM.apk). Schema **0118** unchanged. No command re-registration required for this update. The fitting module remains in development.
+The current application/package version is **v2.7** (`2.7.0`). PI network overview, icon-rich resource surveys and SDE product chains with ESI prices, plus corporation/alliance names throughout Intel reports. [Release notes](docs/releases/v2.7.0.md) · [Changelog](CHANGELOG.md) · [Android APK 2.7.0 / build 53](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.7.0/EQM.apk). Schema **0119**. No Discord command re-registration required. The fitting module remains in development.
 
 **Route activity (2.6.4):** gate and jump commands show per-system three-reported-hour jumps/kills and the latest three known public killmails, with full TXT + JSON attachments and explicit partial-history labels. [Coverage/scopes](docs/releases/v2.6.4.md). Released in 2.6.4.
 
@@ -1349,3 +1353,14 @@ Included in hotfix 2.5.3. Remapping now separates the fixed 17 Base Points from 
 ![Attribute remapping changes — synthetic demo](https://raw.githubusercontent.com/n00bgames/eve-quartermaster/main/static/ss/v2.5.3/attribute-remapper/attribute-remapper-active-accelerator-desktop.png)
 
 [Desktop/mobile capture provenance](static/ss/v2.5.3/attribute-remapper/capture-receipt.json)
+
+
+## PI network and product chains — EQM 2.7
+
+An account/pilot overview, icon-rich planet-resource matrix with independent SDE/reported sizes, and an SDE recipe explorer with horizontal dashed-link chains and per-item ESI prices. Released in 2.7.0. Captures use actual components with synthetic accounts, surveys and prices.
+
+![PI colony overview](static/ss/v2.7.0/pi-network/colony-overview-desktop.png)
+
+![Horizontal PI chain](static/ss/v2.7.0/pi-network/single-chain-desktop.png)
+
+[Overview](docs/pi-network-overview.md) · [Product chains](docs/pi-product-chains.md) · [Sizes and imports](docs/pi-resources.md#reported-sizes-and-the-resource-matrix-27) · [Gallery](docs/screenshots.md) · [Release notes](docs/releases/v2.7.0.md).

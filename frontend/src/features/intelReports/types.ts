@@ -1,7 +1,7 @@
 export type Kind="system"|"character"|"corporation"|"alliance";
 export type Target={kind:Kind;eve_id:number;name:string;security_status?:number|null};
 export type Hour={hour:string;killmails:number;pod_killmails:number;jumps:number|null;ship_kills:number|null;pod_kills:number|null;npc_kills:number|null;jumps_reported_at?:string;kills_reported_at?:string};
-export type PublicReport={schema_version:string;target:Target;window:{from_at:string;to_at:string};generated_at:string;
+export type PublicReport={name_resolution?:{notice:string;unresolved:number};schema_version:string;target:Target;window:{from_at:string;to_at:string};generated_at:string;
  summary:{killmails:number;pvp_killmails:number;npc_killmails:number;kills:number;losses:number;combat_pilots:number;systems:number};
  active_systems:{system_id:number;name:string;killmails:number}[];
  common_hulls:{type_id:number;name:string;appearances:number}[];

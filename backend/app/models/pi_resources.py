@@ -35,6 +35,9 @@ class PiResourceSurvey(Base):
     # Sparse values are updates; explicit nulls relinquish an override, never mean zero.
     densities: Mapped[dict] = mapped_column(JSON, nullable=False)
     observed_on: Mapped[date] = mapped_column(Date, nullable=False)
+    reported_size_km: Mapped[float | None] = mapped_column(Float)
+    # 'unspecified' preserves the source label; 'inherit' relinquishes a size override.
+    size_basis: Mapped[str | None] = mapped_column(String(12))
     notes: Mapped[str] = mapped_column(String(500), default="", nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
 

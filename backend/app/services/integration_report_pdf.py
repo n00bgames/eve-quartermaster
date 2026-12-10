@@ -81,11 +81,14 @@ def intel_pdf(payload):
     story.append(p('Evidence status: '+payload.get('evidence_status','unknown'),heading))
     story.append(p(f"Window: {stamp(window['from_at'])} to {stamp(window['to_at'])}",note))
     story.append(p(f"Last refresh: {stamp(refresh.get('finished_at'))} | State: {refresh.get('status') or 'Unknown'} | Next eligible: {stamp(refresh.get('next_refresh_at'))}",note))
-    for warning in [payload.get('notice'),payload.get('refresh_policy',{}).get('notice'),refresh.get('notice'),profile.get('notice')]:
+    for warning in [payload.get('notice'),payload.get('refresh_policy',{}).get('notice'),refresh.get('notice'),profile.get('notice'),report.get('name_resolution',{}).get('notice')]:
         if warning:story.append(p(warning,note))
     pd=profile.get('data',{})
     member=pd.get('member_count')
-    table(['Public identity','Value'],[(k,pd[k]) for k in ('name','ticker','corporation_id','alliance_id','birthday','date_founded') if k in pd]+
+    identity_rows=[(k,pd[k]) for k in ('name','ticker','birthday','date_founded') if k in pd]
+    identity_rows += [(kind.title(),f"{pd.get(kind+'_name') or 'Name unavailable'} (ID {pd[kind+'_id']})") for kind in ('corporation','alliance') if pd.get(kind+'_id')]
+    if pd.get('executor_corporation_id'):identity_rows.append(('Executor corporation',f"{pd.get('executor_corporation_name') or 'Name unavailable'} (ID {pd['executor_corporation_id']})"))
+    table(['Public identity','Value'],identity_rows+
         [('Corporation members (public ESI)',member if member is not None else 'Unknown / not applicable'),
         ('Profile fetched',stamp(profile.get('fetched_at'))),('Profile stale',profile.get('stale',False))],[.40,.60])
     section('Observed combat in this window')

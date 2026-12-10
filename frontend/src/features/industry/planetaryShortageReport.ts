@@ -88,7 +88,7 @@ const SEVERITY_ORDER: Record<PlanetaryShortageSeverity, number> = {
 };
 
 // Resource distribution matrix: https://wiki.eveuniversity.org/Planets
-const PLANET_TYPES_BY_RESOURCE: Record<string, string[]> = {
+export const PLANET_TYPES_BY_RESOURCE: Record<string, string[]> = {
   aqueousliquids: ["Barren", "Gas", "Ice", "Oceanic", "Storm", "Temperate"],
   autotrophs: ["Temperate"],
   basemetals: ["Barren", "Gas", "Lava", "Plasma", "Storm"],

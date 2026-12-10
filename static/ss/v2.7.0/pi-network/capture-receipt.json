@@ -1,0 +1,70 @@
+{
+  "captured_on": "2026-12-10",
+  "application_version": "2.6.4 + unreleased PI changes",
+  "source_base": "871b59eba46f78209ab7dd51fa19a85e21a8c9d0",
+  "source_status": "Uncommitted source preview; pending Intel changes preserved",
+  "method": "Headless Edge / Playwright rendering actual React components in a local Vite harness",
+  "provenance": "Synthetic accounts, pilots, colony snapshots, surveys and prices; 68 repository SDE fixture recipes; native public EVE item/planet icons",
+  "limitations": [
+    "Not a full authenticated application session",
+    "No live EQM, ESI market, Discord or in-game writes",
+    "No live market-price verification",
+    "Phone views show responsive cards/controls; graph scrolls within its region"
+  ],
+  "checks": {
+    "checks": [
+      "Account grouping and initial colonies",
+      "Average estimates show basis after shared feed load",
+      "Collapse/expand accounts and pilots",
+      "Attention filter and existing building details",
+      "Compact mode and extractor end dates",
+      "Mobile colony cards contained",
+      "Resource icons, type chip, SDE and reported size columns",
+      "Reusable survey template includes size",
+      "Manual size editing and reviewed import preview",
+      "SDE P0\u00e2\u20ac\u201cP4 catalog and item icons",
+      "Horizontal deduplicated single chain and per-cycle SDE quantities",
+      "Station sell minima batch load with progress",
+      "Mobile chain scroll contained"
+    ],
+    "passed": 13,
+    "errors": [],
+    "icon_requests": 108,
+    "data": "Synthetic fixtures using repository SDE recipe fixture. Actual React components. No live EQM/ESI/Discord calls; public image assets only."
+  },
+  "files": [
+    {
+      "filename": "colony-overview-desktop.png",
+      "bytes": 204184,
+      "sha256": "b70fb3839f762d15a4ee3dc34c56cbb8815829489379c7028a522b821571bfa1"
+    },
+    {
+      "filename": "colony-overview-mobile.png",
+      "bytes": 69271,
+      "sha256": "190559741bb534ad7fbd8883a37c9fb6caf4a5fe6010d407ce15a3c1975f4ec0"
+    },
+    {
+      "filename": "product-catalog-desktop.png",
+      "bytes": 321902,
+      "sha256": "6d7776d5c628aeb8a7804c73c666dc599af7be9b20fdb8c0bd8b32261ebf40ea"
+    },
+    {
+      "filename": "resource-matrix-desktop.png",
+      "bytes": 234202,
+      "sha256": "e55d6b68c8ad63eec9384870005cb39416874fff2040a9634a199164b1a9ae79"
+    },
+    {
+      "filename": "single-chain-desktop.png",
+      "bytes": 494646,
+      "sha256": "99d161c55d69e888635ee9873c8b09fa3d0226dd3ec4aad713004ca46efdba3a"
+    },
+    {
+      "filename": "single-chain-mobile.png",
+      "bytes": 96784,
+      "sha256": "7bcc90f0e866501fe543f7a805c21dcebe3635996cb157928b3af9b5e8bf3f1e"
+    }
+  ],
+  "release_version": "2.7.0",
+  "release_tag": "v2.7.0",
+  "release_capture_note": "Actual component development captures from 2.6.4 source; original UNRELEASED labels are preserved as capture provenance. Released with 2.7.0; no live prices or Discord messages implied."
+}

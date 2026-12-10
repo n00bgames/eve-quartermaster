@@ -17,13 +17,14 @@ def identities(subject):
 def key(kind,eid):return f'organization:{kind}:{eid}'
 
 def read(db,subject):
+    from app.services.intel_organization_names import cached_names
     profile=((subject.public_data or {}).get('esi') or {}).get('data') or {}
     result=[]
     for kind,eid in identities(subject):
         model,column=(EveCorporation,EveCorporation.corporation_id) if kind=='corporation' else (EveAlliance,EveAlliance.alliance_id)
         local=db.scalar(select(model).where(column==eid))
         cache=db.get(IntelSourceCache,key(kind,eid));metadata=cache.payload if cache else {}
-        result.append({'kind':kind,'eve_id':eid,'name':metadata.get('name') or (local.name if local else None) or profile.get(f'{kind}_name') or f'{kind.title()} {eid}',
+        result.append({'kind':kind,'eve_id':eid,'name':cached_names(db,kind,{eid}).get(eid) or profile.get(f'{kind}_name') or f'{kind.title()} {eid}',
             'ticker':metadata.get('ticker') or (local.ticker if local else None) or profile.get(f'{kind}_ticker'),
             'metadata_available':bool(metadata.get('name') and metadata.get('ticker')),
             'stale':bool(cache and (cache.payload.get('unavailable') or utc(cache.expires_at)<=datetime.now(timezone.utc)))})

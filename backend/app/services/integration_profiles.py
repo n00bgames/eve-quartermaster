@@ -22,7 +22,7 @@ async def profile(db, principal, kind, eve_id):
         raw = await asyncio.wait_for(source.profile(kind, eve_id), timeout=6)
         if not isinstance(raw, dict) or not isinstance(raw.get('name'), str):
             raise ValueError('Missing public identity')
-        fields = ('name','ticker','birthday','date_founded','security_status','corporation_id','alliance_id','faction_id','member_count','war_eligible')
+        fields = ('name','ticker','birthday','date_founded','security_status','corporation_id','alliance_id','executor_corporation_id','faction_id','member_count','war_eligible')
         data = {k: raw[k] for k in fields if k in raw and isinstance(raw[k], (str,int,float,bool))}
         if type(data.get('member_count')) is not int or data['member_count'] < 0:
             data.pop('member_count', None)

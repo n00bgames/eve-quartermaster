@@ -38,6 +38,20 @@ def latest_cells(rows):
     return cells
 
 
+def latest_sizes(rows):
+    cells = {}
+    for row in rows:
+        if row.reported_size_km is not None or row.size_basis == 'inherit':
+            cells.setdefault((row.planet_id, row.scope), None if row.size_basis == 'inherit' else dict(
+                value=row.reported_size_km, basis=row.size_basis or 'unspecified', source=row.scope,
+                observed_on=row.observed_on.isoformat(), notes=row.notes))
+    return cells
+
+
+def resolve_size(planet_id, sizes):
+    return sizes.get((planet_id, 'personal')) or sizes.get((planet_id, 'shared'))
+
+
 def resolve_cells(planet,provider,surveys):
     result={}
     for key in planet['resources']:
@@ -62,7 +76,10 @@ def parse_surveys(text,planets,observed_on,notes):
     aliases.update(aqueousliq='aqueous_liquids',carboncomp='carbon_compounds',complexorg='complex_organisms',ionicsol='ionic_solutions')
     long_mode='resource' in headers
     if long_mode and not ({'density','value'} & set(headers)):raise ValueError("Long-form surveys need a Density column")
-    if not long_mode and not any(h in aliases for h in headers):raise ValueError("Add P0 resource columns, or Resource and Density columns")
+    size_headers = ['reportedsizekm', 'sizekm', 'radiuskm', 'diameterkm']
+    size_columns = [h for h in headers if h in size_headers]
+    if len(size_columns)>1:raise ValueError("Use only one size column: Reported Size km, Radius km or Diameter km")
+    if not long_mode and not any(h in aliases for h in headers) and not size_columns:raise ValueError("Add P0 resource columns, or Resource and Density columns")
     if 'planetid' not in headers and not ('system' in headers and ('planet' in headers or 'planetnum' in headers)):
         raise ValueError("Identify planets with Planet ID, or System and Planet columns")
     result=[];seen=set()
@@ -94,13 +111,29 @@ def parse_surveys(text,planets,observed_on,notes):
             pair=(p['planet_id'],key)
             if pair in seen:raise ValueError(f"Row {line}: duplicate planet/resource; supply one current observation")
             seen.add(pair);densities[key]=value
-        if not densities:raise ValueError(f"Row {line}: no supported resource observations were entered")
+        size = None; basis = None
+        if size_columns and row[size_columns[0]] not in ['', '-', '—']:
+            raw_size = row[size_columns[0]].replace(',', '')
+            try:size = float(raw_size)
+            except ValueError:raise ValueError(f"Row {line}: size must be numeric kilometres") from None
+            if not math.isfinite(size) or not 0<size<=10_000_000:raise ValueError(f"Row {line}: size must be above 0 and at most 10,000,000 km")
+            basis = {'radiuskm':'radius','diameterkm':'diameter'}.get(size_columns[0], 'unspecified')
+            supplied_basis = row.get('sizebasis', '').casefold()
+            if supplied_basis:
+                if supplied_basis not in ['unspecified','radius','diameter']:raise ValueError(f"Row {line}: Size Basis must be unspecified, radius or diameter")
+                if basis!='unspecified' and basis!=supplied_basis:raise ValueError(f"Row {line}: size column and Size Basis disagree")
+                basis=supplied_basis
+            pair=(p['planet_id'],'size')
+            if pair in seen:raise ValueError(f"Row {line}: duplicate planet size")
+            seen.add(pair)
+        if not densities and size is None:raise ValueError(f"Row {line}: no supported resource observations or size were entered")
         try:observed=date.fromisoformat(row.get('observedon',row.get('date','')) or observed_on.isoformat())
         except ValueError:raise ValueError(f"Row {line}: use an ISO survey date (YYYY-MM-DD)") from None
         if observed>datetime.now(timezone.utc).date():raise ValueError(f"Row {line}: survey date cannot be in the future")
         note=row.get('notes') or notes
         if len(note)>500:raise ValueError(f"Row {line}: notes exceed 500 characters")
-        result.append(dict(planet_id=p['planet_id'],name=p['name'],planet_type=p['planet_type'],densities=densities,observed_on=observed.isoformat(),notes=note))
+        result.append(dict(planet_id=p['planet_id'],name=p['name'],planet_type=p['planet_type'],densities=densities,observed_on=observed.isoformat(),notes=note,
+            reported_size_km=size,size_basis=basis))
     if not result:raise ValueError("No survey rows were found")
     return result
 
@@ -113,7 +146,7 @@ def make_preview(db,user_id,body):
     row=PiResourceImport(id=str(uuid.uuid4()),owner_user_id=user_id,scope=body.scope,rows=rows,revision=revision(db,user_id,body.scope),expires_at=time.time()+900)
     db.add(row);db.commit()
     return dict(id=row.id,scope=row.scope,revision=row.revision,expires_at=row.expires_at,rows=rows,
-        observations=sum(len(r['densities']) for r in rows))
+        observations=sum(len(r['densities']) for r in rows),sizes=sum(r.get('reported_size_km') is not None for r in rows))
 
 
 def lock_scope(db,user_id,scope):
@@ -136,14 +169,14 @@ def apply_preview(db,preview,user_id):
         if not planet or planet['planet_type']!=row['planet_type'] or set(row['densities'])-set(planet['resources']):
             raise ValueError("The SDE changed since preview; validate again")
         db.add(PiResourceSurvey(owner_user_id=user_id,scope=preview.scope,planet_id=row['planet_id'],densities=row['densities'],
-            observed_on=date.fromisoformat(row['observed_on']),notes=row['notes']))
+            observed_on=date.fromisoformat(row['observed_on']),notes=row['notes'],reported_size_km=row.get('reported_size_km'),size_basis=row.get('size_basis')))
     preview.applied_at=time.time();db.commit()
-    return dict(applied=len(preview.rows),observations=sum(len(r['densities']) for r in preview.rows),scope=preview.scope)
+    return dict(applied=len(preview.rows),observations=sum(len(r['densities']) for r in preview.rows),sizes=sum(r.get('reported_size_km') is not None for r in preview.rows),scope=preview.scope)
 
 
 def clear_override(db,user_id,scope,planet,expected_revision):
     lock_scope(db,user_id,scope)
     if revision(db,user_id,scope)!=expected_revision:raise ValueError("Surveys changed; reload before clearing an override")
     db.add(PiResourceSurvey(owner_user_id=user_id,scope=scope,planet_id=planet['planet_id'],densities={k:None for k in planet['resources']},
-        observed_on=datetime.now(timezone.utc).date(),notes='Override cleared; inherited observations restored.'))
+        observed_on=datetime.now(timezone.utc).date(),notes='Override cleared; inherited observations restored.',size_basis='inherit'))
     db.commit()

@@ -43,10 +43,11 @@ def catalog(db):
     for p in rows:
         suffix=p.name[len(p.system):].strip() if p.name.casefold().startswith(p.system.casefold()+" ") else ""
         kind=PLANET_TYPES[p.type_id]
-        result.append(dict(planet_id=p.object_id,name=p.name,number=planet_number(suffix),planet_type=kind,
+        result.append(dict(planet_id=p.object_id,name=p.name,number=planet_number(suffix),planet_type=kind,type_id=p.type_id,
             system_id=p.system_id,system=p.system,security=p.security_status,constellation=p.constellation,
             region_id=p.region_id,region=p.region,
             diameter_km=p.radius*2/1000 if p.radius and p.radius>0 else None,
+            radius_km=p.radius/1000 if p.radius and p.radius>0 else None,
             resources=[key for key,name in RESOURCE_NAMES.items() if kind in RESOURCE_PLANETS[name]]))
     return result
 

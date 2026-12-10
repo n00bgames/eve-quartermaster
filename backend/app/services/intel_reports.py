@@ -53,6 +53,9 @@ def read_metadata(db: Session, namespace: str, ids: set[int]) -> dict[int,dict]:
 
 
 def name_map(db: Session, kind: str, ids: set[int]):
+    if kind in ('corporation','alliance'):
+        from app.services.intel_organization_names import cached_names
+        return cached_names(db,kind,ids)
     result={}
     if not ids:return result
     model,column={"character":(EveCharacter,EveCharacter.character_id),"corporation":(EveCorporation,EveCorporation.corporation_id),"alliance":(EveAlliance,EveAlliance.alliance_id)}[kind]
