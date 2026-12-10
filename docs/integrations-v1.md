@@ -1,8 +1,10 @@
-# Scoped integration API v1 — EQM 2.7.0
+# Scoped integration API v1 — EQM 2.7.2
+
+**PI resource extension (2.7.2):** detailed planet rankings and separate public community-only access are documented below.
 
 **Organization-name repair (2.7):** report reads may now make a bounded public ESI lookup for missing corporation/alliance names. Existing public names are reused, failures retain IDs with a notice, and old snapshots remain frozen. This is separate from combat/character collection; existing permissions/scopes suffice. [Behavior and limits](releases/v2.7.0.md).
 
-Released in EQM 2.6.1. Apply migrations **0117_integration_keys → 0118_eqmbot** after 0116 with matching backend/frontend when a release is authorized. Android 2.6.4/build52 is rebuilt. No new ESI scope is required.
+Released in EQM 2.6.1. Apply migrations **0117_integration_keys → 0118_eqmbot** after 0116 with matching backend/frontend when a release is authorized. Current Android release: 2.7.2/build55; current schema: 0119_pi_survey_size (introduced in 2.7.0). No new ESI scope is required.
 
 ## Connection and OpenAPI specification
 
@@ -43,6 +45,7 @@ All paths below are relative to `/api/integrations/v1`. Every response is JSON, 
 | `sde:read` | Any Market/Navigation/Industry section access | `GET /sde/lookup?q=…&kind=item` (item/skill/blueprint/system); public type/system ESI metadata |
 | `pi:read` | PI section + same-owner ESI consent | `GET /personal/characters?dataset=pi`; `GET /personal/pi?character_id=…` (optional internal EQM character ID) |
 | `pi:resources` | PI section | `GET /personal/pi/resources?q=…&center=…&jumps=3&resource=felsic_magma&metric=density&limit=10`; personal/shared/community precedence |
+| `pi:resources:public` | PI section | `GET /pi/resources`; public SDE/community data only, with no manual surveys or character information |
 | `skills:read` | Skills section + same-owner ESI consent | `GET /personal/characters?dataset=skills`; `GET /personal/skills/{internal_character_id}` — queue, SP and category totals |
 
 `GET /esi/public/{kind}/{eve_id}` permits character/corporation/alliance metadata with `intel:read`, or public type/system metadata with `sde:read`. It uses a shared ten-minute cache and bounded public ESI calls; arbitrary routes and private EVE tokens are excluded.
@@ -134,3 +137,28 @@ Released in 2.6.3: `POST /navigation/jump/route` accepts an optional `routing` f
 Explicit Keepstar routes require known Keepstars at all automatic stops and manual waypoints, for any supported jump-capable hull. POS-safe routing supports all jump-capable hulls, checks low/null cyno geometry and leaves tower/access unverified. NPC station choices reject supercarriers/titans. Legacy supercapital public routing still forces open space and never queries private Keepstars. Do not treat green/non-red station geometry guidance as a guarantee of system safety. Required waypoints retain legacy NPC-mode override semantics.
 
 The published OpenAPI contract includes the new input and optional private scope.
+
+
+## Detailed PI resource lookups - 2.7.2
+
+Public community projection, requiring explicit `pi:resources:public` and current PI section permission:
+
+```http
+GET /api/integrations/v1/pi/resources?center=Dudreda&resource=base_metals&jumps=10&limit=6
+Authorization: Bearer YOUR_EQM_API_KEY
+```
+
+Private survey projection retains the existing `pi:resources` scope:
+
+```http
+GET /api/integrations/v1/personal/pi/resources?center=Dudreda&resource=Base%20Metals&jumps=10&limit=6
+Authorization: Bearer YOUR_EQM_API_KEY
+```
+
+Both support `q=Dudreda%20I&exact=true&limit=1` for a full applicable resource list for that exact planet. Exact identity and eligible planet types are filtered before limiting. `resource` accepts a P0 display name or canonical key. `center` is an exact case-insensitive SDE system name. `jumps=0..20` (default 3) is shortest stargate distance including the origin, unrelated to travel safety or cyno distance. `limit=1..50` defaults to 5 on the public endpoint and retains 10 on the private endpoint. Discord's `count=1..20` defaults to 5 and maps to API `limit`.
+
+`metric=density` (default) ranks known 0-100 percentages descending. `metric=measured` ranks community pooled yield indices, including sample counts; an index is not a percentage. Ties prefer closer systems, then natural planet order. Unknown is null and sorts last after known zero. `total`, `count`, `known_count`, `unknown_count`, `limit` and per-row `rank` describe coverage; unknown rows have no rank. `origin`, canonical `filters`, `resource` metadata, per-planet system/type/security/jumps, full `cells`, provider fetch/staleness, observation dates and separate SDE radius/diameter versus reported size are included. The typed response schema is `eqm.integration-pi-resources.v1`.
+
+The public endpoint has `private=false`, `data_scope=public_community`: only SDE identities and the community cache are queried; all manual surveys, notes, reported sizes, character data and provider error details are excluded. The private endpoint has `private=true`, `data_scope=owner_surveys`, preserving the key owner's personal > shared > community precedence. Other owners' personal records are never visible. Both use ordinary key quotas, private/no-store response headers and current permission checks before and after reading. No source refresh, ESI request or in-game action is initiated.
+
+Existing credentials are not automatically granted `pi:resources:public`; explicitly select it on a newly generated/replacement key. It is allowed in the bot's public-only credential, while `pi:resources` remains prohibited there. [EQMBot rollout and previews](releases/v2.7.2.md).

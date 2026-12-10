@@ -3,6 +3,7 @@ from app.api.integration_keys import router as integration_keys_router
 from app.api.integrations import router as integrations_router
 from app.api.integration_tools import router as integration_tools_router
 from app.api.integration_personal import router as integration_personal_router
+from app.api.integration_pi_resources import router as integration_pi_resources_router
 from app.api.integration_esi_public import router as integration_esi_public_router
 from app.api.eqmbot import router as eqmbot_router
 from app.api.eqmbot_interactions import router as eqmbot_interactions_router
@@ -75,6 +76,7 @@ api_router.include_router(integration_keys_router)
 api_router.include_router(integrations_router)
 api_router.include_router(integration_tools_router)
 api_router.include_router(integration_personal_router)
+api_router.include_router(integration_pi_resources_router)
 api_router.include_router(integration_esi_public_router)
 api_router.include_router(eqmbot_router)
 api_router.include_router(eqmbot_interactions_router)

@@ -11,7 +11,7 @@ from app.models.eqmbot import EQMBotGuild,EQMBotLink
 from app.services.eqmbot_registry import COMMANDS
 
 SNOWFLAKE = re.compile(r'^[0-9]{17,20}$')
-PUBLIC_SCOPES = {'intel:resolve','intel:read','intel:refresh','market:read','navigation:route','navigation:jump','navigation:intel','scans:dscan','scans:local','sde:read'}
+PUBLIC_SCOPES = {'intel:resolve','intel:read','intel:refresh','market:read','navigation:route','navigation:jump','navigation:intel','scans:dscan','scans:local','sde:read','pi:resources:public'}
 
 
 def now():return datetime.now(timezone.utc)

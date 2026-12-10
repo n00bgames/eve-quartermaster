@@ -3,7 +3,7 @@
   "info": {
     "title": "EVE Quartermaster Scoped Integration API",
     "description": "Scoped EQM API for external integrations. Create a key in Profile → Integration API keys. Authenticate with Authorization: Bearer YOUR_EQM_API_KEY. Scopes are selected per key and intersect the owner’s current permissions. No website/session/admin endpoints are part of this contract. Personal endpoints require explicit owner-bound scopes. Honor 429 Retry-After. Intel collection, Local Scan and navigation intel also share a heavy-operation budget. Intel auto-refresh requires intel:refresh; missing/partial public evidence does not establish zero activity or safety. See https://github.com/n00bgames/eve-quartermaster/blob/main/docs/integrations-v1.md for coverage and field semantics.",
-    "version": "2.7.1"
+    "version": "2.7.2"
   },
   "paths": {
     "/capabilities": {
@@ -1865,6 +1865,16 @@
               "default": 10,
               "title": "Limit"
             }
+          },
+          {
+            "name": "exact",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Exact"
+            }
           }
         ],
         "responses": {
@@ -1872,7 +1882,9 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/PiResources"
+                }
               }
             }
           },
@@ -1942,7 +1954,7 @@
         "x-required-scopes": [
           "pi:resources"
         ],
-        "description": "Required scope(s): pi:resources.\n\nPersonal data is limited to the key owner and current dataset consent. Replies must remain private."
+        "description": "Required scope(s): pi:resources.\n\nPersonal data is limited to the key owner and current dataset consent. Replies must remain private.\n\nResource accepts a canonical key or P0 display name, e.g. base_metals or Base Metals. center is an exact SDE system; jumps=0..20 bounds shortest stargate distance before ranking; limit=1..50 controls returned rows. metric=density sorts known percentages descending; metric=measured sorts pooled yield indices, with samples. Ties prefer fewer jumps; unknown is null and last, not zero. Only resource-capable planet types are included. q plus exact=true matches a full planet name before the limit and returns its complete applicable resource list. Response includes origin, filters, count/total, known_count/unknown_count, rank, per-planet jumps/security, cells, sources/dates, cache fetched times/staleness and separate SDE radius/diameter versus reported size. Cached reads only; no live ESI, provider refresh, character location or waypoint action."
       }
     },
     "/sde/lookup": {
@@ -2057,6 +2069,176 @@
           "sde:read"
         ],
         "description": "Required scope(s): sde:read."
+      }
+    },
+    "/pi/resources": {
+      "get": {
+        "tags": [
+          "public PI resources"
+        ],
+        "summary": "Resources",
+        "description": "Rank eligible planets or return an exact planet's full resource list.\n\nPublic SDE/community-cache projection only. Personal/shared survey rows,\nsurvey notes, reported sizes and character locations are never queried.\nUnknown readings sort after known values; ties prefer fewer gate jumps.\n\nRequired scope(s): pi:resources:public.\n\nResource accepts a canonical key or P0 display name, e.g. base_metals or Base Metals. center is an exact SDE system; jumps=0..20 bounds shortest stargate distance before ranking; limit=1..50 controls returned rows. metric=density sorts known percentages descending; metric=measured sorts pooled yield indices, with samples. Ties prefer fewer jumps; unknown is null and last, not zero. Only resource-capable planet types are included. q plus exact=true matches a full planet name before the limit and returns its complete applicable resource list. Response includes origin, filters, count/total, known_count/unknown_count, rank, per-planet jumps/security, cells, sources/dates, cache fetched times/staleness and separate SDE radius/diameter versus reported size. Cached reads only; no live ESI, provider refresh, character location or waypoint action.\n\nShareable public-community projection requires pi:resources:public and PI view permission. No personal/shared manual survey rows, notes or reported sizes are queried. private=false; data_scope=public_community. Existing keys are not automatically granted the new scope.",
+        "operationId": "resources_api_integrations_v1_pi_resources_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "center",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255,
+              "default": "",
+              "title": "Center"
+            }
+          },
+          {
+            "name": "jumps",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20,
+              "minimum": 0,
+              "default": 3,
+              "title": "Jumps"
+            }
+          },
+          {
+            "name": "resource",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 40,
+              "default": "",
+              "title": "Resource"
+            }
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "density",
+                "measured"
+              ],
+              "type": "string",
+              "default": "density",
+              "title": "Metric"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 5,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "exact",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Exact"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PiResources"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired/revoked API key or owner credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing selected scope or current owner permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request/heavy-operation quota, target cooldown or shared capacity reached; honor Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when supplied.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "EQMApiKey": []
+          }
+        ],
+        "x-required-scopes": [
+          "pi:resources:public"
+        ]
       }
     },
     "/esi/public/{kind}/{eve_id}": {
@@ -2174,6 +2356,45 @@
   },
   "components": {
     "schemas": {
+      "Density": {
+        "properties": {
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "community",
+              "personal",
+              "shared"
+            ],
+            "title": "Source"
+          },
+          "observed_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed On"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "source"
+        ],
+        "title": "Density"
+      },
       "DscanInput": {
         "properties": {
           "text": {
@@ -2198,6 +2419,48 @@
           "text"
         ],
         "title": "DscanInput"
+      },
+      "Filters": {
+        "properties": {
+          "q": {
+            "type": "string",
+            "title": "Q"
+          },
+          "center": {
+            "type": "string",
+            "title": "Center"
+          },
+          "jumps": {
+            "type": "integer",
+            "title": "Jumps"
+          },
+          "resource": {
+            "type": "string",
+            "title": "Resource"
+          },
+          "metric": {
+            "type": "string",
+            "enum": [
+              "density",
+              "measured"
+            ],
+            "title": "Metric"
+          },
+          "exact": {
+            "type": "boolean",
+            "title": "Exact"
+          }
+        },
+        "type": "object",
+        "required": [
+          "q",
+          "center",
+          "jumps",
+          "resource",
+          "metric",
+          "exact"
+        ],
+        "title": "Filters"
       },
       "GateRouteInput": {
         "properties": {
@@ -2498,6 +2761,468 @@
         ],
         "title": "MarketInput"
       },
+      "Measured": {
+        "properties": {
+          "index": {
+            "type": "number",
+            "title": "Index"
+          },
+          "samples": {
+            "type": "integer",
+            "title": "Samples"
+          }
+        },
+        "type": "object",
+        "required": [
+          "index",
+          "samples"
+        ],
+        "title": "Measured"
+      },
+      "Origin": {
+        "properties": {
+          "system_id": {
+            "type": "integer",
+            "title": "System Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "system_id",
+          "name"
+        ],
+        "title": "Origin"
+      },
+      "PiResources": {
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "const": "eqm.integration-pi-resources.v1",
+            "title": "Schema Version"
+          },
+          "private": {
+            "type": "boolean",
+            "title": "Private"
+          },
+          "data_scope": {
+            "type": "string",
+            "enum": [
+              "owner_surveys",
+              "public_community"
+            ],
+            "title": "Data Scope"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Origin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "filters": {
+            "$ref": "#/components/schemas/Filters"
+          },
+          "resource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Resource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resources": {
+            "items": {
+              "$ref": "#/components/schemas/Resource"
+            },
+            "type": "array",
+            "title": "Resources"
+          },
+          "planets": {
+            "items": {
+              "$ref": "#/components/schemas/Planet"
+            },
+            "type": "array",
+            "title": "Planets"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          },
+          "catalog_planets": {
+            "type": "integer",
+            "title": "Catalog Planets"
+          },
+          "regions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Regions"
+          },
+          "known_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known Count"
+          },
+          "unknown_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unknown Count"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/Provider"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "schema_version",
+          "private",
+          "data_scope",
+          "origin",
+          "filters",
+          "resource",
+          "resources",
+          "planets",
+          "total",
+          "count",
+          "limit",
+          "offset",
+          "catalog_planets",
+          "regions",
+          "known_count",
+          "unknown_count",
+          "provider",
+          "note"
+        ],
+        "title": "PiResources"
+      },
+      "Planet": {
+        "properties": {
+          "planet_id": {
+            "type": "integer",
+            "title": "Planet Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number"
+          },
+          "planet_type": {
+            "type": "string",
+            "title": "Planet Type"
+          },
+          "type_id": {
+            "type": "integer",
+            "title": "Type Id"
+          },
+          "system_id": {
+            "type": "integer",
+            "title": "System Id"
+          },
+          "system": {
+            "type": "string",
+            "title": "System"
+          },
+          "security": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Security"
+          },
+          "constellation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Constellation"
+          },
+          "region_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region Id"
+          },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          },
+          "radius_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Radius Km"
+          },
+          "diameter_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diameter Km"
+          },
+          "resources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Resources"
+          },
+          "cells": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ResourceCell"
+            },
+            "type": "object",
+            "title": "Cells"
+          },
+          "reported_size": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportedSize"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reported_size_km": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reported Size Km"
+          },
+          "jumps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jumps"
+          },
+          "provider_fetched_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Fetched At"
+          },
+          "provider_stale": {
+            "type": "boolean",
+            "title": "Provider Stale"
+          },
+          "personal_override": {
+            "type": "boolean",
+            "title": "Personal Override"
+          },
+          "shared_override": {
+            "type": "boolean",
+            "title": "Shared Override"
+          },
+          "selected": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Selection"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          }
+        },
+        "type": "object",
+        "required": [
+          "planet_id",
+          "name",
+          "number",
+          "planet_type",
+          "type_id",
+          "system_id",
+          "system",
+          "security",
+          "constellation",
+          "region_id",
+          "region",
+          "radius_km",
+          "diameter_km",
+          "resources",
+          "cells",
+          "reported_size",
+          "reported_size_km",
+          "jumps",
+          "provider_fetched_at",
+          "provider_stale",
+          "personal_override",
+          "shared_override",
+          "selected",
+          "rank"
+        ],
+        "title": "Planet"
+      },
+      "Provider": {
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "observation_dates_available": {
+            "type": "boolean",
+            "title": "Observation Dates Available"
+          },
+          "fetched_at": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fetched At"
+          },
+          "next_refresh_at": {
+            "type": "number",
+            "title": "Next Refresh At",
+            "default": 0
+          },
+          "refreshing": {
+            "type": "boolean",
+            "title": "Refreshing",
+            "default": false
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale",
+            "default": true
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "url",
+          "observation_dates_available"
+        ],
+        "title": "Provider"
+      },
       "RefreshTarget": {
         "properties": {
           "kind": {
@@ -2524,6 +3249,46 @@
           "eve_id"
         ],
         "title": "RefreshTarget"
+      },
+      "ReportedSize": {
+        "properties": {
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "basis": {
+            "type": "string",
+            "title": "Basis"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "observed_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed On"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "basis",
+          "source",
+          "observed_on"
+        ],
+        "title": "ReportedSize"
       },
       "ResolveName": {
         "properties": {
@@ -2552,6 +3317,140 @@
           "name"
         ],
         "title": "ResolveName"
+      },
+      "Resource": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "type_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Type Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name",
+          "type_id"
+        ],
+        "title": "Resource"
+      },
+      "ResourceCell": {
+        "properties": {
+          "density": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Density"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "measured": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Measured"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "density",
+          "measured"
+        ],
+        "title": "ResourceCell"
+      },
+      "Selection": {
+        "properties": {
+          "metric": {
+            "type": "string",
+            "enum": [
+              "density",
+              "measured"
+            ],
+            "title": "Metric"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "percent",
+              "yield_index"
+            ],
+            "title": "Unit"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "observed_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed On"
+          },
+          "samples": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Samples"
+          }
+        },
+        "type": "object",
+        "required": [
+          "metric",
+          "value",
+          "unit",
+          "source",
+          "observed_on",
+          "samples"
+        ],
+        "title": "Selection"
       },
       "ValidationError": {
         "properties": {

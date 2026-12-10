@@ -246,3 +246,8 @@ Deploy matching backend, frontend and both workers. Backend startup applies migr
 ## PI nearby finder and CSV import — v2.7.1
 
 Deploy matching API/frontend/both workers; schema0119 unchanged. Preserve survey data, ownership, scopes and bot configuration. Finder location and destination actions use owner-selected existing effective EVE scopes plus Navigation permission; no automatic grant. Verify private-no-store/anonymous401 on nearby routes and a read-only manual-origin lookup, without sending a live waypoint as a probe. CSV import still requires reviewed Apply. Android2.7.1/build54 uses existing certificate. No Discord re-registration.
+
+
+## Detailed EQMBot PI resources — v2.7.2
+
+Deploy matching backend/frontend/both workers and static integration specification. Schema0119 unchanged; no new migration/dependency/EVE consent. Preserve existing keys, surveys, roles, channels and watches. Re-register Discord commands explicitly after deployment for count/public options. Public planet replies require new pi:resources:public, selected on a replacement custom key or explicitly generated/rotated managed public-tools key by a current PI-authorized administrator; no automatic scope expansion. Private pi:resources pairing remains valid. Verify public endpoint denies anonymous/old-scope keys, owner-scope isolation, community-only projection, real runtime command options, unchanged database volumes, and APK2.7.2/build55 signing lineage. No live key rotation, registration or Discord message as a deployment probe.

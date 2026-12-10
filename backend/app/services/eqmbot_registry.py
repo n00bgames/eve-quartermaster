@@ -49,9 +49,9 @@ COMMANDS = {c.name:c for c in [
         (text('query','Search text',True),text('kind','SDE category',choices=['item','blueprint','skill','system']))),
     Command('pi','Show your own current cached/projection PI state',('pi:read',),True,
         (text('character','Your exact pilot name; omit for all owned eligible pilots'),)),
-    Command('planets','Rank nearby planets by a resource survey/index',('pi:resources',),True,
-        (text('near','Center system',True),text('resource','P0 resource, e.g. Felsic Magma',True),integer('jumps','Maximum gate jumps',0,20),text('metric','Comparison metric',choices=['density','measured']))),
-    Command('planet','Show the full resource list for an exact planet',('pi:resources',),True,
+    Command('planets','Rank nearby planets by resource; public replies use community data only',('pi:resources',),False,
+        (text('near','Center system',True),text('resource','P0 resource, e.g. Base Metals',True),integer('jumps','Maximum gate jumps (default 3)',0,20),integer('count','Number of planets to return (default 5)',1,20),text('metric','Comparison metric',choices=['density','measured']))),
+    Command('planet','Full resource list; private surveys by default, community data with public:true',('pi:resources',),False,
         (text('name','Exact planet name, e.g. Dudreda I',True),)),
     Command('skills','Show your own queue, SP totals or skill categories',('skills:read',),True,
         (text('character','Your exact pilot name'),text('view','Skill information',choices=['queue','points','categories','skills']))),
@@ -62,6 +62,7 @@ COMMANDS = {c.name:c for c in [
 
 def required_scopes(command, options):
     result = list(COMMANDS[command].scopes)
+    if command in ['planet','planets'] and options.get('public'):result = ['pi:resources:public']
     if command == 'intel' and options.get('refresh'):result.append('intel:refresh')
     if command == 'jump' and options.get('routing')=='keepstar':result.append('navigation:keepstar')
     if command == 'esi' and options.get('kind') in ['type','system']:result = ['sde:read']
@@ -69,6 +70,7 @@ def required_scopes(command, options):
 
 
 def private_reply(command, options):
+    if command in ['planet','planets']:return not options.get('public',False)
     return COMMANDS[command].personal or (command=='jump' and options.get('routing')=='keepstar')
 
 

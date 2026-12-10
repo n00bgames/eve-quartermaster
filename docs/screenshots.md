@@ -1,5 +1,15 @@
 # EQM screenshot gallery
 
+## EQMBot PI resource intelligence - 2.7.2
+
+Actual scoped API and command formatter with synthetic planets/surveys on disposable SQLite, displayed in a local browser preview. Not a live Discord screenshot; no live calls or private operational data. [Behavior and rollout](releases/v2.7.2.md) · [Receipt](../static/ss/v2.7.2/pi-resources/capture-receipt.json).
+
+| View | Capture |
+| --- | --- |
+| Six planets within ten jumps, tied readings, zero, unknown and stale cache | [Ranked planets](../static/ss/v2.7.2/pi-resources/planets-desktop.png) |
+| Exact planet with all applicable resources and SDE dimensions | [Full resource list](../static/ss/v2.7.2/pi-resources/planet-desktop.png) |
+| Contained phone response preview | [Phone](../static/ss/v2.7.2/pi-resources/planets-mobile.png) |
+
 ## P0 planet finder and CSV import — 2.7.1
 
 Actual PI components with synthetic pilots, locations, surveys and mocked destination results. No live EQM or ESI character/waypoint requests. [Receipt](../static/ss/v2.7.1/pi-nearby/capture-receipt.json).

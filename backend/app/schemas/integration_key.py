@@ -1,7 +1,7 @@
 from typing import Literal, get_args
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-Scope = Literal['intel:resolve', 'intel:read', 'intel:refresh', 'market:read', 'navigation:route', 'navigation:jump', 'navigation:keepstar', 'navigation:intel', 'scans:dscan', 'scans:local', 'sde:read', 'pi:read', 'pi:resources', 'skills:read']
+Scope = Literal['intel:resolve', 'intel:read', 'intel:refresh', 'market:read', 'navigation:route', 'navigation:jump', 'navigation:keepstar', 'navigation:intel', 'scans:dscan', 'scans:local', 'sde:read', 'pi:read', 'pi:resources', 'pi:resources:public', 'skills:read']
 Kind = Literal['character', 'corporation', 'alliance', 'system']
 
 

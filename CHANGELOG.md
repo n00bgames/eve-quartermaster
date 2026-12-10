@@ -4,6 +4,12 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.7.2] - 2026-12-10
+
+- Extend EQMBot planet searches with `count` (default five, up to twenty), explicit gate-jump range, ranked resource readings, security, provenance and readable complete TXT/JSON attachments.
+- Add shareable community-only PI resource API access through an explicit `pi:resources:public` scope and `public:true` planet commands. Preserve private owner/shared survey precedence for default paired replies; public output excludes all manual surveys.
+- Return typed PI resource contracts, filter eligible planet types before ranking, prefer nearby systems on ties, distinguish zero from unknown, and support exact planet lookup before pagination. No migration or live ESI/provider refresh. After updating, re-register `/eqm` for the new options and explicitly rotate/select the new public scope.
+
 ## [2.7.1] - 2026-12-10
 
 - Open a nearby-planets card from P0 product-chain resources, defaulting to your main character with an owner-only character selector, gate-range/richness filters, explicit unknown densities and manual origin fallback.

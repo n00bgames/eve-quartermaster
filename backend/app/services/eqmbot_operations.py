@@ -81,14 +81,15 @@ async def execute(client,command,options):
         if options.get('character'):params['character_id']=(await character(client,options['character'],'pi'))['id']
         return await client.request('GET','personal/pi',params=params)
     if command in ['planet','planets']:
-        params={'limit':50}
-        if command=='planet':params['q']=options['name']
+        params={'limit':options.get('count',5) if command=='planets' else 1}
+        if command=='planet':params.update(q=options['name'],exact=True)
         else:
             aliases={normalized(k):k for k in RESOURCE_NAMES}|{normalized(v):k for k,v in RESOURCE_NAMES.items()}
             resource=aliases.get(normalized(options['resource']))
             if not resource:raise BotError('Choose a P0 resource: '+', '.join(RESOURCE_NAMES.values()))
             params.update(center=options['near'],jumps=options.get('jumps',3),resource=resource,metric=options.get('metric','density'))
-        result=await client.request('GET','personal/pi/resources',params=params)
+        path='pi/resources' if options.get('public') else 'personal/pi/resources'
+        result=await client.request('GET',path,params=params)
         if command=='planet':
             exact=[p for p in result['planets'] if p['name'].casefold()==options['name'].strip().casefold()]
             if len(exact)!=1:raise BotError('Choose an exact planet name. Matches: '+', '.join(p['name'] for p in result['planets'][:15]))
@@ -110,6 +111,52 @@ def clean(value):
 
 def contains_personal(result):
     return bool(isinstance(result,dict) and (result.get('private') or (isinstance(result.get('result'),dict) and result['result'].get('private'))))
+
+
+def planet_lines(command, data):
+    """Use the same complete source output for Discord and the readable attachment."""
+    lines=[]
+    filters=data.get('filters',{});resource=data.get('resource') or {}
+    resource_name=resource.get('name') or RESOURCE_NAMES.get(filters.get('resource'),'Planet resources')
+    if command=='planets':
+        lines.append('**'+clean(resource_name)+'** · near **'+clean(filters.get('center'))+'** · within '+str(filters.get('jumps',3))+' gate jumps')
+        lines.append(f"Returned {len(data.get('planets',[]))} / {data.get('total',len(data.get('planets',[])))} eligible planets · "+('measured yield index' if filters.get('metric')=='measured' else 'density')+' ranking')
+        if data.get('unknown_count'):
+            noun='planet has' if data['unknown_count']==1 else 'planets have'
+            lines.append(f"{data['unknown_count']} eligible {noun} unknown readings for this metric; listed after known values.")
+    if not data.get('planets'):lines.append('No eligible planets matched this search. Try a larger jumps range or an exact SDE system/planet name.')
+    for index,p in enumerate(data.get('planets',[]),1):
+        distance=(f"{p['jumps']} gate jump"+('' if p['jumps']==1 else 's')) if p.get('jumps') is not None else p.get('system','')
+        security=p.get('security');security_text=f' · sec {security:.1f}' if isinstance(security,(int,float)) else ''
+        lines.append((f'{index}. ' if command=='planets' else '')+'**'+clean(p['name'])+'** · '+clean(p.get('planet_type',''))+' · '+clean(distance)+security_text)
+        for key,cell in p['cells'].items():
+            if command=='planets' and filters.get('resource') not in [None,'',key]:continue
+            density,measured=cell.get('density'),cell.get('measured');parts=[]
+            if density is not None:
+                value=f'{density["value"]:g}% ({density["source"]})'
+                if density.get('observed_on'):value+=' · surveyed '+str(density['observed_on'])
+                parts.append(value)
+            if measured is not None:parts.append(f'yield index {measured["index"]:g} (n={measured["samples"]})')
+            lines.append('  '+clean(RESOURCE_NAMES[key])+': '+clean(' · '.join(parts) or 'unknown'))
+        if command=='planet':
+            dimensions=[]
+            for key,label in [('radius_km','SDE radius'),('diameter_km','SDE diameter')]:
+                if p.get(key) is not None:dimensions.append(f'{label} {p[key]:,.0f} km')
+            size=p.get('reported_size')
+            if size:dimensions.append(f'Reported size {size["value"]:,.0f} km ({size["basis"]})')
+            if dimensions:lines.append('  '+' · '.join(dimensions))
+        if p.get('provider_fetched_at'):
+            from datetime import datetime,timezone
+            stamp=datetime.fromtimestamp(p['provider_fetched_at'],timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
+            lines.append('  Community cache: '+stamp+(' · stale' if p.get('provider_stale') else ''))
+    lines.append('Private survey view (owner/shared/community precedence).' if data.get('private') else 'Public community/SDE data only; manual surveys excluded.')
+    lines.append('Density % and measured yield indices differ; community observation dates are unknown.')
+    return lines
+
+
+def planet_resource_text(command,result):
+    data=result.get('result',result)
+    return 'EQM planet resources\n'+'\n'.join(planet_lines(command,data))+'\n'
 
 
 def jump_route_text(result):
@@ -250,20 +297,7 @@ def render(command,result):
             elif data.get('view')=='categories':lines.extend('• '+clean(c['name'])+f": {c['skill_points']:,} SP" for c in data.get('categories',[])[:12])
             lines.append('Cached skill/queue observations; see timestamps in the attached result.')
         elif command in ['planets','planet']:
-            for p in data.get('planets',[])[:10 if command=='planets' else 1]:
-                values=[]
-                for key,cell in p['cells'].items():
-                    if command=='planets' and data.get('filters',{}).get('resource') not in [None,'',key]:continue
-                    density=cell.get('density');measured=cell.get('measured')
-                    parts=[]
-                    if density:parts.append(f'{density["value"]:g}% ({density["source"]})')
-                    if measured:parts.append(f'yield index {measured["index"]:g} (n={measured["samples"]})')
-                    values.append(RESOURCE_NAMES[key]+': '+(' · '.join(parts) or 'unknown'))
-                if command=='planet':
-                    lines.append('**'+clean(p['name'])+'**');lines.extend('• '+clean(v) for v in values)
-                else:
-                    lines.append('• '+clean(p['name'])+': '+clean('; '.join(values) or 'No surveys'))
-            lines.append('Density and normalized yield indices differ; fetched time is not survey time.')
+            lines.extend(planet_lines(command,data))
         elif command=='pi':
             s=data.get('summary',{});lines.append(f"Colonies: {s.get('colonies',0)} · expired extractors: {s.get('expired_extractors',0)} · starved factories: {s.get('starved_factories',0)}")
             lines.extend('• '+clean(c.get('character_name'))+' · '+clean(c.get('planet_name')) for c in data.get('colonies',[])[:10])
@@ -300,5 +334,11 @@ def render(command,result):
         raw=json.dumps({'notice':'Result exceeds the 2 MiB Discord attachment limit; request one character or a narrower report.'}).encode()
         lines.append('Full result too large: narrow the request to one character/target.')
     readable = command in ['dscan','local'] or (command == 'intel' and isinstance(data,dict) and 'report' in data)
-    lines.append(('Readable PDF and detailed JSON attached.' if readable else 'Detailed JSON attached.')+' Automatic mentions are disabled.')
+    lines.append(('Readable PDF and detailed JSON attached.' if readable else 'Complete planet list and detailed JSON attached.' if command in ['planet','planets'] else 'Detailed JSON attached.')+' Automatic mentions are disabled.')
+    if command in ['planet','planets'] and len('\n'.join(lines))>1850:
+        budget=1750;shown=[]
+        for line in lines:
+            if len('\n'.join(shown+[line]))>budget:break
+            shown.append(line)
+        return '\n'.join(shown)+'\nFull requested list is in eqm-planet-resources.txt and eqm-result.json.',raw
     return '\n'.join(lines)[:1850],raw

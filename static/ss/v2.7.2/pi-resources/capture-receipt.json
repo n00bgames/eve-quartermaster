@@ -1,0 +1,32 @@
+{
+  "captured_on": "2026-12-10",
+  "application_version": "2.7.1",
+  "base_commit": "e434cda605413bf073d3bb0131917d464e55cc16",
+  "status": "unreleased source changes",
+  "method": "Actual scoped API responses and Python EQMBot formatter rendered verbatim in a local headless Edge preview",
+  "data_provenance": "Disposable in-memory SQLite with synthetic planet, provider and survey fixtures from test_eqmbot_pi_resources.py",
+  "limitations": [
+    "Not a live Discord screenshot",
+    "No production database, ESI, community network request, API key generation in production, command registration or Discord message"
+  ],
+  "files": [
+    {
+      "file": "planet-desktop.png",
+      "bytes": 35219,
+      "sha256": "7335d65f519c6c11267e72f9cd9bade8942c375013f213eccd05988bb99ac154"
+    },
+    {
+      "file": "planets-desktop.png",
+      "bytes": 67629,
+      "sha256": "3155a876cd6e8544cfcf009c4eb1c623cfb95fe450c8792e046a84c54f40e1d9"
+    },
+    {
+      "file": "planets-mobile.png",
+      "bytes": 53244,
+      "sha256": "e23e617cd040ee078778b583f54f43e9d6c6266e036a5b441afa7925bfca472f"
+    }
+  ],
+  "release_version": "2.7.2",
+  "release_tag": "v2.7.2",
+  "release_capture_note": "Actual API/formatter development previews from 2.7.1 source, released in 2.7.2. Original unreleased labels retained as provenance. Synthetic SQLite data, not live Discord screenshots."
+}

@@ -29,6 +29,7 @@ SCOPES = {
     'sde:read': 'Search public SDE types, skill groups and solar systems',
     'pi:read': 'Read only your own consented characters’ cached PI states (personal data)',
     'pi:resources': 'Read planet surveys including your personal overrides (personal data)',
+    'pi:resources:public': 'Read only public SDE/community planet resource rankings (shareable; no manual surveys)',
     'skills:read': 'Read only your own consented characters’ cached queues and SP categories (personal data)',
 }
 HEAVY_SCOPES = {'intel:refresh', 'navigation:intel', 'scans:local'}
@@ -61,7 +62,7 @@ def available_scopes(db, user):
             allowed.extend(scopes)
     if can_view_section(user, 'navigation', db):allowed.append('navigation:keepstar')
     if any(can_view_section(user, s, db) for s in ['market', 'navigation', 'industry']):allowed.append('sde:read')
-    if can_view_section(user, 'planetary_industry', db):allowed.extend(['pi:read', 'pi:resources'])
+    if can_view_section(user, 'planetary_industry', db):allowed.extend(['pi:read', 'pi:resources', 'pi:resources:public'])
     if can_view_section(user, 'skills', db):allowed.append('skills:read')
     return allowed
 

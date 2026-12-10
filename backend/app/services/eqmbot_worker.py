@@ -116,6 +116,11 @@ async def perform(job_id,lease,job):
                 result=await asyncio.wait_for(execute(client,job['command'],options),timeout=120)
                 if contains_personal(result) and not job['ephemeral']:raise BotError('Private data cannot be returned to this channel')
                 content,attachment=render(job['command'],result)
+                if job['command'] in ['planet','planets']:
+                    from app.services.eqmbot_operations import planet_resource_text
+                    text=planet_resource_text(job['command'],result).encode('utf-8')
+                    if len(text)>2*1024*1024:raise BotError('Planet list exceeds 2 MiB. Request fewer planets.')
+                    attachment=[('eqm-planet-resources.txt',text,'text/plain; charset=utf-8'),('eqm-result.json',attachment,'application/json')]
                 if job['command'] in ['jump','route']:
                     from app.services.eqmbot_operations import jump_route_text, gate_route_text
                     text=(jump_route_text(result) if job['command']=='jump' else gate_route_text(result)).encode('utf-8')

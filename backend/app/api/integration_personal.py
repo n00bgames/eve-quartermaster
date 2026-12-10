@@ -11,6 +11,7 @@ from app.api.esi import serialize_character_skill_record, serialize_skill_queue_
 from app.db.session import get_db
 from app.models import EveCharacter, EsiToken, CharacterSkill, CharacterSkillQueueEntry, EveType, EveGroup, EveCategory
 from app.services import integration_keys as keys
+from app.schemas.integration_pi_resources import PiResources
 
 router = APIRouter(prefix='/integrations/v1', tags=['owner-bound integration API v1'], dependencies=[Depends(private)])
 
@@ -69,17 +70,17 @@ def skills(character_id: int, principal=Depends(scoped('skills:read')), db: Sess
         'queue': [serialize_skill_queue_entry(r) for r in queue_rows], 'notice': 'Cached owner-only skill data; no training or injection history is inferred.'}
 
 
-@router.get('/personal/pi/resources')
+@router.get('/personal/pi/resources', response_model=PiResources)
 def resources(q: str = Query('', max_length=200), center: str = Query('', max_length=255), jumps: int = Query(3, ge=0, le=20),
     resource: str = Query('', max_length=40), metric: Literal['density','measured'] = 'density',
-    limit: int = Query(10, ge=1, le=50), principal=Depends(scoped('pi:resources')), db: Session = Depends(get_db)):
+    limit: int = Query(10, ge=1, le=50), exact: bool = False,
+    principal=Depends(scoped('pi:resources')), db: Session = Depends(get_db)):
     _, user = keys.checked(db, principal, 'pi:resources')
-    result = pi_resources.list_resources(Response(), q=q, planet_type='', region='', center=center, jumps=jumps,
-        resource=resource, minimum=None, coverage='all', sort=resource or 'system', direction='desc' if resource else 'asc',
-        metric=metric, offset=0, limit=limit, user=user, db=db)
-    result.pop('capabilities', None);result.pop('revisions', None)
-    result['private'] = True
-    result['filters'] = dict(q=q,center=center,jumps=jumps,resource=resource,metric=metric)
+    from app.services.pi_resource_search import search
+    try:
+        result = search(db, owner_id=user.id, q=q, center=center, jumps=jumps, resource=resource, metric=metric, limit=limit, exact=exact)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
     keys.checked(db, principal, 'pi:resources')
     return result
 

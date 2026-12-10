@@ -44,8 +44,8 @@ Use `/eqm` followed by a subcommand. Public-data results default to ephemeral re
 | `sde query:… kind:…` | Item, skill, blueprint or system search |
 | `esi kind:… id:…` | Allowlisted public character/corporation/alliance/type/system metadata |
 | `pi character:…` | Own cached/projected PI states; omit pilot for all eligible owned pilots |
-| `planets near:… resource:… jumps:… metric:…` | Nearby resource ranking with your survey overrides |
-| `planet name:…` | Full applicable resource density/index list for an exact planet |
+| `planets near:… resource:… jumps:… count:… metric:… public:…` | Nearby resource ranking; count/public options available in 2.7.2, default private survey view |
+| `planet name:… public:…` | Full applicable resource list for an exact planet; public community option available in 2.7.2 |
 | `skills character:… view:…` | Own queue, SP totals, categories or individual trained skills |
 
 Ambiguity returns choices rather than silently selecting a target/pilot. Larger results include a bounded JSON attachment; results over 2 MiB ask for a narrower request. Names are escaped and automatic mentions disabled. Cache/observation timestamps remain in results. Unknown observations stay unknown. Density percentages and normalized pooled yield indices are distinct. PI/skills read existing snapshots/projections, without initiating character ESI refreshes, inferring injection history or taking in-game actions.
@@ -118,3 +118,18 @@ NPC station modes reject supercarriers/titans; choose Keepstar or POS-safe for t
 Keepstar routes use private imported Navigation data. Pair your own account in **Profile → EQMBot account connection** with both `navigation:jump` and **`navigation:keepstar`**. This is an explicit opt-in; existing keys are not upgraded. Keepstar replies are always ephemeral even with `public:true`. Shared public bot credentials cannot contain the private scope. Current Navigation permission and the selected key scopes are rechecked before result delivery. Normal Discord command/role/channel rules still apply. The connection UI now exposes all fourteen scopes without the old thirteen-item cap.
 
 After deploying, use **Settings → EQMBot → Register commands** to refresh the Discord slash-command definition and expose the new routing choice. Registration remains an explicit administrator action; deploying this release does not re-register commands or send a Discord message. [API details](integrations-v1.md#jump-routing-update--eqm-263) · [Synthetic captures](screenshots.md#jump-routing--eqm-263).
+
+
+## Detailed planet lookups - 2.7.2
+
+```text
+/eqm planets near:Dudreda resource:Base Metals jumps:10 count:6 public:true
+/eqm planets near:Dudreda resource:Base Metals jumps:3 count:5
+/eqm planet name:Dudreda I public:true
+```
+
+`count` defaults to five (1-20). `jumps` defaults to three (0-20) and bounds shortest SDE stargate distance before ranking. Rank by density percentages or `metric:measured` for pooled yield indices/sample counts. Resource names and canonical keys are accepted. Only eligible planet types appear; known zero differs from unknown. Equal readings prefer fewer jumps. Results include security, source/survey dates and cache age, with complete TXT and JSON attachments when the Discord preview is shorter.
+
+Default replies require your paired `pi:resources` scope and preserve private owner/shared/community survey precedence. `public:true` uses a separate `pi:resources:public` key scope and community-only API projection; it never reads personal/shared manual surveys, notes, reported sizes or character location. Server role/channel/public-result rules remain enforced. Colony PI and skills remain private.
+
+After updating, **Register Discord commands** to expose the new options. For public searches, explicitly **Generate or rotate public-tools key** with current PI view permission, or provide a custom replacement public-only key selecting `pi:resources:public`. Existing keys/scopes are unchanged automatically. [Complete behavior, operator steps and synthetic captures](releases/v2.7.2.md).
