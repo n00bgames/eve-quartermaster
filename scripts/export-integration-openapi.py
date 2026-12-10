@@ -1,0 +1,79 @@
+"""Export only the deployed scoped integration routes; no DB/network access.
+
+Run with the backend's Python dependencies installed:
+  python scripts/export-integration-openapi.py
+For another installation set --base-url to its scoped API URL.
+"""
+import argparse
+import json
+from pathlib import Path
+import sys
+
+
+def generate(root, base_url):
+    sys.path.insert(0, str(root/'backend'))
+    from app.main import app
+    from app.core.config import get_settings
+    from fastapi.openapi.utils import get_openapi
+    from fastapi.routing import APIRoute
+    prefix = get_settings().api_prefix+'/integrations/v1'
+    routes = [r for r in app.routes if isinstance(r,APIRoute) and r.path.startswith(prefix+'/')]
+    spec = get_openapi(title='EVE Quartermaster Scoped Integration API', version=app.version, routes=routes,
+        description='Scoped EQM API for external integrations. Create a key in Profile → Integration API keys. '
+        'Authenticate with Authorization: Bearer YOUR_EQM_API_KEY. Scopes are selected per key and intersect the owner’s current permissions. '
+        'No website/session/admin endpoints are part of this contract. Personal endpoints require explicit owner-bound scopes. '
+        'Honor 429 Retry-After. Intel collection, Local Scan and navigation intel also share a heavy-operation budget. '
+        'Intel auto-refresh requires intel:refresh; missing/partial public evidence does not establish zero activity or safety. '
+        'See https://github.com/n00bgames/eve-quartermaster/blob/main/docs/integrations-v1.md for coverage and field semantics.')
+    spec['servers']=[{'url':base_url.rstrip('/'),'description':'EQM scoped API base URL'}]
+    spec['externalDocs']={'description':'API guide and data/coverage limits','url':'https://github.com/n00bgames/eve-quartermaster/blob/main/docs/integrations-v1.md'}
+    spec['components']['securitySchemes']={'EQMApiKey':{'type':'http','scheme':'bearer','bearerFormat':'EQM scoped API key',
+        'description':'Paste the EQM API key only. The client sends Authorization: Bearer <key>. This is not a Discord bot token or EVE SSO token.'}}
+    spec['security']=[{'EQMApiKey':[]}]
+    spec['paths']={path[len(prefix):]:value for path,value in spec['paths'].items()}
+    def scopes(dependant):
+        result=set()
+        for dep in dependant.dependencies:
+            if dep.call and dep.call.__name__=='dependency':
+                closure=dict(zip(dep.call.__code__.co_freevars,[c.cell_contents for c in (dep.call.__closure__ or [])]))
+                if closure.get('scope'):result.add(closure['scope'])
+            result.update(scopes(dep))
+        return sorted(result)
+    for route in routes:
+        path=route.path[len(prefix):]
+        for method in route.methods:
+            op=spec['paths'][path][method.lower()]
+            op['parameters']=[p for p in op.get('parameters',[]) if not (p['in']=='header' and p['name'].lower()=='authorization')]
+            op['security']=[{'EQMApiKey':[]}]
+            op['x-required-scopes']=scopes(route.dependant)
+            notes=[]
+            if path=='/personal/characters':notes.append('Required scope: pi:read for dataset=pi; skills:read for dataset=skills.')
+            if path.startswith('/esi/public/'):
+                notes.append('Required scope: sde:read for type/system; intel:read for character/corporation/alliance.')
+            if path=='/capabilities':notes.append('Accepts any usable key; returns its current effective scopes and budgets.')
+            if path=='/intel/report':
+                notes.append('JSON includes report, profile, refresh, refresh_policy and evidence_status. Default refresh_mode=auto collects new/stale combat evidence only with intel:refresh; never uses cached combat only; always requires refresh scope but respects shared cooldowns. Quota/capacity blocks can return retained evidence and refresh_policy.blocked_status on HTTP200. profile.data.member_count is ESI membership, not online/combat pilots.')
+                op['x-optional-scopes']=['intel:refresh']
+            if path.startswith('/personal/'):
+                notes.append('Personal data is limited to the key owner and current dataset consent. Replies must remain private.')
+            if path in ['/intel/report','/scans/dscan','/scans/local']:
+                notes.append('format=json returns the structured JSON result. format=pdf downloads an ephemeral readable PDF, at most 2 MiB, with Content-Disposition attachment; no saved report/public token is created.')
+                op['responses']['200']['content']['application/pdf']={'schema':{'type':'string','format':'binary'}}
+            if op['x-required-scopes']:notes.insert(0,'Required scope(s): '+', '.join(op['x-required-scopes'])+'.')
+            op['description']='\n\n'.join(filter(None,[op.get('description'),*notes]))
+            for status,description in [('401','Missing/invalid/expired/revoked API key or owner credentials.'),('403','Missing selected scope or current owner permission.'),('429','Request/heavy-operation quota, target cooldown or shared capacity reached; honor Retry-After.')]:
+                op['responses'][status]={'description':description,'content':{'application/json':{'schema':{'type':'object','properties':{'detail':{}}}}}}
+            op['responses']['429']['headers']={'Retry-After':{'description':'Seconds to wait when supplied.','schema':{'type':'string'}}}
+    return spec
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[1])
+    parser.add_argument('--base-url',default='https://eqm.easyduneadmin.app/api/integrations/v1')
+    parser.add_argument('--output',type=Path)
+    args=parser.parse_args();root=args.root.resolve()
+    output=args.output or root/'static/integrations-openapi.json'
+    data=generate(root,args.base_url)
+    output.parent.mkdir(parents=True,exist_ok=True);output.write_text(json.dumps(data,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
+    print(json.dumps({'output':str(output),'version':data['info']['version'],'paths':len(data['paths']),'servers':data['servers']}))

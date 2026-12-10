@@ -1,0 +1,2579 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EVE Quartermaster Scoped Integration API",
+    "description": "Scoped EQM API for external integrations. Create a key in Profile → Integration API keys. Authenticate with Authorization: Bearer YOUR_EQM_API_KEY. Scopes are selected per key and intersect the owner’s current permissions. No website/session/admin endpoints are part of this contract. Personal endpoints require explicit owner-bound scopes. Honor 429 Retry-After. Intel collection, Local Scan and navigation intel also share a heavy-operation budget. Intel auto-refresh requires intel:refresh; missing/partial public evidence does not establish zero activity or safety. See https://github.com/n00bgames/eve-quartermaster/blob/main/docs/integrations-v1.md for coverage and field semantics.",
+    "version": "2.6.2"
+  },
+  "paths": {
+    "/capabilities": {
+      "get": {
+        "tags": [
+          "integration API v1"
+        ],
+        "summary": "Capabilities",
+        "operationId": "capabilities_api_integrations_v1_capabilities_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired/revoked API key or owner credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing selected scope or current owner permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request/heavy-operation quota, target cooldown or shared capacity reached; honor Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when supplied.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "EQMApiKey": []
+          }
+        ],
+        "x-required-scopes": [],
+        "description": "Accepts any usable key; returns its current effective scopes and budgets."
+      }
+    },
+    "/intel/resolve": {
+      "post": {
+        "tags": [
+          "integration API v1"
+        ],
+        "summary": "Resolve",
+        "operationId": "resolve_api_integrations_v1_intel_resolve_post",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveName"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired/revoked API key or owner credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing selected scope or current owner permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request/heavy-operation quota, target cooldown or shared capacity reached; honor Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when supplied.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "EQMApiKey": []
+          }
+        ],
+        "x-required-scopes": [
+          "intel:resolve"
+        ],
+        "description": "Required scope(s): intel:resolve."
+      }
+    },
+    "/intel/report": {
+      "get": {
+        "tags": [
+          "integration API v1"
+        ],
+        "summary": "Report",
+        "operationId": "report_api_integrations_v1_intel_report_get",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "character",
+                "corporation",
+                "alliance",
+                "system"
+              ],
+              "type": "string",
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "eve_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "exclusiveMinimum": 0,
+              "title": "Eve Id"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 90,
+              "minimum": 1,
+              "default": 30,
+              "title": "Days"
+            }
+          },
+          {
+            "name": "refresh_mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "auto",
+                "never",
+                "always"
+              ],
+              "type": "string",
+              "default": "auto",
+              "title": "Refresh Mode"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "pdf"
+              ],
+              "type": "string",
+              "default": "json",
+              "title": "Format"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired/revoked API key or owner credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing selected scope or current owner permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request/heavy-operation quota, target cooldown or shared capacity reached; honor Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when supplied.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "EQMApiKey": []
+          }
+        ],
+        "x-required-scopes": [
+          "intel:read"
+        ],
+        "x-optional-scopes": [
+          "intel:refresh"
+        ],
+        "description": "Required scope(s): intel:read.\n\nJSON includes report, profile, refresh, refresh_policy and evidence_status. Default refresh_mode=auto collects new/stale combat evidence only with intel:refresh; never uses cached combat only; always requires refresh scope but respects shared cooldowns. Quota/capacity blocks can return retained evidence and refresh_policy.blocked_status on HTTP200. profile.data.member_count is ESI membership, not online/combat pilots.\n\nformat=json returns the structured JSON result. format=pdf downloads an ephemeral readable PDF, at most 2 MiB, with Content-Disposition attachment; no saved report/public token is created."
+      }
+    },
+    "/intel/refresh": {
+      "post": {
+        "tags": [
+          "integration API v1"
+        ],
+        "summary": "Public Refresh",
+        "operationId": "public_refresh_api_integrations_v1_intel_refresh_post",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTarget"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired/revoked API key or owner credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing selected scope or current owner permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request/heavy-operation quota, target cooldown or shared capacity reached; honor Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when supplied.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "EQMApiKey": []
+          }
+        ],
+        "x-required-scopes": [
+          "intel:refresh"
+        ],
+        "description": "Required scope(s): intel:refresh."
+      }
+    },
+    "/market/items": {
+      "get": {
+        "tags": [
+          "integration API v1"
+        ],
+        "summary": "Items",
+        "operationId": "items_api_integrations_v1_market_items_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired/revoked API key or owner credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing selected scope or current owner permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request/heavy-operation quota, target cooldown or shared capacity reached; honor Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when supplied.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "EQMApiKey": []
+          }
+        ],
+        "x-required-scopes": [
+          "market:read"
+        ],
+        "description": "Required scope(s): market:read."
+      }
+    },
+    "/market/prices": {
+      "post": {
+        "tags": [
+          "integration API v1"
+        ],
+        "summary": "Prices",
+        "operationId": "prices_api_integrations_v1_market_prices_post",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarketInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired/revoked API key or owner credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing selected scope or current owner permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request/heavy-operation quota, target cooldown or shared capacity reached; honor Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when supplied.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "EQMApiKey": []
+          }
+        ],
+        "x-required-scopes": [
+          "market:read"
+        ],
+        "description": "Required scope(s): market:read."
+      }
+    },
+    "/navigation/systems": {
+      "get": {
+        "tags": [
+          "integration API v1"
+        ],
+        "summary": "Systems",
+        "operationId": "systems_api_integrations_v1_navigation_systems_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "title": "Q"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired/revoked API key or owner credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing selected scope or current owner permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request/heavy-operation quota, target cooldown or shared capacity reached; honor Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when supplied.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "EQMApiKey": []
+          }
+        ],
+        "x-required-scopes": [
+          "navigation:route"
+        ],
+        "description": "Required scope(s): navigation:route."
+      }
+    },
+    "/navigation/route": {
+      "post": {
+        "tags": [
+          "integration API v1"
+        ],
+        "summary": "Route",
+        "operationId": "route_api_integrations_v1_navigation_route_post",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GateInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired/revoked API key or owner credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing selected scope or current owner permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request/heavy-operation quota, target cooldown or shared capacity reached; honor Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when supplied.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "EQMApiKey": []
+          }
+        ],
+        "x-required-scopes": [
+          "navigation:route"
+        ],
+        "description": "Required scope(s): navigation:route."
+      }
+    },
+    "/navigation/jump/ships": {
+      "get": {
+        "tags": [
+          "integration API v1"
+        ],
+        "summary": "Ships",
+        "operationId": "ships_api_integrations_v1_navigation_jump_ships_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired/revoked API key or owner credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing selected scope or current owner permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request/heavy-operation quota, target cooldown or shared capacity reached; honor Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when supplied.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "EQMApiKey": []
+          }
+        ],
+        "x-required-scopes": [
+          "navigation:jump"
+        ],
+        "description": "Required scope(s): navigation:jump."
+      }
+    },
+    "/navigation/jump/route": {
+      "post": {
+        "tags": [
+          "integration API v1"
+        ],
+        "summary": "Jump Route",
+        "operationId": "jump_route_api_integrations_v1_navigation_jump_route_post",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JumpInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired/revoked API key or owner credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing selected scope or current owner permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request/heavy-operation quota, target cooldown or shared capacity reached; honor Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when supplied.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "EQMApiKey": []
+          }
+        ],
+        "x-required-scopes": [
+          "navigation:jump"
+        ],
+        "description": "Required scope(s): navigation:jump."
+      }
+    },
+    "/navigation/system-intel": {
+      "get": {
+        "tags": [
+          "integration API v1"
+        ],
+        "summary": "System Intel",
+        "operationId": "system_intel_api_integrations_v1_navigation_system_intel_get",
+        "parameters": [
+          {
+            "name": "system",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "title": "System"
+            }
+          },
+          {
+            "name": "mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "pvp",
+                "industrial"
+              ],
+              "type": "string",
+              "default": "pvp",
+              "title": "Mode"
+            }
+          },
+          {
+            "name": "hours",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 24,
+              "minimum": 1,
+              "default": 24,
+              "title": "Hours"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 90,
+              "minimum": 1,
+              "default": 30,
+              "title": "Days"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired/revoked API key or owner credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing selected scope or current owner permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request/heavy-operation quota, target cooldown or shared capacity reached; honor Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when supplied.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "EQMApiKey": []
+          }
+        ],
+        "x-required-scopes": [
+          "navigation:intel"
+        ],
+        "description": "Required scope(s): navigation:intel."
+      }
+    },
+    "/navigation/gatecheck": {
+      "post": {
+        "tags": [
+          "integration API v1"
+        ],
+        "summary": "Gatecheck",
+        "operationId": "gatecheck_api_integrations_v1_navigation_gatecheck_post",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GatecheckInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired/revoked API key or owner credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing selected scope or current owner permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request/heavy-operation quota, target cooldown or shared capacity reached; honor Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when supplied.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "EQMApiKey": []
+          }
+        ],
+        "x-required-scopes": [
+          "navigation:intel"
+        ],
+        "description": "Required scope(s): navigation:intel."
+      }
+    },
+    "/scans/local": {
+      "post": {
+        "tags": [
+          "integration API v1"
+        ],
+        "summary": "Local",
+        "operationId": "local_api_integrations_v1_scans_local_post",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "pdf"
+              ],
+              "type": "string",
+              "default": "json",
+              "title": "Format"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired/revoked API key or owner credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing selected scope or current owner permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request/heavy-operation quota, target cooldown or shared capacity reached; honor Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when supplied.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "EQMApiKey": []
+          }
+        ],
+        "x-required-scopes": [
+          "scans:local"
+        ],
+        "description": "Required scope(s): scans:local.\n\nformat=json returns the structured JSON result. format=pdf downloads an ephemeral readable PDF, at most 2 MiB, with Content-Disposition attachment; no saved report/public token is created."
+      }
+    },
+    "/scans/dscan": {
+      "post": {
+        "tags": [
+          "integration API v1"
+        ],
+        "summary": "Directional",
+        "operationId": "directional_api_integrations_v1_scans_dscan_post",
+        "parameters": [
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "pdf"
+              ],
+              "type": "string",
+              "default": "json",
+              "title": "Format"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DscanInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired/revoked API key or owner credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing selected scope or current owner permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request/heavy-operation quota, target cooldown or shared capacity reached; honor Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when supplied.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "EQMApiKey": []
+          }
+        ],
+        "x-required-scopes": [
+          "scans:dscan"
+        ],
+        "description": "Required scope(s): scans:dscan.\n\nformat=json returns the structured JSON result. format=pdf downloads an ephemeral readable PDF, at most 2 MiB, with Content-Disposition attachment; no saved report/public token is created."
+      }
+    },
+    "/personal/characters": {
+      "get": {
+        "tags": [
+          "owner-bound integration API v1"
+        ],
+        "summary": "Characters",
+        "operationId": "characters_api_integrations_v1_personal_characters_get",
+        "parameters": [
+          {
+            "name": "dataset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "pi",
+                "skills"
+              ],
+              "type": "string",
+              "default": "skills",
+              "title": "Dataset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired/revoked API key or owner credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing selected scope or current owner permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request/heavy-operation quota, target cooldown or shared capacity reached; honor Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when supplied.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "EQMApiKey": []
+          }
+        ],
+        "x-required-scopes": [],
+        "description": "Required scope: pi:read for dataset=pi; skills:read for dataset=skills.\n\nPersonal data is limited to the key owner and current dataset consent. Replies must remain private."
+      }
+    },
+    "/personal/pi": {
+      "get": {
+        "tags": [
+          "owner-bound integration API v1"
+        ],
+        "summary": "Colonies",
+        "operationId": "colonies_api_integrations_v1_personal_pi_get",
+        "parameters": [
+          {
+            "name": "character_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Character Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired/revoked API key or owner credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing selected scope or current owner permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request/heavy-operation quota, target cooldown or shared capacity reached; honor Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when supplied.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "EQMApiKey": []
+          }
+        ],
+        "x-required-scopes": [
+          "pi:read"
+        ],
+        "description": "Required scope(s): pi:read.\n\nPersonal data is limited to the key owner and current dataset consent. Replies must remain private."
+      }
+    },
+    "/personal/skills/{character_id}": {
+      "get": {
+        "tags": [
+          "owner-bound integration API v1"
+        ],
+        "summary": "Skills",
+        "operationId": "skills_api_integrations_v1_personal_skills__character_id__get",
+        "parameters": [
+          {
+            "name": "character_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Character Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired/revoked API key or owner credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing selected scope or current owner permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request/heavy-operation quota, target cooldown or shared capacity reached; honor Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when supplied.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "EQMApiKey": []
+          }
+        ],
+        "x-required-scopes": [
+          "skills:read"
+        ],
+        "description": "Required scope(s): skills:read.\n\nPersonal data is limited to the key owner and current dataset consent. Replies must remain private."
+      }
+    },
+    "/personal/pi/resources": {
+      "get": {
+        "tags": [
+          "owner-bound integration API v1"
+        ],
+        "summary": "Resources",
+        "operationId": "resources_api_integrations_v1_personal_pi_resources_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "center",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255,
+              "default": "",
+              "title": "Center"
+            }
+          },
+          {
+            "name": "jumps",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 20,
+              "minimum": 0,
+              "default": 3,
+              "title": "Jumps"
+            }
+          },
+          {
+            "name": "resource",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 40,
+              "default": "",
+              "title": "Resource"
+            }
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "density",
+                "measured"
+              ],
+              "type": "string",
+              "default": "density",
+              "title": "Metric"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired/revoked API key or owner credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing selected scope or current owner permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request/heavy-operation quota, target cooldown or shared capacity reached; honor Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when supplied.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "EQMApiKey": []
+          }
+        ],
+        "x-required-scopes": [
+          "pi:resources"
+        ],
+        "description": "Required scope(s): pi:resources.\n\nPersonal data is limited to the key owner and current dataset consent. Replies must remain private."
+      }
+    },
+    "/sde/lookup": {
+      "get": {
+        "tags": [
+          "owner-bound integration API v1"
+        ],
+        "summary": "Sde",
+        "operationId": "sde_api_integrations_v1_sde_lookup_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120,
+              "title": "Q"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "item",
+                "skill",
+                "blueprint",
+                "system"
+              ],
+              "type": "string",
+              "default": "item",
+              "title": "Kind"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired/revoked API key or owner credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing selected scope or current owner permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request/heavy-operation quota, target cooldown or shared capacity reached; honor Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when supplied.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "EQMApiKey": []
+          }
+        ],
+        "x-required-scopes": [
+          "sde:read"
+        ],
+        "description": "Required scope(s): sde:read."
+      }
+    },
+    "/esi/public/{kind}/{eve_id}": {
+      "get": {
+        "tags": [
+          "public ESI integration"
+        ],
+        "summary": "Metadata",
+        "operationId": "metadata_api_integrations_v1_esi_public__kind___eve_id__get",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "character",
+                "corporation",
+                "alliance",
+                "type",
+                "system"
+              ],
+              "type": "string",
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "eve_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "exclusiveMinimum": 0,
+              "title": "Eve Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing/invalid/expired/revoked API key or owner credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing selected scope or current owner permission.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request/heavy-operation quota, target cooldown or shared capacity reached; honor Retry-After.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "detail": {}
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when supplied.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "EQMApiKey": []
+          }
+        ],
+        "x-required-scopes": [],
+        "description": "Required scope: sde:read for type/system; intel:read for character/corporation/alliance."
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DscanInput": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 100000,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "manual_recons": {
+            "additionalProperties": {
+              "type": "integer",
+              "maximum": 1000.0,
+              "minimum": 0.0
+            },
+            "type": "object",
+            "title": "Manual Recons"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "DscanInput"
+      },
+      "GateInput": {
+        "properties": {
+          "origin": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Origin"
+          },
+          "destination": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Destination"
+          },
+          "highsec_only": {
+            "type": "boolean",
+            "title": "Highsec Only",
+            "default": false
+          },
+          "prefer_safer": {
+            "type": "boolean",
+            "title": "Prefer Safer",
+            "default": true
+          },
+          "avoid_systems": {
+            "items": {
+              "type": "string",
+              "maxLength": 255,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Avoid Systems"
+          },
+          "context_gate_hops": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Context Gate Hops",
+            "default": 1
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "origin",
+          "destination"
+        ],
+        "title": "GateInput"
+      },
+      "GatecheckInput": {
+        "properties": {
+          "origin": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Origin"
+          },
+          "destination": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Destination"
+          },
+          "highsec_only": {
+            "type": "boolean",
+            "title": "Highsec Only",
+            "default": false
+          },
+          "prefer_safer": {
+            "type": "boolean",
+            "title": "Prefer Safer",
+            "default": true
+          },
+          "avoid_systems": {
+            "items": {
+              "type": "string",
+              "maxLength": 255,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Avoid Systems"
+          },
+          "context_gate_hops": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Context Gate Hops",
+            "default": 1
+          },
+          "hours": {
+            "type": "integer",
+            "maximum": 24.0,
+            "minimum": 1.0,
+            "title": "Hours",
+            "default": 1
+          },
+          "industrial_only": {
+            "type": "boolean",
+            "title": "Industrial Only",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "origin",
+          "destination"
+        ],
+        "title": "GatecheckInput"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "JumpInput": {
+        "properties": {
+          "origin": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Origin"
+          },
+          "destination": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Destination"
+          },
+          "ship": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Ship",
+            "default": "Rhea"
+          },
+          "jump_drive_calibration": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Jump Drive Calibration",
+            "default": 5
+          },
+          "jump_fuel_conservation": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Jump Fuel Conservation",
+            "default": 5
+          },
+          "context_gate_hops": {
+            "type": "integer",
+            "maximum": 2.0,
+            "minimum": 0.0,
+            "title": "Context Gate Hops",
+            "default": 1
+          },
+          "station_safety": {
+            "type": "string",
+            "enum": [
+              "any",
+              "avoid_red_only",
+              "green",
+              "pos"
+            ],
+            "title": "Station Safety",
+            "default": "any"
+          },
+          "kill_filter": {
+            "type": "string",
+            "enum": [
+              "industrial",
+              "all"
+            ],
+            "title": "Kill Filter",
+            "default": "industrial"
+          },
+          "jump_activity_hours": {
+            "type": "integer",
+            "maximum": 24.0,
+            "minimum": 1.0,
+            "title": "Jump Activity Hours",
+            "default": 6
+          },
+          "avoid_systems": {
+            "items": {
+              "type": "string",
+              "maxLength": 255,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Avoid Systems"
+          },
+          "waypoints": {
+            "items": {
+              "type": "string",
+              "maxLength": 255,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Waypoints"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "origin",
+          "destination"
+        ],
+        "title": "JumpInput"
+      },
+      "LocalInput": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 30000,
+            "minLength": 1,
+            "title": "Text"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "LocalInput"
+      },
+      "MarketInput": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 10000,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "hubs": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "jita",
+                "amarr",
+                "hek",
+                "dodixie",
+                "rens"
+              ]
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Hubs"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "MarketInput"
+      },
+      "RefreshTarget": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "character",
+              "corporation",
+              "alliance",
+              "system"
+            ],
+            "title": "Kind"
+          },
+          "eve_id": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Eve Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "eve_id"
+        ],
+        "title": "RefreshTarget"
+      },
+      "ResolveName": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "any",
+              "character",
+              "corporation",
+              "alliance",
+              "system"
+            ],
+            "title": "Kind",
+            "default": "any"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "ResolveName"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "EQMApiKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "EQM scoped API key",
+        "description": "Paste the EQM API key only. The client sends Authorization: Bearer <key>. This is not a Discord bot token or EVE SSO token."
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://eqm.easyduneadmin.app/api/integrations/v1",
+      "description": "EQM scoped API base URL"
+    }
+  ],
+  "externalDocs": {
+    "description": "API guide and data/coverage limits",
+    "url": "https://github.com/n00bgames/eve-quartermaster/blob/main/docs/integrations-v1.md"
+  },
+  "security": [
+    {
+      "EQMApiKey": []
+    }
+  ]
+}

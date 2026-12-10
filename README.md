@@ -40,7 +40,7 @@ The current application/package version is **v2.6.2** (`2.6.2`). This hotfix imp
 
 ![Watch management — synthetic implementation capture](static/ss/v2.6.2/watch-management-preview/watch-management-desktop.png)
 
-**Scoped API keys and EQMBot (2.6.1).** Thirteen API scopes, sixteen Discord commands, role/channel policies, private owner pairing and public market/corporation watches. Configure your Discord application and server policies to activate the bot. [API contract](docs/integrations-v1.md) · [EQMBot setup/commands](docs/eqmbot.md).
+**Scoped API keys and EQMBot (2.6.1).** Thirteen API scopes, sixteen Discord commands, role/channel policies, private owner pairing and public market/corporation watches. Configure your Discord application and server policies to activate the bot. [API contract](docs/integrations-v1.md) · [OpenAPI specification](https://eqm.easyduneadmin.app/integrations-openapi.json) · [EQMBot setup/commands](docs/eqmbot.md).
 
 ![EQMBot settings — synthetic development preview](static/ss/v2.6.1/eqmbot-preview/eqmbot-application-desktop.png)
 

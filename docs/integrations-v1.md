@@ -2,6 +2,16 @@
 
 Released in EQM 2.6.1. Apply migrations **0117_integration_keys → 0118_eqmbot** after 0116 with matching backend/frontend when a release is authorized. Android 2.6.2/build50 is rebuilt. No new ESI scope is required.
 
+## Connection and OpenAPI specification
+
+- **Base URL:** `https://eqm.easyduneadmin.app/api/integrations/v1`
+- **OpenAPI specification:** [integrations-openapi.json](https://eqm.easyduneadmin.app/integrations-openapi.json)
+- **Authentication:** `Authorization: Bearer YOUR_EQM_API_KEY`
+
+The public machine-readable OpenAPI 3.1 document contains the scoped integration routes only. Its `servers` entry already includes `/api/integrations/v1`; paths such as `/intel/report` are relative to that server URL. Do not append the prefix twice. The document is public; calls still require a key and current permissions. An OpenAPI import does not grant any scope.
+
+Regenerate after changing integration routes with the backend's installed dependencies: `python scripts/export-integration-openapi.py`. Self-hosters should pass `--base-url https://YOUR_HOST/api/integrations/v1` and rebuild the static/frontend image. The export imports route definitions only and performs no database query or network call. PDF responses and conditional/dynamic scopes are documented; loosely typed JSON result bodies follow the detailed contracts below.
+
 ## Generate and manage a key
 
 Open **Profile → Integration API keys → Manage API keys**. Name the integration, select only the necessary scopes, choose an expiry (1–365 days) and request limit (1–60/minute), plus a shared heavy-operation allowance (1–120/hour, default 6), then **Generate API key**. The default selection is public intel resolve/read, when available. Market/navigation/scan scopes require explicit selection.
