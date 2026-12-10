@@ -19,6 +19,8 @@
 
 # EVE Quartermaster
 
+[Privacy Policy](https://eqm.easyduneadmin.app/privacy-policy.html) · [Terms of Service](https://eqm.easyduneadmin.app/terms-of-service.html) · [Repository policy](PRIVACY.md)
+
 **EVE is Excel in a flight suit.**
 
 EVE Quartermaster is a containerized, database-first EVE Online quartermaster and alliance operations tool. It tracks characters, corporations, assets, blueprints, recipes, skills, standings/contact sync, wallet snapshots, permissions, audit events, and long-term analytics from EVE ESI plus imported SDE data.
