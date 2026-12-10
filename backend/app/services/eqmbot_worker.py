@@ -54,6 +54,7 @@ def credential(db,config,discord_user_id,scopes,guild_id):
             for scope in scopes:keys.checked(db,principal,scope)
             return unseal(link.api_key_encrypted),principal,'personal'
     if not set(scopes)<=PUBLIC_SCOPES or not guild_id:
+        if 'navigation:keepstar' in scopes:raise BotError('Pair your own EQM account in Profile with navigation:jump and navigation:keepstar to use private Keepstar routes.')
         raise BotError('Link your own EQM account and grant the required scopes in Profile')
     return public_credential(db,config,scopes)
 
@@ -115,6 +116,11 @@ async def perform(job_id,lease,job):
                 result=await asyncio.wait_for(execute(client,job['command'],options),timeout=120)
                 if contains_personal(result) and not job['ephemeral']:raise BotError('Private data cannot be returned to this channel')
                 content,attachment=render(job['command'],result)
+                if job['command']=='jump':
+                    from app.services.eqmbot_operations import jump_route_text
+                    text=jump_route_text(result).encode('utf-8')
+                    if len(text)>2*1024*1024:raise BotError('Route text exceeds 2 MiB. Use fewer waypoints.')
+                    attachment=[('eqm-jump-route.txt',text,'text/plain; charset=utf-8'),('eqm-result.json',attachment,'application/json')]
                 if job['command'] in ['intel','dscan','local'] and (job['command'] != 'intel' or 'report' in result):
                     from app.services.integration_report_pdf import render as render_pdf, MAX_BYTES
                     pdf=await asyncio.to_thread(render_pdf,job['command'],result)

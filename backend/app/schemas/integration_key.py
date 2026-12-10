@@ -1,14 +1,14 @@
-from typing import Literal
+from typing import Literal, get_args
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-Scope = Literal['intel:resolve', 'intel:read', 'intel:refresh', 'market:read', 'navigation:route', 'navigation:jump', 'navigation:intel', 'scans:dscan', 'scans:local', 'sde:read', 'pi:read', 'pi:resources', 'skills:read']
+Scope = Literal['intel:resolve', 'intel:read', 'intel:refresh', 'market:read', 'navigation:route', 'navigation:jump', 'navigation:keepstar', 'navigation:intel', 'scans:dscan', 'scans:local', 'sde:read', 'pi:read', 'pi:resources', 'skills:read']
 Kind = Literal['character', 'corporation', 'alliance', 'system']
 
 
 class CreateKey(BaseModel):
     model_config = ConfigDict(extra='forbid')
     name: str = Field(min_length=1, max_length=80)
-    scopes: list[Scope] = Field(min_length=1, max_length=13)
+    scopes: list[Scope] = Field(min_length=1, max_length=len(get_args(Scope)))
     expires_in_days: int = Field(default=90, ge=1, le=365, strict=True)
     requests_per_minute: int = Field(default=20, ge=1, le=60, strict=True)
     heavy_per_hour: int = Field(default=6, ge=1, le=120, strict=True)

@@ -36,7 +36,7 @@ COMMANDS = {c.name:c for c in [
     Command('route','Plan a gate route with safety and avoidance settings',('navigation:route',),False,
         (text('origin','Starting system',True),text('destination','Destination system',True),boolean('highsec','Require highsec'),boolean('safer','Prefer safer systems'),text('avoid','Comma-separated avoided systems',max_length=2000))),
     Command('jump','Plan jump range, fuel and public docking/open-space guidance',('navigation:jump',),False,
-        (text('origin','Starting system',True),text('destination','Destination system',True),text('ship','Ship profile, e.g. Rhea or Nyx'),integer('calibration','Jump Drive Calibration level (default V)',0,5),integer('conservation','Jump Fuel Conservation level (default V)',0,5),text('waypoints','Comma-separated required cyno systems',max_length=2000),text('avoid','Comma-separated avoided systems',max_length=2000))),
+        (text('origin','Starting system',True),text('destination','Destination system',True),text('ship','Ship profile, e.g. Rhea or Nyx'),text('routing','Docking/cyno routing; Keepstar uses a private paired scope',choices=['green','non-red','any_station','keepstar','pos_safe']),integer('calibration','Jump Drive Calibration level (default V)',0,5),integer('conservation','Jump Fuel Conservation level (default V)',0,5),text('waypoints','Comma-separated required cyno systems',max_length=2000),text('avoid','Comma-separated avoided systems',max_length=2000))),
     Command('gatecheck','Check public danger along a proposed gate route',('navigation:intel',),False,
         (text('origin','Starting system',True),text('destination','Destination system',True),integer('hours','Recent activity window in hours',1,24),boolean('highsec','Require highsec'),text('avoid','Comma-separated avoided systems',max_length=2000))),
     Command('system','Check public system PvP or industrial intel',('navigation:intel',),False,
@@ -63,8 +63,13 @@ COMMANDS = {c.name:c for c in [
 def required_scopes(command, options):
     result = list(COMMANDS[command].scopes)
     if command == 'intel' and options.get('refresh'):result.append('intel:refresh')
+    if command == 'jump' and options.get('routing')=='keepstar':result.append('navigation:keepstar')
     if command == 'esi' and options.get('kind') in ['type','system']:result = ['sde:read']
     return result
+
+
+def private_reply(command, options):
+    return COMMANDS[command].personal or (command=='jump' and options.get('routing')=='keepstar')
 
 
 def parse_options(command, raw):

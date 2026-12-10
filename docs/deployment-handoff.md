@@ -226,3 +226,8 @@ Apply additive migrations 0117_integration_keys and 0118_eqmbot after 0116; depl
 ## EQMBot reports/watch hotfix — v2.6.2
 
 Deploy matching backend, regular worker, eqmbot-worker and frontend. Schema0118 unchanged; no migration or new dependency. Preserve bot configuration, encrypted credentials, linked keys, watches/cursors, Compose profiles/overlays and data volumes. Rebuild Android2.6.2/build50 using the existing signing identity. Verify current app/revision, API download authentication, cached-only PDF operation and dedicated worker registration. Do not generate live keys/watches or send Discord messages as probes.
+
+
+## Jump routing — v2.6.3
+
+Deploy matching backend/frontend/both workers. No migration; schema0118 unchanged. Preserve paired/shared keys and bot policies; do not auto-grant navigation:keepstar. Re-register commands explicitly via Settings → EQMBot → Manage EQMBot → Register Discord commands after deployment. The new routing option requires this schema update. Private Keepstar routes require own pairing with navigation:jump+navigation:keepstar; shared public keys remain prohibited. Fresh Android2.6.3/build51 uses the existing certificate. Verify the published OpenAPI routing enum, scope annotation, actual route reply/text formatter and anonymous/private-scope denials. No live registration/message is a deployment probe.

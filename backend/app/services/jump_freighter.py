@@ -22,7 +22,7 @@ JDC_RANGE_BONUS_PER_LEVEL = 0.2
 JFC_FUEL_REDUCTION_PER_LEVEL = 0.1
 ESI_SYSTEM_JUMPS_URL = "https://esi.evetech.net/latest/universe/system_jumps/?datasource=tranquility"
 ESI_SYSTEM_KILLS_URL = "https://esi.evetech.net/latest/universe/system_kills/?datasource=tranquility"
-USER_AGENT = "EVE-Quartermaster/2.6.2 jump-capable-route-intel"
+USER_AGENT = "EVE-Quartermaster/2.6.3 jump-capable-route-intel"
 
 FUEL_TYPE_NAMES = {
     16274: "Helium Isotopes",
@@ -237,8 +237,8 @@ def _keepstar_locations(db: Session, system_ids: list[int] | None = None) -> lis
     return list(db.scalars(query.order_by(Location.system_id, Location.name)).all())
 
 
-def _station_profiles(db: Session, ship: JumpFreighterShip | None = None) -> dict[int, dict[str, Any]]:
-    if requires_keepstar(ship):
+def _station_profiles(db: Session, ship: JumpFreighterShip | None = None, *, keepstar_only: bool = False) -> dict[int, dict[str, Any]]:
+    if requires_keepstar(ship) or keepstar_only:
         profiles: dict[int, dict[str, Any]] = {}
         for structure in _keepstar_locations(db):
             profile = profiles.setdefault(structure.system_id, {"station_count": 0, "risks": set()})
@@ -269,6 +269,7 @@ def _alternate_station_status(profile: dict[str, Any] | None) -> str:
 
 
 def _station_safety_system_ids(db: Session, station_safety: str, ship: JumpFreighterShip | None = None) -> set[int]:
+    if station_safety == 'keepstar':return set(_station_profiles(db,ship,keepstar_only=True))
     if requires_keepstar(ship):
         return set(_station_profiles(db, ship))
     mode = station_safety.strip().lower()
@@ -287,6 +288,8 @@ def _station_safety_system_ids(db: Session, station_safety: str, ship: JumpFreig
 
 
 def _station_safety_label(station_safety: str, ship: JumpFreighterShip | None = None) -> str:
+    if station_safety == 'keepstar':return 'Known Keepstars at every automatic stop'
+    if station_safety == 'pos_safe':return 'POS / open-space cyno geometry (tower/access unverified)'
     if requires_keepstar(ship):
         return "POS / open-space cyno (no docking validation)" if station_safety.strip().lower() == "pos" else "Known Keepstars only"
     return {
@@ -396,16 +399,18 @@ def _jump_path(
         raise ValueError("Jump freighter destination must be lowsec/nullsec for a cyno. Use a nearby cyno system, then plan the gate leg separately.")
     if station_safety.strip().lower() == "pos" and not requires_keepstar(ship):
         raise ValueError("POS / open-space destination mode is available only for supercarriers and titans.")
-    open_space_supercapital_destination = requires_keepstar(ship) and station_safety.strip().lower() == "pos"
+    open_space_supercapital_destination = (requires_keepstar(ship) and station_safety == 'pos') or station_safety == 'pos_safe'
     if open_space_supercapital_destination:
         # A POS is not a dockable location and its exact moon/tower does not
         # affect system-to-system jump geometry. Treat this as explicit
         # range-only validation for the selected destination system.
         allowed_station_system_ids = {destination.system_id}
+        if station_safety == 'pos_safe':
+            allowed_station_system_ids.update(s.system_id for s in _known_space_systems(db) if cyno_eligible(s))
     else:
-        station_system_ids = _station_safety_system_ids(db, "any", ship)
+        station_system_ids = _station_safety_system_ids(db, 'keepstar' if station_safety == 'keepstar' else 'any', ship)
         if not allow_unstationed_destination and destination.system_id not in station_system_ids:
-            if requires_keepstar(ship):
+            if requires_keepstar(ship) or station_safety == 'keepstar':
                 raise ValueError(f"{destination.name} has no known Keepstar. Select POS / open-space cyno to validate jump geometry without a dockable destination.")
             raise ValueError(f"{destination.name} has no imported NPC stations. Jump-capable cyno targets must have an NPC station; choose a nearby station system and gate the final leg.")
         allowed_station_system_ids = _station_safety_system_ids(db, station_safety, ship)
@@ -434,7 +439,7 @@ def _jump_path(
                 "y_ly": (system.y or 0) / LIGHT_YEAR_METERS,
                 "z_ly": (system.z or 0) / LIGHT_YEAR_METERS,
                 "eligible_midpoint": cyno_eligible(system)
-                and (system.system_id in allowed_station_system_ids or requires_keepstar(ship)),
+                and (system.system_id in allowed_station_system_ids or (requires_keepstar(ship) and station_safety != 'keepstar')),
             }
             for system in by_id.values()
         ],
@@ -448,7 +453,7 @@ def _jump_path(
             max_range_ly,
             allowed_station_system_ids,
             avoid_system_ids,
-            ship,
+            None if station_safety == 'keepstar' else ship,
         ),
     )
     if engine_observations is not None:
@@ -632,10 +637,10 @@ def serialize_station(station: EveStation) -> dict[str, Any]:
     }
 
 
-def stations_by_system(db: Session, system_ids: list[int], ship: JumpFreighterShip | None = None) -> dict[int, list[dict[str, Any]]]:
+def stations_by_system(db: Session, system_ids: list[int], ship: JumpFreighterShip | None = None, *, keepstar_only: bool = False) -> dict[int, list[dict[str, Any]]]:
     if not system_ids:
         return {}
-    if requires_keepstar(ship):
+    if requires_keepstar(ship) or keepstar_only:
         result: dict[int, list[dict[str, Any]]] = {}
         for structure in _keepstar_locations(db, system_ids):
             type_name = "Upwell Palatine Keepstar" if structure.type_id == 40340 else "Keepstar"
@@ -980,10 +985,12 @@ def plan_jump_freighter_route(
             raise ValueError(f"{system.name} is in Pochven, which is excluded from the jump planner.")
     max_range = jump_range_ly(ship, jump_drive_calibration)
     station_safety = station_safety.strip().lower()
+    if station_safety == 'keepstar' and public_only:
+        raise ValueError('Keepstar routing requires the private navigation:keepstar scope')
     if public_only and requires_keepstar(ship):
         # Integration keys cannot infer private imported Keepstar locations,
         # including via route eligibility or alternative-system suggestions.
-        station_safety = 'pos'
+        station_safety = 'pos_safe' if station_safety == 'pos_safe' else 'pos'
     kill_filter = kill_filter.strip().lower()
     if kill_filter not in {"industrial", "all"}:
         raise ValueError("Unknown kill filter. Use industrial or all.")
@@ -1013,6 +1020,10 @@ def plan_jump_freighter_route(
         manual_ids.add(system.system_id)
 
     route_mode = "waypoint_assisted" if manual_waypoints else "automatic"
+    if station_safety == 'keepstar':
+        known=set(_station_profiles(db,ship,keepstar_only=True))
+        for checkpoint in [*manual_waypoints,destination]:
+            if checkpoint.system_id not in known:raise ValueError(f'{checkpoint.name} has no known Keepstar; cannot use keepstar routing.')
     required_waypoint_ids = {system.system_id for system in manual_waypoints}
     engine_observations: list[dict[str, Any]] = []
     if manual_waypoints:
@@ -1048,7 +1059,7 @@ def plan_jump_freighter_route(
     ordered = [systems_by_id.get(system_id) or db.get(EveSystem, system_id) for system_id in path_ids]
     ordered = [system for system in ordered if system is not None]
 
-    station_profiles = {} if public_only and requires_keepstar(ship) else _station_profiles(db, ship)
+    station_profiles = {} if public_only and requires_keepstar(ship) else _station_profiles(db, ship, keepstar_only=True) if station_safety == 'keepstar' else _station_profiles(db, ship)
     known_systems = _known_space_systems(db)
     excluded_ids = set(path_ids) | {system.system_id for system in avoid_systems}
     alternatives_by_index: dict[int, list[dict[str, Any]]] = {}
@@ -1068,7 +1079,7 @@ def plan_jump_freighter_route(
         for rows in alternatives_by_index.values()
         for row in rows
     }
-    station_map = {} if public_only and requires_keepstar(ship) else stations_by_system(db, [system.system_id for system in ordered], ship)
+    station_map = {} if public_only and requires_keepstar(ship) else stations_by_system(db, [system.system_id for system in ordered], ship, keepstar_only=True) if station_safety == 'keepstar' else stations_by_system(db, [system.system_id for system in ordered], ship)
     jump_activity_cache = refresh_system_jump_observations(
         db,
         [system.system_id for system in ordered] + sorted(alternate_system_ids),
@@ -1155,6 +1166,8 @@ def plan_jump_freighter_route(
         ),
     ]
 
+    if station_safety in ['keepstar','pos_safe']:
+        notes[0:2]=[('Every automatic stop and required waypoint must have a known Keepstar. Verify docking/tether rights and cyno placement.' if station_safety == 'keepstar' else 'POS / open-space range validation only. No tower, force field, access or cyno placement is verified.')]
     return {
         "origin": serialize_system(ordered[0]),
         "destination": serialize_system(ordered[-1]),

@@ -77,7 +77,7 @@ def parse_provider(payload,planets):
 
 async def download_provider():
     async with httpx.AsyncClient(timeout=httpx.Timeout(25,connect=8),follow_redirects=False,trust_env=False) as client:
-        async with client.stream('GET',PROVIDER_URL,headers={'User-Agent':'EVE-Quartermaster/2.6.2 PI-resource-catalog (+https://github.com/n00bgames/eve-quartermaster)','Accept':'application/json'}) as response:
+        async with client.stream('GET',PROVIDER_URL,headers={'User-Agent':'EVE-Quartermaster/2.6.3 PI-resource-catalog (+https://github.com/n00bgames/eve-quartermaster)','Accept':'application/json'}) as response:
             response.raise_for_status()
             if response.headers.get('content-type','').split(';')[0].strip().lower()!='application/json':raise ValueError("Community feed did not return JSON")
             parts=[];size=0

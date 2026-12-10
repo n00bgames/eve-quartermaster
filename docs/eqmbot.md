@@ -1,4 +1,4 @@
-# EQMBot — EQM 2.6.2
+# EQMBot — EQM 2.6.3
 
 EQMBot adds Discord slash commands backed by EQM’s scoped integration API, with Settings administration, personal account pairing and public corporation/market watches. Released in 2.6.1. Discord activation requires your own application credentials and server policies; installation defaults to paused. Apply migrations **0117_integration_keys → 0118_eqmbot** with the matching app when releasing.
 
@@ -94,3 +94,23 @@ In 2.6.2, `/eqm intel`, `/eqm dscan` and `/eqm local` attach a readable PDF alon
 Intel defaults to automatic bounded collection when its key permits `intel:refresh` and the shared target cooldown is due. Set `refresh:false` for cached combat only; `refresh:true` requires the refresh scope and still honors cooldowns. A read-only key retains cached-only behavior with a clear collection notice. Grant `intel:refresh` to Quafetron's scoped key if it should collect newly requested entities. Heavy quotas and source failures are shown rather than silently presenting an empty cache as an inactive corporation.
 
 Reports separate public ESI corporation membership from observed combat pilots and include UTC combat-hour charts, co-attacker associations with public evidence links, hulls/systems, recorded gang size and available solo/smartbomb evidence. Those are observations, not confirmed online hours or fleet relationships. No notes, saved private scans, internal sightings, private ESI or broad account access is added. See [the API contract extension](integrations-v1.md#report-exports-and-automatic-intel-collection--eqm-262).
+
+## Jump routing update — EQM 2.6.3
+
+Released in 2.6.3. `/eqm jump` shows the actual system chain and numbered legs, distance/fuel and the supplied JDC/JFC levels. Its `eqm-jump-route.txt` attachment contains the complete itinerary, station references and planner notes alongside JSON. Long replies explicitly point to the complete attachment rather than cutting a route silently.
+
+The new optional `routing` choice accepts:
+
+| Choice | Meaning |
+| --- | --- |
+| `green` | NPC stations with green/safer cyno geometry guidance |
+| `non-red` | Avoid systems whose imported NPC station guidance is red-only |
+| `any_station` | Imported NPC station targets |
+| `keepstar` | Known imported Keepstars at every automatic stop and required waypoint |
+| `pos_safe` | Low/null open-space cyno geometry, without requiring NPC stations or verifying a tower/force field/access |
+
+NPC station modes reject supercarriers/titans; choose Keepstar or POS-safe for those hulls. Omitting the new choice preserves the existing defaults, including public open-space supercapital routing. Green/non-red describe station geometry, not system combat safety. Explicit supplied waypoints retain existing semantics in NPC modes; Keepstar mode requires a Keepstar at those waypoints too.
+
+Keepstar routes use private imported Navigation data. Pair your own account in **Profile → EQMBot account connection** with both `navigation:jump` and **`navigation:keepstar`**. This is an explicit opt-in; existing keys are not upgraded. Keepstar replies are always ephemeral even with `public:true`. Shared public bot credentials cannot contain the private scope. Current Navigation permission and the selected key scopes are rechecked before result delivery. Normal Discord command/role/channel rules still apply. The connection UI now exposes all fourteen scopes without the old thirteen-item cap.
+
+After deploying, use **Settings → EQMBot → Register commands** to refresh the Discord slash-command definition and expose the new routing choice. Registration remains an explicit administrator action; deploying this release does not re-register commands or send a Discord message. [API details](integrations-v1.md#jump-routing-update--eqm-263) · [Synthetic captures](screenshots.md#jump-routing--eqm-263).

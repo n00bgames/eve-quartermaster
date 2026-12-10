@@ -22,6 +22,7 @@ SCOPES = {
     'market:read': 'Look up SDE items and public prices at the five main NPC trade hubs',
     'navigation:route': 'Search systems and plot normal gate routes with avoidance settings',
     'navigation:jump': 'Plot jump routes, fuel and public station/range guidance',
+    'navigation:keepstar': 'Use imported Keepstar locations for private jump routes (Navigation access required)',
     'navigation:intel': 'Check public system combat/industrial intel and route gatechecks',
     'scans:dscan': 'Analyze pasted directional scans using the SDE',
     'scans:local': 'Analyze pasted local/fleet pilot lists using public ESI affiliations',
@@ -58,6 +59,7 @@ def available_scopes(db, user):
     for section, scopes in [('market', ['market:read']), ('navigation', ['navigation:route', 'navigation:jump', 'navigation:intel']), ('dscan', ['scans:dscan']), ('local_scan', ['scans:local'])]:
         if can_view_section(user, section, db):
             allowed.extend(scopes)
+    if can_view_section(user, 'navigation', db):allowed.append('navigation:keepstar')
     if any(can_view_section(user, s, db) for s in ['market', 'navigation', 'industry']):allowed.append('sde:read')
     if can_view_section(user, 'planetary_industry', db):allowed.extend(['pi:read', 'pi:resources'])
     if can_view_section(user, 'skills', db):allowed.append('skills:read')

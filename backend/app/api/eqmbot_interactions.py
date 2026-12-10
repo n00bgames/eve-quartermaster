@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.models.eqmbot import EQMBotConfig,EQMBotJob
 from app.services.eqmbot_security import verify_signature,check_context,SNOWFLAKE,now,seal
-from app.services.eqmbot_registry import COMMANDS,parse_options
+from app.services.eqmbot_registry import COMMANDS,parse_options,private_reply
 
 router=APIRouter(prefix='/eqmbot',tags=['signed Discord interactions'])
 
@@ -45,7 +45,7 @@ async def interaction(request:Request,background:BackgroundTasks,db:Session=Depe
         if data.get('name')!='eqm' or not isinstance(subcommands,list) or len(subcommands)!=1 or subcommands[0].get('type')!=1:raise ValueError('Choose an EQMBot subcommand')
         command=subcommands[0].get('name');options=parse_options(command,subcommands[0].get('options',[]))
         guild=check_context(db,config,guild_id,user_id,channel_id,command,roles)
-        ephemeral=COMMANDS[command].personal or not (options.get('public') and guild and guild.allow_public_results)
+        ephemeral=private_reply(command,options) or not (options.get('public') and guild and guild.allow_public_results)
         if command=='help':return reply('EQMBot commands: '+', '.join('/eqm '+c for c in COMMANDS)+'. Use Profile → EQMBot account link for personal PI/skills access. Commands remain subject to server roles, channels and API scopes.')
         token=payload.get('token','')
         if not isinstance(token,str) or not re.fullmatch(r'[A-Za-z0-9._-]{1,512}',token):raise ValueError('Invalid interaction token')

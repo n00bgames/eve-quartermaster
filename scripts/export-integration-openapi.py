@@ -12,8 +12,11 @@ import sys
 
 def generate(root, base_url):
     sys.path.insert(0, str(root/'backend'))
+    from app.core.config import Settings, get_settings
+    # A repository-root .env is commonly a Compose file with host-only keys.
+    # Schema export needs defaults/environment, not deployment secrets/dotenv.
+    Settings.model_config = {**Settings.model_config, 'env_file': None}
     from app.main import app
-    from app.core.config import get_settings
     from fastapi.openapi.utils import get_openapi
     from fastapi.routing import APIRoute
     prefix = get_settings().api_prefix+'/integrations/v1'
@@ -54,6 +57,9 @@ def generate(root, base_url):
             if path=='/intel/report':
                 notes.append('JSON includes report, profile, refresh, refresh_policy and evidence_status. Default refresh_mode=auto collects new/stale combat evidence only with intel:refresh; never uses cached combat only; always requires refresh scope but respects shared cooldowns. Quota/capacity blocks can return retained evidence and refresh_policy.blocked_status on HTTP200. profile.data.member_count is ESI membership, not online/combat pilots.')
                 op['x-optional-scopes']=['intel:refresh']
+            if path=='/navigation/jump/route':
+                notes.append('routing selects green, non-red, any_station, keepstar or pos_safe. Keepstar requires navigation:keepstar in addition to navigation:jump and returns private=true; use a private paired key/reply. No shared bot key may contain the private scope. Other choices use public data. POS-safe checks range only, not tower/access; green/non-red are station geometry guidance, not system safety.')
+                op['x-optional-scopes']=['navigation:keepstar']
             if path.startswith('/personal/'):
                 notes.append('Personal data is limited to the key owner and current dataset consent. Replies must remain private.')
             if path in ['/intel/report','/scans/dscan','/scans/local']:

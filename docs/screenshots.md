@@ -1,5 +1,14 @@
 # EQM screenshot gallery
 
+## Jump routing — EQM 2.6.3
+
+Synthetic output from the actual command formatter and actual account-link component. Not a live Discord screenshot; no production data. [Receipt](../static/ss/v2.6.3/jump-routing-preview/capture-receipt.json).
+
+| View | Capture |
+| --- | --- |
+| Full system chain and per-leg details from actual formatter | [Reply preview](../static/ss/v2.6.3/jump-routing-preview/jump-reply.png) |
+| Actual pairing UI with explicit private Navigation scope | [Pairing](../static/ss/v2.6.3/jump-routing-preview/keepstar-pairing.png) |
+
 ## API report attachments — EQM 2.6.2
 
 Actual PDFs returned by the scoped API using synthetic public transports and disposable SQLite; rasterized with Poppler. These show the generated documents, not a live Discord response. No production calls/data. [Capture receipt](../static/ss/v2.6.2/api-report-preview/capture-receipt.json).

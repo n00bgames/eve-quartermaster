@@ -47,6 +47,7 @@ class JumpInput(StrictInput):
     jump_fuel_conservation: int = Field(5, ge=0, le=5, strict=True)
     context_gate_hops: int = Field(1, ge=0, le=2, strict=True)
     station_safety: Literal['any', 'avoid_red_only', 'green', 'pos'] = 'any'
+    routing: Literal['green','non-red','any_station','keepstar','pos_safe'] | None = None
     kill_filter: Literal['industrial', 'all'] = 'industrial'
     jump_activity_hours: int = Field(6, ge=1, le=24, strict=True)
     avoid_systems: list[Annotated[str, Field(min_length=1, max_length=255)]] = Field(default_factory=list, max_length=50)
@@ -124,12 +125,23 @@ def ships(principal=Depends(scoped('navigation:jump')), db: Session = Depends(ge
 
 @router.post('/navigation/jump/route')
 def jump_route(body: JumpInput, principal=Depends(scoped('navigation:jump')), db: Session = Depends(get_db)):
+    modes={'green':'green','non-red':'avoid_red_only','any_station':'any','keepstar':'keepstar','pos_safe':'pos_safe'}
+    mode=modes[body.routing] if body.routing else body.station_safety
+    if body.routing and 'station_safety' in body.model_fields_set and body.station_safety!=mode:
+        raise HTTPException(422,'Use routing or the legacy station_safety setting, not conflicting values')
+    private=body.routing=='keepstar'
+    if private:keys.checked(db,principal,'navigation:keepstar')
     try:
+        if body.routing in ['green','non-red','any_station'] and jump.requires_keepstar(jump.ship_config(body.ship)):
+            raise ValueError('Supercarriers and titans cannot dock at NPC stations. Choose keepstar or pos_safe routing.')
         result = jump.plan_jump_freighter_route(db, body.origin, body.destination, ship_name=body.ship,
             jump_drive_calibration=body.jump_drive_calibration, jump_fuel_conservation=body.jump_fuel_conservation,
-            context_gate_hops=body.context_gate_hops, station_safety=body.station_safety, kill_filter=body.kill_filter,
-            jump_activity_hours=body.jump_activity_hours, avoid_system_queries=body.avoid_systems, waypoint_queries=body.waypoints, public_only=True)
+            context_gate_hops=body.context_gate_hops, station_safety=mode, kill_filter=body.kill_filter,
+            jump_activity_hours=body.jump_activity_hours, avoid_system_queries=body.avoid_systems, waypoint_queries=body.waypoints, public_only=not private)
     except ValueError as exc:raise HTTPException(422, str(exc)) from exc
+    if private:
+        keys.checked(db,principal,'navigation:keepstar')
+        result={**result,'private':True}
     return output(db, principal, 'navigation:jump', result)
 
 

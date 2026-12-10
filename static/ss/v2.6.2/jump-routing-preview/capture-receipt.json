@@ -1,0 +1,33 @@
+{
+  "application_version": "2.6.2 unchanged",
+  "status": "Unreleased, source only, not committed/deployed",
+  "base_commit": "d26b24bbd7d5e159064ab73589104b5c754fc3a0",
+  "captured_at": "2026-12-10T03:37:49.435328+00:00",
+  "method": "Headless Edge: actual EQM jump response formatter/registry output plus actual EQMBotLink React component, synthetic API/data only.",
+  "limitations": "Jump image is a labelled formatter preview, not a live Discord screenshot. Pairing UI is the actual component with synthetic API. No real private Keepstar, pairing code, ESI/Discord call, production key/watch or message.",
+  "checks": {
+    "backend": 155,
+    "subtests": 33,
+    "frontend_build": "passed",
+    "openapi": "schema validated",
+    "browser": {
+      "passed": [
+        "Actual formatter displays complete three-leg route, distance/fuel and entered skills",
+        "Actual pairing component exposes the opt-in private Keepstar scope alongside Navigation jump",
+        "Pairing flow accepts selected scopes in the synthetic API preview",
+        "Phone preview has no horizontal overflow"
+      ],
+      "errors": []
+    }
+  },
+  "images": {
+    "jump-reply.png": {
+      "bytes": 40362,
+      "sha256": "f08d507cc5f6335552a0985cd6b5090f35f27ef826e9419db7922e724399ff9b"
+    },
+    "keepstar-pairing.png": {
+      "bytes": 146886,
+      "sha256": "f3a3f10de57ae0c3b83a0c26696a678be62fc2e1b52a24f5d17151b821d8d41a"
+    }
+  }
+}

@@ -4,6 +4,12 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.6.3] - 2026-12-09
+
+- Show the actual jump system chain and per-leg distance/fuel/required waypoints in EQMBot replies; attach a full text itinerary alongside JSON and clearly mark overflow instead of silently truncating long routes.
+- Add green, non-red, any_station, keepstar and pos_safe routing choices. Explicit Keepstar routes require imported Keepstars at every stop/waypoint and a private paired navigation:keepstar scope; POS-safe checks open-space geometry without claiming a verified tower or access.
+- Extend the scoped API/OpenAPI contract and pairing scope selection, preserving public/private boundaries and final scope checks. No migration or automatic permission grant.
+
 ## [2.6.2] - 2026-12-09
 
 - Add readable PDF exports for scoped Intel, D-Scan and Local Scan calls; EQMBot attaches a PDF plus detailed JSON while retaining role/channel/key checks before delivery.

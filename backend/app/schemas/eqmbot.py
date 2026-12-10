@@ -1,4 +1,4 @@
-from typing import Annotated, Literal
+from typing import Annotated, Literal, get_args
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from app.schemas.integration_key import Scope
 
@@ -34,7 +34,7 @@ class GuildInput(Strict):
 
 
 class PairInput(Strict):
-    scopes: list[Scope]=Field(min_length=1,max_length=13)
+    scopes: list[Scope]=Field(min_length=1,max_length=len(get_args(Scope)))
 
     @model_validator(mode='after')
     def unique_scopes(self):

@@ -1,6 +1,6 @@
-# Scoped integration API v1 — EQM 2.6.2
+# Scoped integration API v1 — EQM 2.6.3
 
-Released in EQM 2.6.1. Apply migrations **0117_integration_keys → 0118_eqmbot** after 0116 with matching backend/frontend when a release is authorized. Android 2.6.2/build50 is rebuilt. No new ESI scope is required.
+Released in EQM 2.6.1. Apply migrations **0117_integration_keys → 0118_eqmbot** after 0116 with matching backend/frontend when a release is authorized. Android 2.6.3/build51 is rebuilt. No new ESI scope is required.
 
 ## Connection and OpenAPI specification
 
@@ -120,3 +120,13 @@ Intel's `refresh_mode` is `auto` by default. If its shared target lease/cooldown
 `profile` is a small allowlisted public ESI identity, shared/cached for ten minutes; failed lookups back off for a minute and retain previous data labelled stale. `profile.data.member_count`, when available for corporations, is membership, **not online pilots or observed combat participants**. Missing membership stays unknown. Profile requests have a six-second bound and do not enroll tracked characters or use private EVE credentials.
 
 Public reports also include `activity_hours` (UTC peaks/sample size), `associates` (shared attacker kills, distinct days, estimated engagements and sample killmail IDs; up to 50 per kind), and `combat_analysis` (solo kills, recorded gang size, confirmed smartbomb evidence and daily timeline). They reuse the web dossier's public evidence math without its staff-only joins. Killmail hours are not online hours, and co-attacker observations do not prove friendship, fleet membership or intent. Public PDF examples and capture provenance are in [the gallery](screenshots.md#api-report-attachments--eqm-262).
+
+## Jump routing update — EQM 2.6.3
+
+Released in 2.6.3: `POST /navigation/jump/route` accepts an optional `routing` field: `green`, `non-red`, `any_station`, `keepstar`, `pos_safe`. Existing `station_safety` inputs remain supported; do not submit conflicting old/new settings. Omitting `routing` retains old behavior.
+
+`navigation:jump` remains required for every route. **`routing:keepstar` additionally requires `navigation:keepstar`**, available only while the key owner can view Navigation. It permits the same imported Navigation Keepstar data available through the web planner; this is not character ESI access and does not verify docking rights. Its result contains **`private:true`** and must be kept private by external integrations. Existing keys are not granted the new scope. No shared EQMBot key may contain it. Both scopes are rechecked after calculation and before bot attachment delivery.
+
+Explicit Keepstar routes require known Keepstars at all automatic stops and manual waypoints, for any supported jump-capable hull. POS-safe routing supports all jump-capable hulls, checks low/null cyno geometry and leaves tower/access unverified. NPC station choices reject supercarriers/titans. Legacy supercapital public routing still forces open space and never queries private Keepstars. Do not treat green/non-red station geometry guidance as a guarantee of system safety. Required waypoints retain legacy NPC-mode override semantics.
+
+The published OpenAPI contract includes the new input and optional private scope.

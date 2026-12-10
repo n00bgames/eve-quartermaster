@@ -41,7 +41,7 @@ def capabilities(principal=Depends(scoped(None)), db: Session = Depends(get_db))
     return {'version': 'v1', 'scopes': [s for s in row.scopes if s in keys.available_scopes(db, user)],
         'requests_per_minute': row.requests_per_minute, 'heavy_operations_per_hour': row.heavy_per_hour,
         'heavy_scopes': sorted(keys.HEAVY_SCOPES), 'expires_at': row.expires_at,
-        'data_policy': 'Approved public identity, combat, market/navigation and caller-supplied scan operations only; no private notes, sightings or authorized ESI data.'}
+        'data_policy': 'Public tools plus explicitly scoped personal PI/skills/surveys and private Navigation Keepstar routing; no private notes or internal sightings.'}
 
 
 @router.post('/intel/resolve')

@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/n00bgames/eve-quartermaster"><img alt="Project" src="https://img.shields.io/badge/project-eve--quartermaster-e8b84d?style=for-the-badge"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.6.2-4fb3c7?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.6.3-4fb3c7?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-70c894?style=for-the-badge">
 </p>
 
@@ -25,12 +25,16 @@
 
 EVE Quartermaster is a containerized, database-first EVE Online quartermaster and alliance operations tool. It tracks characters, corporations, assets, blueprints, recipes, skills, standings/contact sync, wallet snapshots, permissions, audit events, and long-term analytics from EVE ESI plus imported SDE data.
 
-The current application/package version is **v2.6.2** (`2.6.2`). This hotfix improves EQMBot watch management and adds readable Intel/D-Scan/Local PDF attachments, scoped automatic Intel refresh, public membership and activity/associate evidence. [Version notes](docs/releases/v2.6.2.md) · [Bot setup](docs/eqmbot.md) · [API guide](docs/integrations-v1.md) · [Changelog](CHANGELOG.md) · [Android APK 2.6.2 / build 50](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.6.2/EQM.apk). Schema **0118** unchanged. The fitting module remains in development.
+The current application/package version is **v2.6.3** (`2.6.3`). Jump-routing hotfix: actual system chains and per-leg details in Discord, complete text itineraries and five routing choices including private Keepstar routing. [Version notes](docs/releases/v2.6.3.md) · [Bot setup](docs/eqmbot.md) · [API guide](docs/integrations-v1.md) · [Changelog](CHANGELOG.md) · [Android APK 2.6.3 / build 51](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.6.3/EQM.apk). Schema **0118** unchanged. Re-register Discord commands after updating to expose the routing option. The fitting module remains in development.
 
 **Planet Resources (v2.6):** actual Planetary Industry page with synthetic survey data.
 
 ![Planet Resources](static/ss/v2.6.0/pi-resources/planet-resources-desktop.png)
 
+
+**Jump routing (2.6.3):** full system chain/per-leg replies, complete text itineraries and five docking/cyno routing choices, including explicitly scoped private Keepstar routes. [Implementation notes](docs/releases/v2.6.3.md).
+
+![Jump formatter — synthetic development capture](static/ss/v2.6.3/jump-routing-preview/jump-reply.png)
 
 **API reports (2.6.2):** readable Intel, D-Scan and Local Scan PDF attachments, scoped automatic Intel refresh and public membership/activity/associate evidence. [Implementation preview](docs/releases/v2.6.2.md).
 

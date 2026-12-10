@@ -33,6 +33,9 @@ class EQMClient:
             raise BotError(f'EQM is rate-limiting this key. Retry after {delay} seconds.',429,delay)
         if response.status_code in [401,403]:raise BotError('This EQM key is expired, revoked or missing a current permission. Relink your account or ask the bot administrator to review its public key.',response.status_code)
         if response.status_code==404:raise BotError('The selected target or owned dataset is unavailable. Check your selection and current EVE consent.')
+        if response.status_code==422:
+            detail=response.json().get('detail')
+            if isinstance(detail,str):raise BotError('EQM: '+clean(detail),422)
         if response.status_code>=400:raise BotError(f'EQM could not complete this operation ({response.status_code}). Check the inputs and try later.',response.status_code)
         return response.json()
 
@@ -65,6 +68,7 @@ async def execute(client,command,options):
         'highsec_only':options.get('highsec',False),'prefer_safer':options.get('safer',True),'avoid_systems':comma_names(options.get('avoid'),50)})
     if command=='jump':return await client.request('POST','navigation/jump/route',{'origin':options['origin'],'destination':options['destination'],
         'ship':options.get('ship','Rhea'),'jump_drive_calibration':options.get('calibration',5),'jump_fuel_conservation':options.get('conservation',5),
+        **({'routing':options['routing']} if options.get('routing') else {}),
         'waypoints':comma_names(options.get('waypoints'),10),'avoid_systems':comma_names(options.get('avoid'),50)})
     if command=='gatecheck':return await client.request('POST','navigation/gatecheck',{'origin':options['origin'],'destination':options['destination'],
         'hours':options.get('hours',1),'highsec_only':options.get('highsec',False),'avoid_systems':comma_names(options.get('avoid'),50)})
@@ -108,9 +112,52 @@ def contains_personal(result):
     return bool(isinstance(result,dict) and (result.get('private') or (isinstance(result.get('result'),dict) and result['result'].get('private'))))
 
 
+def jump_route_text(result):
+    data=result.get('result',result)
+    legs=data.get('jumps',[]); origin=data.get('origin',{}).get('name','Unknown')
+    names=[origin,*[leg.get('to_system',{}).get('name','Unknown') for leg in legs]]
+    lines=['EQM jump route', ' -> '.join(names),
+        'Routing: '+str(data.get('station_safety',{}).get('label') or data.get('station_safety',{}).get('mode') or 'Planner default'),
+        'Ship: '+str(data.get('ship',{}).get('name','Unknown')),
+        f"JDC {data.get('skills',{}).get('jump_drive_calibration','unknown')} / JFC {data.get('skills',{}).get('jump_fuel_conservation','unknown')}"]
+    for i,leg in enumerate(legs,1):
+        lines.append(f"{i}. {leg.get('from_system',{}).get('name','Unknown')} -> {leg.get('to_system',{}).get('name','Unknown')} | {leg.get('distance_ly','unknown')} LY | {leg.get('fuel_units','unknown')} fuel units"+(' | required waypoint' if leg.get('required_waypoint') else ''))
+        for station in leg.get('stations',[]):lines.append('   Docking reference: '+str(station.get('name') or station.get('station_id')))
+    lines.append(f"Total: {data.get('jump_count',len(legs))} jumps | {data.get('total_distance_ly','unknown')} LY | {data.get('total_fuel_units','unknown')} fuel units")
+    lines.extend(str(n) for n in data.get('notes',[]))
+    return '\n'.join(lines)+'\n'
+
+
+def jump_reply(data):
+    legs=data.get('jumps',[])
+    short=lambda value:clean(value)[:120]
+    lines=['**EQMBot · jump**',short(data.get('origin',{}).get('name'))+' → '+short(data.get('destination',{}).get('name')),
+        'Routing: '+short(data.get('station_safety',{}).get('label') or data.get('station_safety',{}).get('mode') or 'Planner default'),
+        f"Jumps: {data.get('jump_count',len(legs))} · {data.get('total_distance_ly','unknown')} LY · {data.get('total_fuel_units','unknown')} fuel units",
+        'Ship: '+short(data.get('ship',{}).get('name') or 'Unknown')+f" · JDC {data.get('skills',{}).get('jump_drive_calibration','?')} / JFC {data.get('skills',{}).get('jump_fuel_conservation','?')}"]
+    chain=' → '.join(short(n) for n in [data.get('origin',{}).get('name'),*[leg.get('to_system',{}).get('name') for leg in legs]])
+    if len(chain)<=700 and len('\n'.join(lines))+len(chain)<1200:lines.append('**Route:** '+chain)
+    else:lines.append('**Route:** full system chain in attached route text.')
+    shown=0
+    for i,leg in enumerate(legs,1):
+        line=f"{i}. {short(leg.get('from_system',{}).get('name'))} → {short(leg.get('to_system',{}).get('name'))} · {leg.get('distance_ly','?')} LY · {leg.get('fuel_units','?')} fuel"+(' · required' if leg.get('required_waypoint') else '')
+        if len('\n'.join(lines))+len(line)>1450:break
+        lines.append(line);shown+=1
+    if shown<len(legs):lines.append(f'{len(legs)-shown} more legs in the complete attached route text.')
+    if not legs:lines.append('No jumps required for this route.')
+    if data.get('station_safety',{}).get('mode') in ['pos','pos_safe']:lines.append('Range geometry only; no tower, force-field access or cyno placement verified.')
+    else:lines.append('Verify docking/tether rights and cyno placement before jumping.')
+    lines.append('Full route text and detailed JSON attached. Automatic mentions are disabled.')
+    return '\n'.join(lines)
+
+
 def render(command,result):
     """A useful summary plus a bounded JSON attachment for complete inspection."""
     data=result.get('result',result) if isinstance(result,dict) else result
+    if command=='jump' and isinstance(data,dict):
+        raw=json.dumps(result,ensure_ascii=False,default=str,indent=2).encode()
+        if len(raw)>2*1024*1024:raw=b'{"notice":"JSON result exceeds 2 MiB; see the route text."}'
+        return jump_reply(data),raw
     lines=[f'**EQMBot · {command}**']
     if isinstance(data,dict):
         if 'report' in data:
