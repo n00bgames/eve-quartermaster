@@ -327,6 +327,36 @@ def test_watch_crud_and_defaults_are_disabled(bot):
     assert c.delete('/eqmbot/watches/'+str(r.json()['id']),headers=auth(db)).status_code==200
 
 
+def test_multiple_corporation_watches_remain_independent_when_edited_or_deleted(bot):
+    (db,c,_),_=bot
+    watches=[]
+    for name in ['Synthetic Corp One','Synthetic Corp Two','Synthetic Corp Three']:
+        response=c.post('/eqmbot/watches',headers=auth(db),json={'guild_id':GUILD,'channel_id':CHANNEL,'label':name+' feed','kind':'corporation_kills','corporation_name':name,'interval_minutes':15})
+        assert response.status_code==200,response.text
+        watches.append(response.json())
+    assert len({w['id'] for w in watches})==3
+    assert len(c.get('/eqmbot/watches',headers=auth(db)).json()['watches'])==3
+    updated=c.put('/eqmbot/watches/'+str(watches[0]['id']),headers=auth(db),json={'guild_id':GUILD,'channel_id':OTHER,'label':'Revised feed','kind':'corporation_kills','corporation_name':'Synthetic Corp One','interval_minutes':30})
+    assert updated.status_code==200 and updated.json()['channel_id']==OTHER
+    c.delete('/eqmbot/watches/'+str(watches[1]['id']),headers=auth(db))
+    saved=c.get('/eqmbot/watches',headers=auth(db)).json()['watches']
+    assert {w['id'] for w in saved}=={watches[0]['id'],watches[2]['id']}
+    third=next(w for w in saved if w['id']==watches[2]['id'])
+    assert third['options']['corporation_name']=='Synthetic Corp Three' and third['channel_id']==CHANNEL and third['interval_minutes']==15
+
+
+@pytest.mark.parametrize('interval',[3,14,15.5,1441])
+def test_invalid_watch_intervals_do_not_create_or_overwrite_watches(bot,interval):
+    (db,c,_),_=bot
+    body={'guild_id':GUILD,'channel_id':CHANNEL,'label':'Valid feed','kind':'corporation_kills','corporation_name':'Synthetic Corp','interval_minutes':60}
+    response=c.post('/eqmbot/watches',headers=auth(db),json=body);assert response.status_code==200
+    watch_id=response.json()['id']
+    assert c.post('/eqmbot/watches',headers=auth(db),json={**body,'interval_minutes':interval}).status_code==422
+    assert c.put('/eqmbot/watches/'+str(watch_id),headers=auth(db),json={**body,'interval_minutes':interval}).status_code==422
+    saved=c.get('/eqmbot/watches',headers=auth(db)).json()['watches']
+    assert len(saved)==1 and saved[0]['id']==watch_id and saved[0]['interval_minutes']==60
+
+
 @pytest.mark.parametrize('outcome',['sent','uncertain','wrong_guild','disabled','lookup_failed'])
 def test_delivery_deduplicates_and_rechecks_destination_before_send(bot,outcome):
     (db,c,_),_=bot;watch_id=watch_row(bot);config=db.get(EQMBotConfig,1);_,principal,_=worker.public_credential(db,config,['market:read'])

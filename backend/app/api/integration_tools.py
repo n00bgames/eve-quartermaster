@@ -68,8 +68,13 @@ class DscanInput(StrictInput):
         return value
 
 
-def output(db, principal, scope, result):
+def output(db, principal, scope, result, format='json', kind=None):
     keys.checked(db, principal, scope)
+    if format == 'pdf':
+        from app.services.integration_report_pdf import pdf_response
+        response = pdf_response(kind, result)
+        keys.checked(db, principal, scope)
+        return response
     return {'schema_version': 'eqm.integration-tools.v1', 'result': result}
 
 
@@ -169,17 +174,17 @@ async def public_local(db, principal, text):
 
 
 @router.post('/scans/local')
-async def local(body: LocalInput, principal=Depends(scoped('scans:local')), db: Session = Depends(get_db)):
-    try:return output(db, principal, 'scans:local', await public_local(db, principal, body.text))
+async def local(body: LocalInput, format: Literal['json','pdf'] = 'json', principal=Depends(scoped('scans:local')), db: Session = Depends(get_db)):
+    try:return output(db, principal, 'scans:local', await public_local(db, principal, body.text), format, 'local')
     except ValueError as exc:raise HTTPException(422, str(exc)) from exc
 
 
 @router.post('/scans/dscan')
-async def directional(body: DscanInput, principal=Depends(scoped('scans:dscan')), db: Session = Depends(get_db)):
+async def directional(body: DscanInput, format: Literal['json','pdf'] = 'json', principal=Depends(scoped('scans:dscan')), db: Session = Depends(get_db)):
     try:
         objects, ignored = dscan.parse(body.text)
         if len(objects) > 1000:raise ValueError('Integration D-Scan supports at most 1,000 objects')
         result = dscan.summarize(db, objects, body.manual_recons)
         result.update(ignored=ignored, input_count=len(objects)+len(ignored))
     except ValueError as exc:raise HTTPException(422, str(exc)) from exc
-    return output(db, principal, 'scans:dscan', result)
+    return output(db, principal, 'scans:dscan', result, format, 'dscan')

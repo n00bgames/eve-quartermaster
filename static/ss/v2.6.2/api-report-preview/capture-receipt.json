@@ -1,0 +1,63 @@
+{
+  "captured_at": "2026-12-10T02:31:39.893995+00:00",
+  "source": "Actual scoped API exports, synthetic disposable SQLite and fake ESI/zKill. No production/Discord network calls. Poppler rasterization.",
+  "outputs": {
+    "intel": {
+      "pages": 2,
+      "bytes": 73539,
+      "sha256": "4b45f9ecd9e166e6cb13fa1209d8bca3f481595ce7d4ca8f966f4f423781cfde"
+    },
+    "local": {
+      "pages": 1,
+      "bytes": 66332,
+      "sha256": "cd17ab92c43f70c6b62699e67192ccb3b9d704bce2742d8b6ca1c1d04bf17c20"
+    },
+    "dscan": {
+      "pages": 1,
+      "bytes": 66834,
+      "sha256": "17d3c73e55fc663b905bda70ba94198f6a0c4423cf7c2cc63293605b7cdf9aed"
+    }
+  },
+  "application_version": "2.6.1 unchanged",
+  "source_base_commit": "19e3026fd6e4b19ed2a27fb17b7f01626adc061d",
+  "status": "Included in 2.6.2 hotfix",
+  "limitations": "Actual API-generated report documents, not a Discord UI screenshot. Discord transport/signatures and final authorization use synthetic tests; no live Discord message, ESI/zKill or production data involved. Public evidence only. Existing source bounds/cooldowns and optional scope limits apply.",
+  "validation": {
+    "regressions": 231,
+    "final_report_checks": 17,
+    "visual_review": "All final PDF pages inspected after Poppler rasterization; readable tables, repeated headers and no clipping/overlap."
+  },
+  "files": {
+    "dscan-1.png": {
+      "bytes": 60405,
+      "sha256": "67817f9db139320936f91dbe83f4c00665e4bccdc2a7138ff3272a76b3e8d54e"
+    },
+    "eqm-dscan-report.pdf": {
+      "bytes": 66834,
+      "sha256": "17d3c73e55fc663b905bda70ba94198f6a0c4423cf7c2cc63293605b7cdf9aed"
+    },
+    "eqm-intel-report.pdf": {
+      "bytes": 73539,
+      "sha256": "4b45f9ecd9e166e6cb13fa1209d8bca3f481595ce7d4ca8f966f4f423781cfde"
+    },
+    "eqm-local-report.pdf": {
+      "bytes": 66332,
+      "sha256": "cd17ab92c43f70c6b62699e67192ccb3b9d704bce2742d8b6ca1c1d04bf17c20"
+    },
+    "intel-1.png": {
+      "bytes": 97712,
+      "sha256": "f8a81408d0bda2a4cd48fad12240215545ef704fb6ce63a054fc58501b6b67a3"
+    },
+    "intel-2.png": {
+      "bytes": 122129,
+      "sha256": "9c7e4a91379274ca39d35cfa2d571d1160fc513551f1f06da2ceda4a82961a46"
+    },
+    "local-1.png": {
+      "bytes": 37025,
+      "sha256": "5f61b3e1dca6fbc07177e6956de0a74a80892fa8701fa2f21f60d1558395389e"
+    }
+  },
+  "release_version": "2.6.2",
+  "release_tag": "v2.6.2",
+  "release_capture_note": "Actual synthetic implementation captures originally generated while runtime version was 2.6.1; original source/date/provenance retained. No live Discord screenshot or production data implied."
+}

@@ -115,6 +115,11 @@ async def perform(job_id,lease,job):
                 result=await asyncio.wait_for(execute(client,job['command'],options),timeout=120)
                 if contains_personal(result) and not job['ephemeral']:raise BotError('Private data cannot be returned to this channel')
                 content,attachment=render(job['command'],result)
+                if job['command'] in ['intel','dscan','local'] and (job['command'] != 'intel' or 'report' in result):
+                    from app.services.integration_report_pdf import render as render_pdf, MAX_BYTES
+                    pdf=await asyncio.to_thread(render_pdf,job['command'],result)
+                    if len(pdf)>MAX_BYTES:raise BotError('Report exceeds 2 MiB. Narrow the input or report window.')
+                    attachment=[('eqm-'+job['command']+'-report.pdf',pdf,'application/pdf'),('eqm-result.json',attachment,'application/json')]
             config=config_snapshot(db)
             guild=await current_context(db,config,job,discord)
             config=config_snapshot(db);active_job(db,job_id,lease)

@@ -3,6 +3,7 @@ import asyncio
 from datetime import timedelta
 import hashlib
 import uuid
+from typing import Literal
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
@@ -18,6 +19,7 @@ from app.services.audit import record_audit_event
 from app.services.character_notes import conflict_insert
 from app.services.intel_sources import PublicSource
 from app.domain.intel import utc
+from app.services import integration_profiles
 
 router = APIRouter(prefix='/integrations/v1', tags=['integration API v1'], dependencies=[Depends(private)])
 
@@ -86,14 +88,49 @@ async def resolve(body: ResolveName, principal=Depends(scoped('intel:resolve')),
 
 
 @router.get('/intel/report')
-def report(kind: Kind, eve_id: int = Query(gt=0, le=2147483647), days: int = Query(30, ge=1, le=90),
+async def report(kind: Kind, eve_id: int = Query(gt=0, le=2147483647), days: int = Query(30, ge=1, le=90),
+    refresh_mode: Literal['auto','never','always'] = 'auto', format: Literal['json','pdf'] = 'json',
     principal=Depends(scoped('intel:read')), db: Session = Depends(get_db)):
+    identity = target(db, kind, eve_id)
+    row, user = keys.checked(db, principal, 'intel:read')
+    can_refresh = 'intel:refresh' in row.scopes and 'intel:refresh' in keys.available_scopes(db, user)
+    saved = db.get(IntelSourceCache, refresh.key(kind,eve_id))
+    due = saved is None or utc(saved.expires_at) <= keys.now()
+    attempt = {'mode':refresh_mode, 'attempted':False, 'needed_before_request':due}
+    if refresh_mode == 'always' and not can_refresh:
+        keys.checked(db, principal, 'intel:refresh')
+    if refresh_mode != 'never' and due and can_refresh:
+        try:
+            keys.charge_refresh(db, principal)
+            await perform_refresh(RefreshTarget(kind=kind, eve_id=eve_id), principal, db)
+            attempt['attempted'] = True
+        except HTTPException as exc:
+            if exc.status_code not in (409,429,504):raise
+            attempt.update(blocked_status=exc.status_code, notice=str(exc.detail), retry_after=(exc.headers or {}).get('Retry-After'))
+    elif due:
+        attempt['notice'] = 'Refresh required. Grant intel:refresh to collect new evidence.' if not can_refresh else 'Automatic refresh disabled for this request.'
+    profile = await integration_profiles.profile(db, principal, kind, eve_id)
+    if profile.get('data',{}).get('name'):
+        identity = {**identity, 'name':profile['data']['name']}
     end = keys.now()
     start, end = window(end-timedelta(days=days), end)
     # Explicit public projection only: never return the staff /intel-reports/report envelope.
-    result = builder.build_public(db, target(db, kind, eve_id), start, end)
+    result = builder.build_public(db, identity, start, end)
     keys.checked(db, principal, 'intel:read')
-    return {'schema_version': 'eqm.integration-intel.v1', 'report': result, 'refresh': refresh.status(db, kind, eve_id)}
+    state = refresh.status(db, kind, eve_id)
+    attempt['required'] = not state.get('finished_at') or state.get('status') != 'completed'
+    observed = result['summary']['pvp_killmails'] > 0
+    evidence_status = ('partial' if state['status'] == 'partial' else 'refresh_error' if state['status'] == 'error' else
+        'observed' if observed else 'no_observations' if state['status'] == 'completed' else 'uncollected')
+    payload = {'schema_version':'eqm.integration-intel.v1','report':result,'profile':profile,'refresh':state,
+        'refresh_policy':attempt,'evidence_status':evidence_status,
+        'notice':'Counts describe retained observations in the selected window. Missing collection is unknown; zero observed combat pilots is not zero corporation members.'}
+    if format == 'pdf':
+        from app.services.integration_report_pdf import pdf_response
+        response = pdf_response('intel', payload)
+        keys.checked(db, principal, 'intel:read')
+        return response
+    return payload
 
 
 def claim_slot(db):
@@ -121,6 +158,10 @@ def release_slot(db, slot):
 
 @router.post('/intel/refresh')
 async def public_refresh(body: RefreshTarget, principal=Depends(scoped('intel:refresh')), db: Session = Depends(get_db)):
+    return await perform_refresh(body, principal, db)
+
+
+async def perform_refresh(body, principal, db):
     identity = target(db, body.kind, body.eve_id)
     slot = claim_slot(db)
     source = None

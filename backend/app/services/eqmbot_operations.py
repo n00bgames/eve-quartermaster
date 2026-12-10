@@ -58,8 +58,8 @@ async def execute(client,command,options):
         resolved=await client.request('POST','intel/resolve',{'name':options['name'],'kind':options.get('kind','any')})
         if len(resolved['rows'])!=1:return resolved
         target=resolved['rows'][0]
-        if options.get('refresh'):await client.request('POST','intel/refresh',{'kind':target['kind'],'eve_id':target['eve_id']})
-        return await client.request('GET','intel/report',params={'kind':target['kind'],'eve_id':target['eve_id'],'days':options.get('days',30)})
+        return await client.request('GET','intel/report',params={'kind':target['kind'],'eve_id':target['eve_id'],'days':options.get('days',30),
+            'refresh_mode':'always' if options.get('refresh') else 'never' if options.get('refresh') is False else 'auto'})
     if command=='price':return await client.request('POST','market/prices',{'text':options['item']+' '+str(options.get('quantity',1)),'hubs':[options.get('hub','jita')]})
     if command=='route':return await client.request('POST','navigation/route',{'origin':options['origin'],'destination':options['destination'],
         'highsec_only':options.get('highsec',False),'prefer_safer':options.get('safer',True),'avoid_systems':comma_names(options.get('avoid'),50)})
@@ -115,7 +115,18 @@ def render(command,result):
     if isinstance(data,dict):
         if 'report' in data:
             report=data['report'];summary=report.get('summary',{});lines.append(clean(report.get('target',{}).get('name')))
-            lines.append(f"Observed kills: {summary.get('kills',0):,} · losses: {summary.get('losses',0):,} · killmails: {summary.get('killmails',0):,}")
+            lines.append('Evidence: '+clean(data.get('evidence_status','unknown')))
+            if data.get('evidence_status') == 'uncollected':lines.append('Combat data has not been collected. Missing evidence is unknown, not zero activity.')
+            else:lines.append(f"Observed kills: {summary.get('kills',0):,} · losses: {summary.get('losses',0):,} · combat pilots: {summary.get('combat_pilots',0):,}")
+            profile=data.get('profile',{});members=profile.get('data',{}).get('member_count')
+            if report.get('target',{}).get('kind')=='corporation':lines.append(f'Corporation members (public ESI): {members:,}' if isinstance(members,int) else 'Corporation members (public ESI): unknown')
+            if profile.get('stale'):lines.append('Public identity metadata is stale/unavailable.')
+            if data.get('refresh_policy',{}).get('notice'):lines.append(clean(data['refresh_policy']['notice']))
+            if data.get('refresh',{}).get('notice'):lines.append(clean(data['refresh']['notice']))
+            peaks=report.get('activity_hours',{}).get('peak_hours',[])[:3]
+            if peaks:lines.append('Observed peak combat hours (UTC): '+', '.join(f"{r['hour']:02}:00 ({r['killmails']})" for r in peaks))
+            associates=report.get('associates',[])[:3]
+            if associates:lines.append('Co-attacker observations: '+', '.join(clean(r['name'])+f" ({r['kills']})" for r in associates))
             lines.extend('• '+clean(h.get('name'))+': '+str(h.get('appearances',0))+' appearances' for h in report.get('common_hulls',[])[:5])
             lines.append('Public killmail observations only; coverage is incomplete.')
         elif command=='skills':
@@ -175,5 +186,6 @@ def render(command,result):
     if len(raw)>2*1024*1024:
         raw=json.dumps({'notice':'Result exceeds the 2 MiB Discord attachment limit; request one character or a narrower report.'}).encode()
         lines.append('Full result too large: narrow the request to one character/target.')
-    lines.append('Detailed JSON attached. Automatic mentions are disabled.')
+    readable = command in ['dscan','local'] or (command == 'intel' and isinstance(data,dict) and 'report' in data)
+    lines.append(('Readable PDF and detailed JSON attached.' if readable else 'Detailed JSON attached.')+' Automatic mentions are disabled.')
     return '\n'.join(lines)[:1850],raw

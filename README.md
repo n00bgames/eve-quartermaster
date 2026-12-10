@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/n00bgames/eve-quartermaster"><img alt="Project" src="https://img.shields.io/badge/project-eve--quartermaster-e8b84d?style=for-the-badge"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.6.1-4fb3c7?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.6.2-4fb3c7?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-70c894?style=for-the-badge">
 </p>
 
@@ -25,12 +25,20 @@
 
 EVE Quartermaster is a containerized, database-first EVE Online quartermaster and alliance operations tool. It tracks characters, corporations, assets, blueprints, recipes, skills, standings/contact sync, wallet snapshots, permissions, audit events, and long-term analytics from EVE ESI plus imported SDE data.
 
-The current application/package version is **v2.6.1** (`2.6.1`). **EQMBot and scoped integrations** add Discord commands, server role/channel controls, private account pairing and public market/killboard watches. [Version notes](docs/releases/v2.6.1.md) · [Bot setup](docs/eqmbot.md) · [API guide](docs/integrations-v1.md) · [Changelog](CHANGELOG.md) · [Android APK 2.6.1 / build 49](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.6.1/EQM.apk). Schema **0118**. Discord application configuration is required; the bot defaults to paused. The fitting module remains in development.
+The current application/package version is **v2.6.2** (`2.6.2`). This hotfix improves EQMBot watch management and adds readable Intel/D-Scan/Local PDF attachments, scoped automatic Intel refresh, public membership and activity/associate evidence. [Version notes](docs/releases/v2.6.2.md) · [Bot setup](docs/eqmbot.md) · [API guide](docs/integrations-v1.md) · [Changelog](CHANGELOG.md) · [Android APK 2.6.2 / build 50](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.6.2/EQM.apk). Schema **0118** unchanged. The fitting module remains in development.
 
 **Planet Resources (v2.6):** actual Planetary Industry page with synthetic survey data.
 
 ![Planet Resources](static/ss/v2.6.0/pi-resources/planet-resources-desktop.png)
 
+
+**API reports (2.6.2):** readable Intel, D-Scan and Local Scan PDF attachments, scoped automatic Intel refresh and public membership/activity/associate evidence. [Implementation preview](docs/releases/v2.6.2.md).
+
+![Scoped Intel report — synthetic implementation capture](static/ss/v2.6.2/api-report-preview/intel-1.png)
+
+**Watch management (2.6.2):** separate saved-watch management, full form reset after successful saves and inline validation. Multiple corporation watches remain independent. [Preview notes](docs/releases/v2.6.2.md).
+
+![Watch management — synthetic implementation capture](static/ss/v2.6.2/watch-management-preview/watch-management-desktop.png)
 
 **Scoped API keys and EQMBot (2.6.1).** Thirteen API scopes, sixteen Discord commands, role/channel policies, private owner pairing and public market/corporation watches. Configure your Discord application and server policies to activate the bot. [API contract](docs/integrations-v1.md) · [EQMBot setup/commands](docs/eqmbot.md).
 
@@ -115,7 +123,7 @@ See [CHANGELOG.md](CHANGELOG.md) for version-by-version release notes. Applicati
 
 **Hull and fleet insights (v2.4.3):** Analyze all owned, currently tracked or explicitly selected pilots by hull, system and imported combat. Export complete private rankings, or save a private filtered aggregate preview and explicitly publish it with hull/class exclusions, optional names, expiration and revocation. Requires matching backend/frontend and migration **0112_journey_analytics_views**. [Guide and privacy boundaries](docs/journey-insights.md).
 
-![Private Journey hull and fleet insights — synthetic unreleased preview](static/ss/v2.4.2/journey-insights-desktop.png)
+![Private Journey hull and fleet insights — synthetic implementation capture](static/ss/v2.4.2/journey-insights-desktop.png)
 
 
 

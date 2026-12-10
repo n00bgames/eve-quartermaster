@@ -159,7 +159,8 @@ def test_report_returns_only_existing_public_projection_not_staff_response(env,m
     db,c,_=env;k=create(env,['intel:read'])
     r=c.get('/integrations/v1/intel/report',headers=bearer(k),params={'kind':'system','eve_id':30000001,'days':1})
     assert r.status_code==200,r.text
-    assert set(r.json())=={'schema_version','report','refresh'} and r.json()['report']['summary']['killmails']==0
+    assert set(r.json())=={'schema_version','report','refresh','profile','refresh_policy','evidence_status','notice'} and r.json()['report']['summary']['killmails']==0
+    assert r.json()['evidence_status']=='uncollected'
     assert 'internal_sightings' not in r.text and 'notes' not in r.json()['report']
 
 

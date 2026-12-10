@@ -3,7 +3,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from sqlalchemy import func, literal, or_, select, union_all
-from app.domain.intel import utc
+from app.domain.intel import utc, summarize_evidence
 from app.models import EveSystem, EveType, ZkillEnrichment
 from app.models.intel import IntelSubject, IntelSighting, LocalScanSighting
 from app.models.intel_activity import IntelActivitySample
@@ -60,6 +60,15 @@ def build_public(db, target, start, end):
         series.append(dict(hour=cursor.isoformat(),killmails=time_series[cursor],pod_killmails=pods[cursor],jumps=None,ship_kills=None,pod_kills=None,npc_kills=None))
         cursor+=timedelta(hours=1)
     activity={'available':False,'samples':0,'notice':'Hourly ESI totals apply to a system, not to individual pilots or organizations.'}
+    # Reuse the web dossier's public evidence math only. Do not call build_report:
+    # that also joins staff notes, sightings, observations and membership history.
+    combat = summarize_evidence(target['kind'], target['eve_id'], facts, start, end) if target['kind'] != 'system' else None
+    associates = []
+    if combat:
+        for kind in ('character', 'corporation', 'alliance'):
+            selected = [r for r in combat['associates'] if r['kind'] == kind][:50]
+            resolved = name_map(db, kind, {r['id'] for r in selected})
+            associates.extend({**r, 'name': resolved.get(r['id'], f'{kind.title()} {r["id"]}')} for r in selected)
     if target['kind']=='system':
         samples=db.scalars(select(IntelActivitySample).where(IntelActivitySample.system_id==target['eve_id'],
             IntelActivitySample.observed_at>start,IntelActivitySample.observed_at<=end+timedelta(hours=1)).order_by(IntelActivitySample.observed_at)).all()
@@ -79,6 +88,12 @@ def build_public(db, target, start, end):
         summary=dict(killmails=len(facts),pvp_killmails=len(facts)-npc_count,npc_killmails=npc_count,kills=kills,losses=losses,combat_pilots=len(pilots),systems=len(systems)),
         active_systems=top_systems,common_hulls=top_hulls,combat_pilots=ranking[:50],utc_hours=[dict(hour=h,killmails=hours[h]) for h in range(24)],hourly=series,
         recent_killmails=recent,esi_activity=activity,
+        associates=associates,
+        combat_analysis={k:combat[k] for k in ('solo_kills','smartbomb','average_recorded_attacker_count','timeline')} if combat else None,
+        activity_hours=dict(timezone='UTC',sample_size=sum(hours.values()),
+            peak_hours=[dict(hour=h,killmails=count) for h,count in sorted(hours.items(),key=lambda pair:(-pair[1],pair[0]))[:6]],
+            notice='Observed PvP killmail hours, not online hours or a guaranteed operating schedule.'),
+        association_notice='Shared attacker appearances, not confirmed fleet membership, friendship or intent. Up to 50 per entity kind; evidence IDs link to public killmails.',
         coverage=dict(analysis_limited=limited,killmail_limit=10000,pilot_limit=50,ranking_limit=50,recent_limit=25,unknown_victim_hulls=unknown_hulls,
             notice='Imported public killmails only; source coverage can be incomplete. Sightings are separate from combat appearances. Killmail hours are not online hours, and combat appearances are not complete visit counts. Rankings exclude NPC-only killmails. All limits are display/analysis limits, not claims of complete traffic.'))
 

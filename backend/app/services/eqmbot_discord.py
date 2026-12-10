@@ -55,8 +55,9 @@ class Discord:
         payload = {'content':content[:1900],'allowed_mentions':{'parse':[]}}
         files = None
         if attachment:
-            payload['attachments']=[{'id':0,'filename':'eqm-result.json'}]
-            files={'files[0]':('eqm-result.json',attachment,'application/json')}
+            attachments=attachment if isinstance(attachment,list) else [('eqm-result.json',attachment,'application/json')]
+            payload['attachments']=[{'id':i,'filename':name} for i,(name,_,_) in enumerate(attachments)]
+            files={f'files[{i}]':(name,raw,mime) for i,(name,raw,mime) in enumerate(attachments)}
         return await self.request('PATCH',f'/webhooks/{application_id}/{quote(token,safe="")}/messages/@original',payload,files)
 
     async def send_watch(self,channel,content,nonce):

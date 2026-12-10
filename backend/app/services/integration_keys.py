@@ -137,3 +137,19 @@ def authenticate(db, authorization, scope):
     row.last_used_at = now()
     db.commit()
     return principal
+
+
+def charge_refresh(db, principal):
+    """Charge an optional auto-refresh once, under the same durable key lock."""
+    checked(db, principal, 'intel:refresh')
+    row = db.scalar(select(IntegrationKey).where(IntegrationKey.id == principal.key_id)
+        .with_for_update().execution_options(populate_existing=True))
+    checked(db, principal, 'intel:refresh')
+    hour = int(time.time() // 3600)
+    count = row.refresh_count if row.refresh_window == hour else 0
+    if count >= row.heavy_per_hour:
+        db.rollback()
+        raise HTTPException(429, 'API key heavy-operation limit reached',
+            headers={'Retry-After': str(3600-int(time.time())%3600)})
+    row.refresh_window, row.refresh_count = hour, count+1
+    db.commit()

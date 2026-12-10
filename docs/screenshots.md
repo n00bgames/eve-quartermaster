@@ -1,5 +1,26 @@
 # EQM screenshot gallery
 
+## API report attachments — EQM 2.6.2
+
+Actual PDFs returned by the scoped API using synthetic public transports and disposable SQLite; rasterized with Poppler. These show the generated documents, not a live Discord response. No production calls/data. [Capture receipt](../static/ss/v2.6.2/api-report-preview/capture-receipt.json).
+
+| Report | Preview | Synthetic PDF |
+| --- | --- | --- |
+| Intel evidence, ESI membership and UTC chart | [Page 1](../static/ss/v2.6.2/api-report-preview/intel-1.png) | [Intel PDF](../static/ss/v2.6.2/api-report-preview/eqm-intel-report.pdf) |
+| Intel associates, combat tendencies and evidence | [Page 2](../static/ss/v2.6.2/api-report-preview/intel-2.png) | Same Intel PDF |
+| D-Scan observed/manual counts and classes | [Preview](../static/ss/v2.6.2/api-report-preview/dscan-1.png) | [D-Scan PDF](../static/ss/v2.6.2/api-report-preview/eqm-dscan-report.pdf) |
+| Local affiliations | [Preview](../static/ss/v2.6.2/api-report-preview/local-1.png) | [Local PDF](../static/ss/v2.6.2/api-report-preview/eqm-local-report.pdf) |
+
+## EQMBot watch management — EQM 2.6.2
+
+Actual Settings/watch-manager React components and real watch API with synthetic independent corporation/market watches. No live Discord messages, ESI calls or production-watch changes. [Receipt](../static/ss/v2.6.2/watch-management-preview/capture-receipt.json).
+
+| View | Capture |
+| --- | --- |
+| Separate saved management and clean creation form | [Desktop](../static/ss/v2.6.2/watch-management-preview/watch-management-desktop.png) |
+| Clear error for a rejected three-minute interval | [Validation](../static/ss/v2.6.2/watch-management-preview/watch-interval-validation.png) |
+| Phone layout | [Mobile](../static/ss/v2.6.2/watch-management-preview/watch-management-mobile.png) |
+
 ## EQMBot — EQM 2.6.1
 
 Actual Settings/Profile React components and management API with synthetic disposable accounts and mocked Discord transport. No full authenticated App, live bot, production credentials or actual Discord messages. [Receipt](../static/ss/v2.6.1/eqmbot-preview/capture-receipt.json).

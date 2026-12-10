@@ -1,4 +1,4 @@
-# EQMBot — EQM 2.6.1
+# EQMBot — EQM 2.6.2
 
 EQMBot adds Discord slash commands backed by EQM’s scoped integration API, with Settings administration, personal account pairing and public corporation/market watches. Released in 2.6.1. Discord activation requires your own application credentials and server policies; installation defaults to paused. Apply migrations **0117_integration_keys → 0118_eqmbot** with the matching app when releasing.
 
@@ -78,3 +78,19 @@ Actual React components and real management API with disposable synthetic accoun
 ![Discord application settings](../static/ss/v2.6.1/eqmbot-preview/eqmbot-application-desktop.png)
 
 ![Public watch controls](../static/ss/v2.6.1/eqmbot-preview/eqmbot-watches-desktop.png)
+
+## Watch manager update — EQM 2.6.2
+
+The 2.6.2 update separates **Saved watches** from **Create a watch**. The saved section always appears, including when empty, and lists independent corporation/market watches with edit, pause/enable and confirmed-delete controls. Multiple corporation watches are supported within the existing total limit of 100.
+
+Successful creates/updates reset all fields, selected item/search results and edit state so another watch can be added. Failed submissions preserve the draft. Validation and server errors appear beside the watch editor. Intervals must be whole minutes from 15 to 1,440; the screenshot's three-minute interval is rejected, with no API write. Defaults remain 60 minutes and paused. There is no polling-limit, schema or production-watch change in this UI update.
+
+[Synthetic previews](screenshots.md#eqmbot-watch-management--eqm-262). Released in 2.6.2.
+
+## Intel and scan attachments — EQM 2.6.2
+
+In 2.6.2, `/eqm intel`, `/eqm dscan` and `/eqm local` attach a readable PDF alongside their detailed JSON. Ambiguous name matches return choices in JSON instead of inventing a report. Existing private-by-default responses and current role/channel/key authorization checks still apply to every attachment, including a final check after rendering. Scan PDFs reuse the website layouts without private markings or extra image-source requests.
+
+Intel defaults to automatic bounded collection when its key permits `intel:refresh` and the shared target cooldown is due. Set `refresh:false` for cached combat only; `refresh:true` requires the refresh scope and still honors cooldowns. A read-only key retains cached-only behavior with a clear collection notice. Grant `intel:refresh` to Quafetron's scoped key if it should collect newly requested entities. Heavy quotas and source failures are shown rather than silently presenting an empty cache as an inactive corporation.
+
+Reports separate public ESI corporation membership from observed combat pilots and include UTC combat-hour charts, co-attacker associations with public evidence links, hulls/systems, recorded gang size and available solo/smartbomb evidence. Those are observations, not confirmed online hours or fleet relationships. No notes, saved private scans, internal sightings, private ESI or broad account access is added. See [the API contract extension](integrations-v1.md#report-exports-and-automatic-intel-collection--eqm-262).

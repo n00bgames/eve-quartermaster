@@ -1,0 +1,42 @@
+{
+  "application_version": "2.6.1 unchanged",
+  "status": "Included in 2.6.2 hotfix",
+  "source_base_commit": "19e3026fd6e4b19ed2a27fb17b7f01626adc061d",
+  "captured_at": "2026-12-10T00:49:57.750406+00:00",
+  "method": "Headless Edge, actual EQMBotAdmin/watch-manager React components and real management API in disposable synthetic SQLite fixture",
+  "provenance": "Synthetic corporation names, IDs and paused watches only. No live Discord/ESI requests or production watch changes.",
+  "checks": {
+    "passed": [
+      "Saved watches have an explicit management section independent of the new-watch form",
+      "Three-minute intervals are rejected beside the field before any API request, preserving the draft",
+      "Successful creation resets every field/default and preserves unrelated unsaved bot settings",
+      "Several independent corporation watches can coexist with an existing market watch",
+      "Editing updates one watch without inserting a duplicate or changing the other corporations",
+      "Saved-watch enable/pause controls persist independently",
+      "Cancel editing clears the draft without changing the stored watch",
+      "Server failures appear in the editor and retain entered data for retry",
+      "Market creation also clears search/results/selection, and hidden unused fields cannot reject a valid trigger",
+      "Deletion has an explicit cancel/confirm step and removes only the selected watch",
+      "Watch management and creation remain usable at a 390px phone width",
+      "Created, edited, paused and deleted watches persist after reloading the page"
+    ],
+    "errors": []
+  },
+  "images": {
+    "watch-interval-validation.png": {
+      "bytes": 54537,
+      "sha256": "1476f82a927c9b172bdf67e84bd6b5443608d0375179a6aac2be3f690f16056b"
+    },
+    "watch-management-desktop.png": {
+      "bytes": 168803,
+      "sha256": "ec3b4f06b74f70477c3a0800e44f390fc8e8a617c2585c4055a41ce3509cb183"
+    },
+    "watch-management-mobile.png": {
+      "bytes": 176430,
+      "sha256": "1f4cc4582ab258ccc83cb8ab4d62f5e7e00d9279e268262e6ef4cec806e2ad1a"
+    }
+  },
+  "release_version": "2.6.2",
+  "release_tag": "v2.6.2",
+  "release_capture_note": "Actual synthetic implementation captures originally generated while runtime version was 2.6.1; original source/date/provenance retained. No live Discord screenshot or production data implied."
+}

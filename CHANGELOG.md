@@ -4,6 +4,16 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.6.2] - 2026-12-09
+
+- Add readable PDF exports for scoped Intel, D-Scan and Local Scan calls; EQMBot attaches a PDF plus detailed JSON while retaining role/channel/key checks before delivery.
+- Auto-refresh new or stale Intel targets when the key has `intel:refresh`, with shared source cooldowns, durable heavy quotas, cached-only opt-out and explicit missing/partial/error/empty statuses.
+- Include public ESI corporation membership separately from observed combat pilots, UTC activity charts, public co-attacker evidence, hulls, systems and combat tendencies. No staff notes, sightings or private ESI are exposed.
+
+- Split EQMBot saved-watch management from creation, with edit, pause/enable and confirmed-delete controls and an explicit empty state.
+- Reset all watch fields, market searches/results and edit selection after successful saves; retain drafts on failures and show local validation/server errors beside the form.
+- Explain the existing 15-minute minimum, block invalid submissions locally, and verify multiple independent corporation watches through creation/edit/deletion/reload. No schema or polling-limit change.
+
 ## [2.6.1] - 2026-12-09
 
 - Add Profile integration API key management: one-time secrets, hashed storage, expiry, per-key scopes/quotas, current-permission checks, history and revocation.

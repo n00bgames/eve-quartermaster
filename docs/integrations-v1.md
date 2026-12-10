@@ -1,6 +1,6 @@
-# Scoped integration API v1 — EQM 2.6.1
+# Scoped integration API v1 — EQM 2.6.2
 
-Released in EQM 2.6.1. Apply migrations **0117_integration_keys → 0118_eqmbot** after 0116 with matching backend/frontend when a release is authorized. Android 2.6.1/build49 is rebuilt. No new ESI scope is required.
+Released in EQM 2.6.1. Apply migrations **0117_integration_keys → 0118_eqmbot** after 0116 with matching backend/frontend when a release is authorized. Android 2.6.2/build50 is rebuilt. No new ESI scope is required.
 
 ## Generate and manage a key
 
@@ -44,7 +44,7 @@ Any usable key can call **`GET /capabilities`** to inspect its effective scopes,
 - Normal gate routes read SDE data. Jump routes reuse the existing planner and public activity caches. Supercapital integration routes always use explicit **POS/open-space geometry**, excluding private Keepstar data from route choice, alternative stations and responses. This checks range, not actual docking/cyno access, POS existence, placement or safety. No in-game waypoint-setting or ship action is performed.
 - Prices use EQM's existing public-market client/caches and the selected NPC hubs. This is appraisal, not a character-order feed or automatic repricing. Local observation/coverage warnings remain in the underlying results.
 - Public name resolution caches successful results for ten minutes, shared across keys, and reports ambiguity rather than choosing a type silently. Failed upstream lookups are not cached as definitive empty matches. Resolve an exact name before requesting its report.
-- Intel reads do not fetch new killmails. Refresh uses existing bounded ten-page collection and target cooldowns; it may return `cached: true`. Public killmail coverage is incomplete and does not establish online time, fleet membership or intent. Navigation system intel honors its existing caches and does not expose a force-refresh switch.
+- In the original 2.6.1 contract Intel reads did not fetch new killmails; 2.6.2 adds the scoped auto-refresh described below. Refresh uses existing bounded ten-page collection and target cooldowns; it may return `cached: true`. Public killmail coverage is incomplete and does not establish online time, fleet membership or intent. Navigation system intel honors its existing caches and does not expose a force-refresh switch.
 - Scans analyze only the text submitted by the caller plus SDE/public ESI metadata. They do **not** save scan reports, publish bearer links, add internal sightings, apply private standings/highlights or enumerate previous scans. Submit optional local text separately to `/scans/local` with its own scope and combine responses in the bot. D-scan's manual additions support Huginn, Lachesis, Rook and Curse, each 0–1,000. Parsing errors retain line/reason, not arbitrary rejected input.
 - Network-heavy adapters have overall timeouts around 55 seconds. Use a client timeout of at least 70 seconds and defer Discord's interaction response while awaiting them. Long inputs are rejected before source calls. No full-history backfill is implied.
 
@@ -94,3 +94,19 @@ Keep secrets out of Discord messages, URLs, exception text and request/response 
 Tests cover hashing/one-time disclosure, ownership, rejected scopes, JWT/cookie/query isolation, expiry/revocation/password/role/section changes, persisted quotas, shared leases, source-wait revocation, public-only projections, workload caps, migration rollback and private Keepstar exclusion. Browser checks use synthetic accounts and an isolated real API; public captures never reveal a plaintext key. SQLite tests cannot reproduce PostgreSQL row-lock interleavings; production uses PostgreSQL `FOR UPDATE` for creation caps and quota updates.
 
 Future endpoints require an explicit scope, current permission/ownership checks and response projection before registration. Only the three explicitly personal scopes grant own PI, surveys or skill data. [EQMBot setup and command guide](eqmbot.md) describes owner pairing, Discord role/channel policies and public watches. Generic API key management stores hashes; the EQMBot subsystem additionally encrypts its own credentials so its worker can authenticate. No plaintext credential is returned by bot configuration endpoints.
+
+## Report exports and automatic Intel collection — EQM 2.6.2
+
+Released in 2.6.2. The report behavior below supersedes the original cached-only Intel read behavior.
+
+- `GET /api/integrations/v1/intel/report?kind=corporation&eve_id=ID&days=30&format=pdf` downloads a readable public Intel report. Default `format=json` preserves the JSON report, adding `profile`, `evidence_status`, `refresh_policy` and `notice`.
+- `POST /api/integrations/v1/scans/dscan?format=pdf` and `POST /api/integrations/v1/scans/local?format=pdf` use their existing JSON bodies/scopes and download the existing scan PDF layouts. Omit `format` for existing JSON behavior. Scans remain ephemeral; exporting creates no saved report or bearer link and reads no private standings.
+- Use `Authorization: Bearer YOUR_API_KEY` for downloads as for JSON. Files are `application/pdf`, `Content-Disposition: attachment`, `private, no-store`, at most 2 MiB. Do not put credentials in URLs. No endpoint accepts a client-supplied report payload for rendering.
+
+Intel's `refresh_mode` is `auto` by default. If its shared target lease/cooldown is due, a key with effective `intel:refresh` triggers the existing bounded public refresh, charged once against the same heavy/hour quota as other expensive operations. Fresh targets are reused across keys. `never` performs cached combat analysis only; `always` requires the refresh scope but still respects the shared source cooldown. Read-only keys do not initiate combat collection; their response explains when a refresh is needed. Quota/capacity/lease errors can return the retained report with `refresh_policy.blocked_status`, `notice` and `retry_after`; inspect them even on HTTP200. Revoked credentials fail before output. No ten-page, source-time or canonical-verification limit is raised.
+
+`evidence_status` distinguishes `uncollected`, `refresh_error`, `partial`, `no_observations` (a completed pull with no PvP records in the selected window), and `observed`. `refresh_policy.needed_before_request` and `attempted` explain collection; `required` indicates a missing/incomplete collection. Zero retained observations do not establish zero activity.
+
+`profile` is a small allowlisted public ESI identity, shared/cached for ten minutes; failed lookups back off for a minute and retain previous data labelled stale. `profile.data.member_count`, when available for corporations, is membership, **not online pilots or observed combat participants**. Missing membership stays unknown. Profile requests have a six-second bound and do not enroll tracked characters or use private EVE credentials.
+
+Public reports also include `activity_hours` (UTC peaks/sample size), `associates` (shared attacker kills, distinct days, estimated engagements and sample killmail IDs; up to 50 per kind), and `combat_analysis` (solo kills, recorded gang size, confirmed smartbomb evidence and daily timeline). They reuse the web dossier's public evidence math without its staff-only joins. Killmail hours are not online hours, and co-attacker observations do not prove friendship, fleet membership or intent. Public PDF examples and capture provenance are in [the gallery](screenshots.md#api-report-attachments--eqm-262).
