@@ -60,6 +60,9 @@ def generate(root, base_url):
             if path=='/navigation/jump/route':
                 notes.append('routing selects green, non-red, any_station, keepstar or pos_safe. Keepstar requires navigation:keepstar in addition to navigation:jump and returns private=true; use a private paired key/reply. No shared bot key may contain the private scope. Other choices use public data. POS-safe checks range only, not tower/access; green/non-red are station geometry guidance, not system safety.')
                 op['x-optional-scopes']=['navigation:keepstar']
+            if path in ['/navigation/route','/navigation/jump/route']:
+                notes.append('include_activity=true adds activity.systems for every distinct route system, including origin. Jumps, ship_kills and pod_kills aggregate the latest three reported ESI hours with separate window timestamps and coverage. Incomplete/stale total is null; observed_total is partial evidence only. recent_kills lists up to three latest known public killmails (possibly older than the window). Cached public activity is available with the route scope; bounded fresh kill lookup additionally requires navigation:intel and a heavy-operation allowance. Refresh caps/cooldowns/timeouts retain cached output with explicit statuses.')
+                op['x-optional-scopes']=[*op.get('x-optional-scopes',[]),'navigation:intel']
             if path.startswith('/personal/'):
                 notes.append('Personal data is limited to the key owner and current dataset consent. Replies must remain private.')
             if path in ['/intel/report','/scans/dscan','/scans/local']:

@@ -231,3 +231,8 @@ Deploy matching backend, regular worker, eqmbot-worker and frontend. Schema0118 
 ## Jump routing — v2.6.3
 
 Deploy matching backend/frontend/both workers. No migration; schema0118 unchanged. Preserve paired/shared keys and bot policies; do not auto-grant navigation:keepstar. Re-register commands explicitly via Settings → EQMBot → Manage EQMBot → Register Discord commands after deployment. The new routing option requires this schema update. Private Keepstar routes require own pairing with navigation:jump+navigation:keepstar; shared public keys remain prohibited. Fresh Android2.6.3/build51 uses the existing certificate. Verify the published OpenAPI routing enum, scope annotation, actual route reply/text formatter and anonymous/private-scope denials. No live registration/message is a deployment probe.
+
+
+## Route activity — v2.6.4
+
+Deploy matching backend/frontend/both workers. No migration; schema0118 unchanged. The backend lifespan starts the leased public hourly collector; allow up to three hours for full reported-hour coverage after first startup. Preserve existing bot/shared/paired keys and policies; grant no scopes automatically. Both /eqm route and /eqm jump add activity and full TXT+JSON without changing slash options, so no command re-registration is needed. Fresh kill lookup requires effective navigation:intel plus the shared heavy allowance. Verify optional include_activity inputs, complete/partial/unknown statuses, timestamps, bounded public kill refresh and continued private Keepstar denials. Fresh Android2.6.4/build52 retains the established certificate.

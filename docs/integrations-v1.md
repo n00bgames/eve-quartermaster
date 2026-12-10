@@ -1,8 +1,10 @@
-# Scoped integration API v1 — EQM 2.6.3
+# Scoped integration API v1 — EQM 2.6.4
 
-Released in EQM 2.6.1. Apply migrations **0117_integration_keys → 0118_eqmbot** after 0116 with matching backend/frontend when a release is authorized. Android 2.6.3/build51 is rebuilt. No new ESI scope is required.
+Released in EQM 2.6.1. Apply migrations **0117_integration_keys → 0118_eqmbot** after 0116 with matching backend/frontend when a release is authorized. Android 2.6.4/build52 is rebuilt. No new ESI scope is required.
 
 ## Connection and OpenAPI specification
+
+**Released in 2.6.4:** `include_activity=true` on both gate/jump route endpoints adds per-system activity and latest known kills. See the [coverage guide](releases/v2.6.4.md).
 
 - **Base URL:** `https://eqm.easyduneadmin.app/api/integrations/v1`
 - **OpenAPI specification:** [integrations-openapi.json](https://eqm.easyduneadmin.app/integrations-openapi.json)

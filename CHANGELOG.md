@@ -4,6 +4,12 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.6.4] - 2026-12-09
+
+- Add per-system three-reported-hour gate-jump, ship-kill and pod-kill summaries to EQMBot gate and jump routes, including the origin. Label partial/missing/stale history explicitly; retain compact global hourly snapshots using cached public ESI feeds.
+- Include each system's three latest known public killmails with timestamps, hulls, values when known and zKill links. Both commands attach complete text itineraries plus JSON; long Discord replies point to the full attachment.
+- Add optional `include_activity` to both scoped routing endpoints. Fresh kill lookups require effective `navigation:intel`, share heavy quotas/leases/source cooldowns and have route-wide time/system limits. Existing private Keepstar boundaries remain enforced. No migration, new EVE consent or dependency.
+
 ## [2.6.3] - 2026-12-09
 
 - Show the actual jump system chain and per-leg distance/fuel/required waypoints in EQMBot replies; attach a full text itinerary alongside JSON and clearly mark overflow instead of silently truncating long routes.

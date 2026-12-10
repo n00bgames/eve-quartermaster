@@ -1,5 +1,15 @@
 # EQM screenshot gallery
 
+## Route activity — EQM 2.6.4
+
+Actual `/eqm route` and `/eqm jump` response text rendered in a local preview with synthetic systems, counts and killmails. Not a live Discord screenshot. Captured during 2.6.3 development; released in 2.6.4. Original unreleased labels record capture provenance. [Feature/coverage notes](releases/v2.6.4.md) · [Capture receipt](../static/ss/v2.6.4/route-activity/capture-receipt.json).
+
+| View | Capture |
+| --- | --- |
+| Gate route, three-hour counts, partial coverage and latest kills | [Route reply](../static/ss/v2.6.4/route-activity/route-activity.png) |
+| Jump route, fuel/legs and activity | [Jump reply](../static/ss/v2.6.4/route-activity/jump-activity.png) |
+| Narrow phone layout with wrapped response text | [Phone preview](../static/ss/v2.6.4/route-activity/route-activity-mobile.png) |
+
 ## Jump routing — EQM 2.6.3
 
 Synthetic output from the actual command formatter and actual account-link component. Not a live Discord screenshot; no production data. [Receipt](../static/ss/v2.6.3/jump-routing-preview/capture-receipt.json).

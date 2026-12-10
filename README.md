@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/n00bgames/eve-quartermaster"><img alt="Project" src="https://img.shields.io/badge/project-eve--quartermaster-e8b84d?style=for-the-badge"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.6.3-4fb3c7?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.6.4-4fb3c7?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-70c894?style=for-the-badge">
 </p>
 
@@ -25,7 +25,11 @@
 
 EVE Quartermaster is a containerized, database-first EVE Online quartermaster and alliance operations tool. It tracks characters, corporations, assets, blueprints, recipes, skills, standings/contact sync, wallet snapshots, permissions, audit events, and long-term analytics from EVE ESI plus imported SDE data.
 
-The current application/package version is **v2.6.3** (`2.6.3`). Jump-routing hotfix: actual system chains and per-leg details in Discord, complete text itineraries and five routing choices including private Keepstar routing. [Version notes](docs/releases/v2.6.3.md) · [Bot setup](docs/eqmbot.md) · [API guide](docs/integrations-v1.md) · [Changelog](CHANGELOG.md) · [Android APK 2.6.3 / build 51](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.6.3/EQM.apk). Schema **0118** unchanged. Re-register Discord commands after updating to expose the routing option. The fitting module remains in development.
+The current application/package version is **v2.6.4** (`2.6.4`). Route-activity hotfix: three-reported-hour per-system gate jumps/ship kills/pod kills, latest three known public killmails and complete TXT + JSON attachments in EQMBot gate/jump routes. [Version notes](docs/releases/v2.6.4.md) · [Bot setup](docs/eqmbot.md) · [API guide](docs/integrations-v1.md) · [Changelog](CHANGELOG.md) · [Android APK 2.6.4 / build 52](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.6.4/EQM.apk). Schema **0118** unchanged. No command re-registration required for this update. The fitting module remains in development.
+
+**Route activity (2.6.4):** gate and jump commands show per-system three-reported-hour jumps/kills and the latest three known public killmails, with full TXT + JSON attachments and explicit partial-history labels. [Coverage/scopes](docs/releases/v2.6.4.md). Released in 2.6.4.
+
+![Route activity — actual formatter, synthetic development capture](static/ss/v2.6.4/route-activity/route-activity.png)
 
 **Planet Resources (v2.6):** actual Planetary Industry page with synthetic survey data.
 

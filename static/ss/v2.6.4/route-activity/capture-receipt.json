@@ -1,0 +1,48 @@
+{
+  "captured_at": "2026-12-10T04:46:37.181904+00:00",
+  "client_date": "2026-12-09",
+  "app_version": "2.6.3",
+  "status": "Released in 2.6.4",
+  "base_commit": "cf39e1961b5ff347762187ff84680b13031ef13c",
+  "method": "Python invokes actual eqmbot_operations.render/gate_route_text/jump_route_text; exact response text is displayed in a local HTML preview and captured with headless Edge/Playwright.",
+  "data": "Synthetic systems, counts, timestamps, hulls, victims and killmail IDs. No production data or external source requests.",
+  "limitations": "Not live Discord UI/messages; no actual channel delivery or physical-device verification. Reply text and full attachments compared by browser checks.",
+  "browser_checks": {
+    "passed": [
+      "route: actual formatter text matches exactly; three-hour counts and partial coverage visible within reply bound",
+      "route: complete text includes the destination\u00e2\u20ac\u2122s three killmails and full report windows",
+      "jump: actual formatter text matches exactly; three-hour counts and partial coverage visible within reply bound",
+      "jump: complete text includes the destination\u00e2\u20ac\u2122s three killmails and full report windows",
+      "Mobile formatter preview has no horizontal overflow"
+    ],
+    "errors": []
+  },
+  "formatter_sha256": "1da07ab7fe4da035e6b12f9d86291223281806dc8880809c9eedc5015a854002",
+  "fixture_sha256": "d1ec48acd0aaa53c0a0ebbb4ff1bd11ba8a8bba30c28d9b3e4a497be36977418",
+  "files": [
+    {
+      "file": "jump-activity.png",
+      "bytes": 83574,
+      "sha256": "805b4c5bf65c24613d5b53aa0870563e53faa6393918a82c059e47945d742743",
+      "width": 1120,
+      "height": 876
+    },
+    {
+      "file": "route-activity-mobile.png",
+      "bytes": 54516,
+      "sha256": "feeedd27ebe975ef86cbe04f4cd1d720f40dea8a84bc73e0e584ef7c92100b37",
+      "width": 366,
+      "height": 1016
+    },
+    {
+      "file": "route-activity.png",
+      "bytes": 71749,
+      "sha256": "b1439fbc4ce17e45ef702234d18dbc95735f74bae60e923c40110df52d6d49c3",
+      "width": 1120,
+      "height": 752
+    }
+  ],
+  "release_version": "2.6.4",
+  "release_tag": "v2.6.4",
+  "release_capture_note": "Actual formatter previews captured during development on 2.6.3. Unreleased labels are historical provenance; no live Discord screenshot is implied."
+}

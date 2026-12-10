@@ -12,6 +12,8 @@ from app.models import EveType
 from app.services import integration_keys as keys
 from app.services import market, navigation, jump_freighter as jump, gatecheck as gate
 from app.services import dscan, local_scan
+from app.services import route_activity
+from starlette.concurrency import run_in_threadpool
 
 router = APIRouter(prefix='/integrations/v1', tags=['integration API v1'], dependencies=[Depends(private)])
 
@@ -34,6 +36,10 @@ class GateInput(StrictInput):
     context_gate_hops: int = Field(1, ge=0, le=2, strict=True)
 
 
+class GateRouteInput(GateInput):
+    include_activity: bool = False
+
+
 class GatecheckInput(GateInput):
     hours: int = Field(1, ge=1, le=24, strict=True)
     industrial_only: bool = True
@@ -52,6 +58,7 @@ class JumpInput(StrictInput):
     jump_activity_hours: int = Field(6, ge=1, le=24, strict=True)
     avoid_systems: list[Annotated[str, Field(min_length=1, max_length=255)]] = Field(default_factory=list, max_length=50)
     waypoints: list[Annotated[str, Field(min_length=1, max_length=255)]] = Field(default_factory=list, max_length=10)
+    include_activity: bool = False
 
 
 class LocalInput(StrictInput):
@@ -109,11 +116,12 @@ def systems(q: str = Query(min_length=1, max_length=120), principal=Depends(scop
 
 
 @router.post('/navigation/route')
-def route(body: GateInput, principal=Depends(scoped('navigation:route')), db: Session = Depends(get_db)):
+async def route(body: GateRouteInput, principal=Depends(scoped('navigation:route')), db: Session = Depends(get_db)):
     try:
-        result = navigation.plan_gate_route(db, body.origin, body.destination, highsec_only=body.highsec_only,
+        result = await run_in_threadpool(navigation.plan_gate_route, db, body.origin, body.destination, highsec_only=body.highsec_only,
             prefer_safer=body.prefer_safer, avoid_system_ids=avoids(db, body.avoid_systems), context_gate_hops=body.context_gate_hops)
     except ValueError as exc:raise HTTPException(422, str(exc)) from exc
+    if body.include_activity:result=await with_activity(db,principal,result,'navigation:route')
     return output(db, principal, 'navigation:route', result)
 
 
@@ -124,7 +132,7 @@ def ships(principal=Depends(scoped('navigation:jump')), db: Session = Depends(ge
 
 
 @router.post('/navigation/jump/route')
-def jump_route(body: JumpInput, principal=Depends(scoped('navigation:jump')), db: Session = Depends(get_db)):
+async def jump_route(body: JumpInput, principal=Depends(scoped('navigation:jump')), db: Session = Depends(get_db)):
     modes={'green':'green','non-red':'avoid_red_only','any_station':'any','keepstar':'keepstar','pos_safe':'pos_safe'}
     mode=modes[body.routing] if body.routing else body.station_safety
     if body.routing and 'station_safety' in body.model_fields_set and body.station_safety!=mode:
@@ -134,15 +142,50 @@ def jump_route(body: JumpInput, principal=Depends(scoped('navigation:jump')), db
     try:
         if body.routing in ['green','non-red','any_station'] and jump.requires_keepstar(jump.ship_config(body.ship)):
             raise ValueError('Supercarriers and titans cannot dock at NPC stations. Choose keepstar or pos_safe routing.')
-        result = jump.plan_jump_freighter_route(db, body.origin, body.destination, ship_name=body.ship,
+        result = await run_in_threadpool(jump.plan_jump_freighter_route, db, body.origin, body.destination, ship_name=body.ship,
             jump_drive_calibration=body.jump_drive_calibration, jump_fuel_conservation=body.jump_fuel_conservation,
             context_gate_hops=body.context_gate_hops, station_safety=mode, kill_filter=body.kill_filter,
             jump_activity_hours=body.jump_activity_hours, avoid_system_queries=body.avoid_systems, waypoint_queries=body.waypoints, public_only=not private)
     except ValueError as exc:raise HTTPException(422, str(exc)) from exc
+    if body.include_activity:result=await with_activity(db,principal,result,'navigation:jump',jump=True,private=private)
     if private:
         keys.checked(db,principal,'navigation:keepstar')
         result={**result,'private':True}
     return output(db, principal, 'navigation:jump', result)
+
+
+async def with_activity(db, principal, result, scope, jump=False, private=False):
+    systems=route_activity.route_systems(result,jump)
+    row,user=keys.checked(db,principal,scope)
+    allowed='navigation:intel' in row.scopes and 'navigation:intel' in keys.available_scopes(db,user)
+    due=route_activity.due_systems(db,systems)
+    policy={'attempted':False,'due_systems':len(due),'max_refresh_systems':route_activity.MAX_REFRESH_SYSTEMS}
+    from app.models.intel import IntelSourceCache
+    from app.domain.intel import utc
+    backoff=db.get(IntelSourceCache,'route-recent-kills:backoff',populate_existing=True)
+    cooling=backoff and utc(backoff.expires_at)>keys.now()
+    if due and allowed and cooling:
+        policy.update(blocked_status=429,notice='Public kill source cooldown active; retained observations shown.')
+    elif due and allowed:
+        slot=None
+        def authorize():
+            keys.checked(db,principal,scope)
+            keys.checked(db,principal,'navigation:intel')
+            if private:keys.checked(db,principal,'navigation:keepstar')
+        try:
+            slot=claim_slot(db)
+            keys.charge_refresh(db,principal,'navigation:intel')
+            policy['attempted']=True
+            await route_activity.refresh_recent(db,due,authorize)
+        except HTTPException as exc:
+            if exc.status_code not in (409,429,504):raise
+            policy.update(blocked_status=exc.status_code,notice=str(exc.detail))
+        finally:
+            if slot:release_slot(db,slot)
+    elif due:
+        policy['notice']='Cached killmails only. Grant navigation:intel for bounded fresh kill lookups.'
+    keys.checked(db,principal,scope)
+    return {**result,'activity':route_activity.build(db,systems,policy)}
 
 
 @router.get('/navigation/system-intel')

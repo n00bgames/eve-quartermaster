@@ -1,8 +1,10 @@
-# EQMBot — EQM 2.6.3
+# EQMBot — EQM 2.6.4
 
 EQMBot adds Discord slash commands backed by EQM’s scoped integration API, with Settings administration, personal account pairing and public corporation/market watches. Released in 2.6.1. Discord activation requires your own application credentials and server policies; installation defaults to paused. Apply migrations **0117_integration_keys → 0118_eqmbot** with the matching app when releasing.
 
 ## Activate on the Windows Docker host
+
+**Route-activity update (2.6.4):** both `/eqm route` and `/eqm jump` add per-system three-reported-hour jumps/ship kills/pod kills and the latest three known public killmails. [Coverage, scopes and preview](releases/v2.6.4.md). Released in 2.6.4; no new slash-command options or re-registration step.
 
 1. Create a Discord application in the [Developer Portal](https://discord.com/developers/applications). Obtain its Application ID, General Information public key and bot token. Keep the token private.
 2. Preserve EQM’s existing `TOKEN_ENCRYPTION_KEY` and supply it to both backend and bot worker. It protects stored EVE credentials as well as bot/link credentials. Preserve it in migration/backups; do not casually generate a replacement. `FRONTEND_URL` must be the externally reachable HTTPS EQM URL. Settings displays the resulting callback, normally `https://YOUR_EQM_HOST/api/eqmbot/interactions`.
@@ -31,8 +33,8 @@ Use `/eqm` followed by a subcommand. Public-data results default to ephemeral re
 | `link code:…` | One-time code from your own EQM Profile |
 | `intel name:… kind:… days:… refresh:…` | Exact entity resolution and retained public combat evidence; separately scoped bounded refresh |
 | `price item:… hub:… quantity:…` | NPC-hub public quote/appraisal |
-| `route origin:… destination:…` | Gate route; safer/highsec and avoidance options |
-| `jump origin:… destination:… ship:…` | Public range/fuel route; waypoints, avoidance and calibration/conservation levels (default V) |
+| `route origin:… destination:…` | Gate route; safer/highsec and avoidance options; three-hour activity/TXT attachments |
+| `jump origin:… destination:… ship:…` | Range/fuel route; waypoints, avoidance, calibration/conservation (default V); three-hour activity |
 | `gatecheck origin:… destination:… hours:…` | Public activity along a gate route |
 | `system name:… mode:…` | Public PvP/industrial system intel |
 | `dscan text:…` | Pasted D-scan with SDE classification |

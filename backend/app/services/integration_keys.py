@@ -141,12 +141,13 @@ def authenticate(db, authorization, scope):
     return principal
 
 
-def charge_refresh(db, principal):
+def charge_refresh(db, principal, scope='intel:refresh'):
     """Charge an optional auto-refresh once, under the same durable key lock."""
-    checked(db, principal, 'intel:refresh')
+    if scope not in HEAVY_SCOPES:raise ValueError('Not a heavy-operation scope')
+    checked(db, principal, scope)
     row = db.scalar(select(IntegrationKey).where(IntegrationKey.id == principal.key_id)
         .with_for_update().execution_options(populate_existing=True))
-    checked(db, principal, 'intel:refresh')
+    checked(db, principal, scope)
     hour = int(time.time() // 3600)
     count = row.refresh_count if row.refresh_window == hour else 0
     if count >= row.heavy_per_hour:

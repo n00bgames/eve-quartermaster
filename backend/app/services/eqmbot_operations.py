@@ -65,11 +65,11 @@ async def execute(client,command,options):
             'refresh_mode':'always' if options.get('refresh') else 'never' if options.get('refresh') is False else 'auto'})
     if command=='price':return await client.request('POST','market/prices',{'text':options['item']+' '+str(options.get('quantity',1)),'hubs':[options.get('hub','jita')]})
     if command=='route':return await client.request('POST','navigation/route',{'origin':options['origin'],'destination':options['destination'],
-        'highsec_only':options.get('highsec',False),'prefer_safer':options.get('safer',True),'avoid_systems':comma_names(options.get('avoid'),50)})
+        'highsec_only':options.get('highsec',False),'prefer_safer':options.get('safer',True),'avoid_systems':comma_names(options.get('avoid'),50),'include_activity':True})
     if command=='jump':return await client.request('POST','navigation/jump/route',{'origin':options['origin'],'destination':options['destination'],
         'ship':options.get('ship','Rhea'),'jump_drive_calibration':options.get('calibration',5),'jump_fuel_conservation':options.get('conservation',5),
         **({'routing':options['routing']} if options.get('routing') else {}),
-        'waypoints':comma_names(options.get('waypoints'),10),'avoid_systems':comma_names(options.get('avoid'),50)})
+        'waypoints':comma_names(options.get('waypoints'),10),'avoid_systems':comma_names(options.get('avoid'),50),'include_activity':True})
     if command=='gatecheck':return await client.request('POST','navigation/gatecheck',{'origin':options['origin'],'destination':options['destination'],
         'hours':options.get('hours',1),'highsec_only':options.get('highsec',False),'avoid_systems':comma_names(options.get('avoid'),50)})
     if command=='system':return await client.request('GET','navigation/system-intel',params={'system':options['name'],'mode':options.get('mode','pvp')})
@@ -125,7 +125,72 @@ def jump_route_text(result):
         for station in leg.get('stations',[]):lines.append('   Docking reference: '+str(station.get('name') or station.get('station_id')))
     lines.append(f"Total: {data.get('jump_count',len(legs))} jumps | {data.get('total_distance_ly','unknown')} LY | {data.get('total_fuel_units','unknown')} fuel units")
     lines.extend(str(n) for n in data.get('notes',[]))
+    lines.extend(activity_text(data))
     return '\n'.join(lines)+'\n'
+
+
+def activity_count(value):
+    if value.get('status')=='complete':return str(value['total'])
+    count=value.get('observed_total'); status=value.get('status','unavailable')
+    return 'unknown' if count is None else f"{count} observed ({value.get('hours_observed',0)}/3h, {status})"
+
+
+def activity_text(data):
+    activity=data.get('activity')
+    if not activity:return []
+    lines=['','SYSTEM ACTIVITY — latest 3 reported hours (UTC)',str(activity.get('notice',''))]
+    if activity.get('refresh',{}).get('notice'):lines.append(str(activity['refresh']['notice']))
+    for system in activity.get('systems',[]):
+        lines.extend(['',system['name']+f" ({system['system_id']})"])
+        for field,label in [('jumps','Gate jumps'),('ship_kills','Ship kills'),('pod_kills','Pod kills')]:
+            value=system.get(field,{})
+            lines.append(f"  {label}: {activity_count(value)} | report window: {value.get('window_start') or 'unknown'} -> {value.get('window_end') or 'unknown'}")
+        lines.append('  Latest 3 known public kills (may predate the 3h window):')
+        for kill in system.get('recent_kills',[]):
+            value=f" | {kill['value']:,.0f} ISK" if kill.get('value') is not None else ''
+            lines.append(f"    {kill['time']} | {kill['hull_name']} | {kill['victim_name']}"+value+' | '+kill['url'])
+        if not system.get('recent_kills'):lines.append('    No retained public killmails; activity is unknown.')
+        lines.append(f"  Kill lookup: {system.get('recent_kills_status','unknown')} | fetched: {system.get('recent_kills_fetched_at') or 'unknown'}"+(' | stale/unrefreshed' if system.get('recent_kills_stale') else ''))
+    return lines
+
+
+def gate_route_text(result):
+    data=result.get('result',result)
+    lines=['EQM gate route', ' -> '.join(s.get('name','Unknown') for s in data.get('systems',[])),
+           f"Gate jumps: {data.get('jump_count','unknown')}"]
+    lines.extend(activity_text(data))
+    return '\n'.join(lines)+'\n'
+
+
+def activity_reply(lines,data,limit=1660):
+    activity=data.get('activity')
+    if not activity:return
+    lines.append('**System activity · 3 reported hours** (J jumps / K ships / P pods)')
+    systems=activity.get('systems',[]);shown=0
+    for system in systems:
+        line=clean(system['name'])[:80]+': '+ ' / '.join(label+' '+activity_count(system.get(field,{})) for field,label in [('jumps','J'),('ship_kills','K'),('pod_kills','P')])
+        if len('\n'.join(lines))+len(line)>limit-130:break
+        lines.append(line);shown+=1
+    if shown<len(systems):lines.append(f'{len(systems)-shown} more systems in attached route text.')
+    for system in systems:
+        kills=system.get('recent_kills',[])
+        if not kills:continue
+        block=['**Latest known kills · '+clean(system['name'])[:80]+'**'+(' (stale/cache)' if system.get('recent_kills_stale') else '')]
+        block.extend(clean(k['time'])[:16].replace('T',' ')+' UTC · '+clean(k['hull_name'])[:65]+' · '+k['url'] for k in kills)
+        if len('\n'.join(lines+block))>limit-100:break
+        lines.extend(block)
+    lines.append('Reported-hour snapshots; gaps stay unknown. All systems + last 3 known kills/system in TXT/JSON.')
+
+
+def gate_reply(data):
+    lines=['**EQMBot · route**',clean(data.get('origin',{}).get('name'))[:120]+' → '+clean(data.get('destination',{}).get('name'))[:120],
+           f"Jumps: {data.get('jump_count','unknown')}"]
+    chain=' → '.join(clean(s.get('name'))[:80] for s in data.get('systems',[]))
+    if len(chain)<650:lines.append(chain)
+    else:lines.append('Complete system chain in attached route text.')
+    activity_reply(lines,data)
+    lines.append('Full route text and detailed JSON attached. Automatic mentions are disabled.')
+    return '\n'.join(lines)
 
 
 def jump_reply(data):
@@ -141,12 +206,13 @@ def jump_reply(data):
     shown=0
     for i,leg in enumerate(legs,1):
         line=f"{i}. {short(leg.get('from_system',{}).get('name'))} → {short(leg.get('to_system',{}).get('name'))} · {leg.get('distance_ly','?')} LY · {leg.get('fuel_units','?')} fuel"+(' · required' if leg.get('required_waypoint') else '')
-        if len('\n'.join(lines))+len(line)>1450:break
+        if len('\n'.join(lines))+len(line)>(850 if data.get('activity') else 1450):break
         lines.append(line);shown+=1
     if shown<len(legs):lines.append(f'{len(legs)-shown} more legs in the complete attached route text.')
     if not legs:lines.append('No jumps required for this route.')
     if data.get('station_safety',{}).get('mode') in ['pos','pos_safe']:lines.append('Range geometry only; no tower, force-field access or cyno placement verified.')
     else:lines.append('Verify docking/tether rights and cyno placement before jumping.')
+    activity_reply(lines,data)
     lines.append('Full route text and detailed JSON attached. Automatic mentions are disabled.')
     return '\n'.join(lines)
 
@@ -154,10 +220,10 @@ def jump_reply(data):
 def render(command,result):
     """A useful summary plus a bounded JSON attachment for complete inspection."""
     data=result.get('result',result) if isinstance(result,dict) else result
-    if command=='jump' and isinstance(data,dict):
+    if command in ['jump','route'] and isinstance(data,dict):
         raw=json.dumps(result,ensure_ascii=False,default=str,indent=2).encode()
         if len(raw)>2*1024*1024:raw=b'{"notice":"JSON result exceeds 2 MiB; see the route text."}'
-        return jump_reply(data),raw
+        return (jump_reply(data) if command=='jump' else gate_reply(data)),raw
     lines=[f'**EQMBot · {command}**']
     if isinstance(data,dict):
         if 'report' in data:
