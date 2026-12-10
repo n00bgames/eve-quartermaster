@@ -241,3 +241,8 @@ Deploy matching backend/frontend/both workers. No migration; schema0118 unchange
 ## PI network and Intel names — v2.7.0
 
 Deploy matching backend, frontend and both workers. Backend startup applies migration0119_pi_survey_size after0118, adding nullable size fields without replacing SDE geometry. Preserve existing scopes, survey ownership and bot settings. Rebuilt Android2.7.0/build53 uses the existing certificate. Verify PI grouping/size geometry/price unknown states, authenticated survey preview/history and Intel names in JSON/PDF; do not import player surveys or generate keys as a deployment probe. Existing saved snapshots remain immutable. Slash command options unchanged; no command re-registration needed.
+
+
+## PI nearby finder and CSV import — v2.7.1
+
+Deploy matching API/frontend/both workers; schema0119 unchanged. Preserve survey data, ownership, scopes and bot configuration. Finder location and destination actions use owner-selected existing effective EVE scopes plus Navigation permission; no automatic grant. Verify private-no-store/anonymous401 on nearby routes and a read-only manual-origin lookup, without sending a live waypoint as a probe. CSV import still requires reviewed Apply. Android2.7.1/build54 uses existing certificate. No Discord re-registration.

@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from "react";
 import {Download,Globe2,History,RefreshCw,Upload} from "lucide-react";
 import type {PlanetResourceRow,ResourceTable,SurveyHistory,SurveyPreview} from "./piResourceTypes";
-import {surveyCsv} from "./piResourceTypes";
+import {surveyCsv,surveyTemplateCsv} from "./piResourceTypes";
 import "./piResources.css";
 
 type Api=<T>(path:string,options?:RequestInit)=>Promise<T>;
@@ -19,6 +19,7 @@ export function PlanetResources({api}:{api:Api}) {
   const [reportedSize,setReportedSize]=useState(""),[sizeBasis,setSizeBasis]=useState("unspecified");
   const [history,setHistory]=useState<{name:string;rows:SurveyHistory[]}|null>(null);
   const request=useRef<AbortController|null>(null),autoRefresh=useRef(false),editorRevision=useRef(0);
+  const fileInput=useRef<HTMLInputElement|null>(null);
   useEffect(()=>{
     const controller=new AbortController();request.current?.abort();request.current=controller;
     const timer=window.setTimeout(()=>{
@@ -66,8 +67,14 @@ export function PlanetResources({api}:{api:Api}) {
     setError(null);try{const result=await api<{surveys:SurveyHistory[]}>(`${endpoint}/${planet.planet_id}/history`);setHistory({name:planet.name,rows:result.surveys});}catch(e){setError(errorText(e));}
   }
   function downloadTemplate(){
-    if(!data)return;const body=["System","Planet","Planet Type","Reported Size km","Size Basis",...data.resources.map(r=>r.name),"Observed On","Notes"].join("\t")+"\n";
-    const url=URL.createObjectURL(new Blob([body],{type:"text/tab-separated-values;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="eqm-planet-survey-template.tsv";a.click();URL.revokeObjectURL(url);
+    if(!data)return;const body=surveyTemplateCsv(data.resources);
+    const url=URL.createObjectURL(new Blob([body],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="eqm-planet-survey-template.csv";a.click();URL.revokeObjectURL(url);
+  }
+  async function importFile(file:File){
+    if(file.size>1000000){setError("Use a file smaller than 1 MB.");return;}
+    openEditor(null);const revision=editorRevision.current;setBusy(true);
+    try{const value=await file.text();if(revision===editorRevision.current){setText(value);invalidate();}}
+    catch{setError("Could not read the selected file.");}finally{setBusy(false);}
   }
   const names=Object.fromEntries((data?.resources??[]).map(r=>[r.key,r.name]));
   return <section className="pi-resource-page" aria-label="Planet resource database">
@@ -75,9 +82,11 @@ export function PlanetResources({api}:{api:Api}) {
       <button type="button" onClick={()=>setReload(n=>n+1)} disabled={loading}><RefreshCw size={15}/>Reload saved data</button>
       {data?.capabilities.refresh&&<button type="button" onClick={()=>void refreshCommunity()} disabled={busy}><RefreshCw size={15}/>{busy?"Checking…":"Check community data"}</button>}
       {data?.capabilities.personal&&<button type="button" onClick={()=>openEditor(null)}><Upload size={15}/>Paste surveys</button>}
-      <button type="button" disabled={!data} onClick={downloadTemplate}><Download size={15}/>Survey template</button>
+      {data?.capabilities.personal&&<><button type="button" disabled={busy} onClick={()=>fileInput.current?.click()}><Upload size={15}/>Import CSV/TSV</button><input ref={fileInput} hidden type="file" aria-label="Import planet survey file" accept=".csv,.tsv,text/csv,text/tab-separated-values" onChange={e=>{const file=e.target.files?.[0];if(file)void importFile(file);e.target.value="";}}/></>}
+      <button type="button" disabled={!data} onClick={downloadTemplate}><Download size={15}/>Download CSV template</button>
     </div></div>
     {error&&<p className="mini-alert" role="alert">{error}</p>}{message&&<p role="status">{message}</p>}
+    <p className="muted">Download the CSV template, fill one row per planet, then choose Import CSV/TSV to review before saving. Blank readings preserve existing data; use 0 only for a measured zero. Leave unknown size bases unspecified.</p>
     {data&&<div className="pi-resource-source"><strong>Community data: {stamp(data.provider.fetched_at)}</strong><span>{data.provider.refreshing?"Refresh in progress":data.provider.stale?"Stale or not imported":"Saved snapshot"} · next check {stamp(data.provider.next_refresh_at||null)}</span>
       <span>{data.provider.summary?`${data.provider.summary.matched.toLocaleString()} provider planets matched · ${data.provider.summary.unresolved.toLocaleString()} unresolved`:"No community snapshot imported yet"}</span>
       {!!data.provider.summary?.rejected&&<span role="status">{data.provider.summary.rejected.toLocaleString()} invalid provider rows excluded; any earlier saved observations were retained.</span>}
@@ -111,13 +120,13 @@ export function PlanetResources({api}:{api:Api}) {
       {!data.planets.length&&<p>No planets match these filters. Try a broader search or add surveys for an unobserved planet.</p>}
       <div className="button-row"><button type="button" disabled={!offset||loading} onClick={()=>setOffset(Math.max(0,offset-50))}>Previous</button><span>{data.total?offset+1:0}–{Math.min(offset+50,data.total)} of {data.total.toLocaleString()}</span><button type="button" disabled={offset+50>=data.total||loading} onClick={()=>setOffset(offset+50)}>Next</button></div>
     </>}
-    {editor&&data&&<section className="pi-resource-editor" aria-label="Survey editor"><div className="section-heading"><h4>{selected?`Survey ${selected.name}`:'Paste planet surveys'}</h4><button type="button" onClick={()=>{invalidate();setEditor(false);}}>Close editor</button></div>
+    {editor&&data&&<section className="pi-resource-editor" aria-label="Survey editor"><div className="section-heading"><h4>{selected?`Survey ${selected.name}`:'Import or paste planet surveys'}</h4><button type="button" onClick={()=>{invalidate();setEditor(false);}}>Close editor</button></div>
       <p>Read percentages in EVE: Agency → Resource Harvesting → Planets → Planetary Industry, then hover each P0 resource. Enter only observations you checked. Blank cells preserve existing values; zero is a measured zero.</p>
       <div className="pi-resource-filters"><label>Visibility<select aria-label="Visibility" value={scope} onChange={e=>{setScope(e.target.value as typeof scope);invalidate();}}><option value="personal">Personal — only me</option>{data.capabilities.shared&&<option value="shared">Shared — everyone with PI access</option>}</select></label>
         <label>Survey date<input type="date" value={observed} onChange={e=>{setObserved(e.target.value);invalidate();}}/></label>
         <label>Notes<input maxLength={500} value={notes} onChange={e=>{setNotes(e.target.value);invalidate();}}/></label></div>
       {selected&&<div className="pi-resource-filters"><label>Reported size (km)<input aria-label="Reported size (km)" type="number" min="0" max="10000000" step="any" value={reportedSize} placeholder={selected.reported_size_km?.toString()??"Optional"} onChange={e=>{setReportedSize(e.target.value);invalidate();}}/></label><label>Reported size basis<select aria-label="Reported size basis" value={sizeBasis} onChange={e=>{setSizeBasis(e.target.value);invalidate();}}><option value="unspecified">Unspecified by source</option><option value="radius">Radius</option><option value="diameter">Diameter</option></select></label></div>}
-      {selected?<div className="pi-resource-filters">{selected.resources.map(k=><label key={k}>{names[k]} %<input aria-label={`Survey ${names[k]}`} type="number" min="0" max="100" step="any" placeholder={selected.cells[k]?.density?`Current: ${selected.cells[k].density!.value}%`:'Unobserved'} value={values[k]??''} onChange={e=>{setValues(v=>({...v,[k]:e.target.value}));invalidate();}}/></label>)}</div>:<><p>Paste CSV or spreadsheet columns: <code>System, Planet, Aqueous Liquids, …</code>, or <code>Planet ID, Resource, Density</code>. Planet numbers may be Roman or numeric. Maximum 1,000 rows; optional Planet Type, Reported Size km, Size Basis, Observed On and Notes columns. Use unspecified for an unknown size basis. Blank densities preserve previous readings; they never become zero.</p><label>Load a CSV or TSV file<input type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" onChange={e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>1000000){setError("Use a file smaller than 1 MB.");return;}void file.text().then(value=>{setText(value);invalidate();}).catch(()=>setError("Could not read the selected file."));e.target.value="";}}/></label><textarea aria-label="Survey CSV or spreadsheet" rows={8} value={text} onChange={e=>{setText(e.target.value);invalidate();}}/></>}
+      {selected?<div className="pi-resource-filters">{selected.resources.map(k=><label key={k}>{names[k]} %<input aria-label={`Survey ${names[k]}`} type="number" min="0" max="100" step="any" placeholder={selected.cells[k]?.density?`Current: ${selected.cells[k].density!.value}%`:'Unobserved'} value={values[k]??''} onChange={e=>{setValues(v=>({...v,[k]:e.target.value}));invalidate();}}/></label>)}</div>:<><p>Paste CSV or spreadsheet columns: <code>System, Planet, Aqueous Liquids, …</code>, or <code>Planet ID, Resource, Density</code>. Planet numbers may be Roman or numeric. Maximum 1,000 rows; optional Planet Type, Reported Size km, Size Basis, Observed On and Notes columns. Use unspecified for an unknown size basis. Blank densities preserve previous readings; they never become zero.</p><label>Load a CSV or TSV file<input type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" onChange={e=>{const file=e.target.files?.[0];if(file)void importFile(file);e.target.value="";}}/></label><textarea aria-label="Survey CSV or spreadsheet" rows={8} value={text} onChange={e=>{setText(e.target.value);invalidate();}}/></>}
       <div className="button-row"><button type="button" disabled={busy||!observed} onClick={()=>void inspect()}>Preview survey changes</button>{selected&&((scope==='personal'&&selected.personal_override)||(scope==='shared'&&selected.shared_override))&&<button type="button" disabled={busy} onClick={()=>void clear()}>Clear {scope} override; use inherited values</button>}</div>
       {preview&&<section aria-label="Survey import preview"><h4>Review {preview.observations} resource observations / {preview.sizes??0} sizes · {preview.scope==='personal'?'Personal':'Shared'}</h4><p>Review these observations before saving. This preview expires in 15 minutes.</p><div className="pi-resource-scroll"><table><thead><tr><th>Planet</th><th>Observed</th><th>Values</th><th>Reported size</th><th>Notes</th></tr></thead><tbody>{preview.rows.slice(0,100).map((r,i)=><tr key={i}><td>{r.name}</td><td>{r.observed_on}</td><td>{Object.entries(r.densities).map(([k,v])=>`${names[k]}: ${v}%`).join(' · ')}</td><td>{r.reported_size_km!=null?`${r.reported_size_km.toLocaleString()} km / ${r.size_basis}`:'—'}</td><td>{r.notes}</td></tr>)}</tbody></table></div>{preview.rows.length>100&&<p>First 100 rows shown; {preview.rows.length} rows will be saved.</p>}<button type="button" disabled={busy} onClick={()=>void apply()}>Apply reviewed surveys</button></section>}
     </section>}

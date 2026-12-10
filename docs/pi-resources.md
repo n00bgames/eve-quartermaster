@@ -20,7 +20,7 @@ The importer uses only the fixed HTTPS endpoint, no credentials/cookies, no redi
 ## Record or import your own survey
 
 1. In EVE, open **Agency → Resource Harvesting → Planets → Planetary Industry**. Select the planet and hover each available P0 resource's density display. Record the percentages and date you actually checked.
-2. Select **Survey [planet]** and enter only checked values, or **Paste surveys** to paste CSV/TSV from a spreadsheet. **Survey template** downloads a header row. Use `System, Planet, Base Metals, …` or `Planet ID, Resource, Density`. Planet numbers may be Roman or numeric; optional `Observed On` and `Notes` columns override the form defaults per row.
+2. Select **Survey [planet]** and enter only checked values, or **Paste surveys** to paste CSV/TSV from a spreadsheet. Version 2.7.1 adds **Import CSV/TSV** directly to the toolbar and renames the download **Download CSV template**, producing an actual comma-separated .csv header. Use `System, Planet, Base Metals, …` or `Planet ID, Resource, Density`. Planet numbers may be Roman or numeric; optional `Observed On` and `Notes` columns override the form defaults per row.
 3. Choose **Personal** (default) or, if permitted, **Shared**. Enter a survey date and optional notes. Blank cells preserve earlier observations. Each planet/resource may appear once per import; maximum 1,000 rows.
 4. Select **Preview survey changes**, inspect the resolved planets and values, then **Apply reviewed surveys**. Editing invalidates the preview. Previews expire after 15 minutes and cannot overwrite an intervening edit in the same scope; reload/review again if needed.
 
@@ -40,10 +40,19 @@ Coverage includes malformed imports, scope/owner isolation, stale previews, atom
 
 The preview adds planet-type chips, SDE resource/planet icons and fixed 0–100% density shading. Percentages remain visible; unavailable resources, unobserved values and measured zero remain distinct. SDE radius and diameter are separately labelled in kilometres and sortable. A third sortable Reported size (km) column preserves a supplied size without treating an unspecified number as radius or diameter.
 
-The [blank CSV header](../static/templates/eqm-pi-survey-template.csv) and in-app Survey template include Planet Type, Reported Size km, Size Basis, all 15 P0 columns, Observed On and Notes. Use unspecified, radius or diameter as Size Basis. A single Radius km or Diameter km input column also works. Conflicting size columns/bases are rejected. Quoted thousands separators are accepted. Sizes must be finite, positive and at most 10,000,000 km; they never overwrite SDE geometry.
+The [blank CSV header](../static/templates/eqm-pi-survey-template.csv) and in-app template include Planet Type, Reported Size km, Size Basis, all 15 P0 columns, Observed On and Notes. Use unspecified, radius or diameter as Size Basis. A single Radius km or Diameter km input column also works. Conflicting size columns/bases are rejected. Quoted thousands separators are accepted. Sizes must be finite, positive and at most 10,000,000 km; they never overwrite SDE geometry.
 
 Choose a CSV/TSV file in Paste surveys, or paste its text. Enter a date and retain provenance notes when copying a table with an unknown original observation date. An import date does not establish a fresh in-game survey. Preview resolves identities/types against the local SDE and displays values and sizes before saving. Blanks preserve readings, including size; zero is an actual 0% density. Size-only updates work. Later density-only updates do not erase a prior size.
 
 Size history has the same personal/shared precedence and visibility as resource observations. Clear override relinquishes density and size in that scope, restoring inherited values without erasing history. Other users' personal sizes remain private, including from Hosts. Colony rows show only the viewer's visible size observations.
 
 Requires migration 0119_pi_survey_size after 0118: two nullable survey-table columns, reported_size_km and size_basis. Matching backend/frontend are required to retain sizes; older deployments ignore unrecognized CSV metadata columns. Existing readings/previews remain compatible. Included in 2.7.0. Survey imports remain an explicit user action.
+
+## Direct CSV template and import controls (2.7.1)
+
+1. Choose **Download CSV template** in the Planet Resources toolbar. It downloads eqm-planet-survey-template.csv as text/csv, with quoted comma-separated headers: System, Planet, Planet Type, Reported Size km, Size Basis, all 15 P0 resources, Observed On and Notes.
+2. Fill one row per planet. Use numeric or Roman planet numbers, percentages from 0 to 100, and unspecified when the reported size's basis is unknown. Leave unchecked values blank. Include the date actually observed; when copying old data, retain its provenance and do not treat the import date as a fresh survey.
+3. Choose **Import CSV/TSV** in the toolbar. The file opens in the editable survey editor. Pasting and the editor's file chooser remain available. File reading alone does not preview, save, refresh community data or share anything. Files must be smaller than 1 MB.
+4. Set visibility/date/notes, then **Preview survey changes**. Check the SDE-matched identities, resources and sizes before **Apply reviewed surveys**. Existing 1,000-row, validation, permission, conflict and history rules are unchanged.
+
+CSV may identify planets with System + Planet or Planet ID. Blank readings and sizes preserve earlier values; zero is a measured density, not an empty value. Personal remains the default. Downloading a template is available to PI viewers; importing requires the existing personal/shared edit permissions. The actual browser-downloaded CSV was filled with synthetic data and round-tripped through EQM's real backend parser, including quoted sizes/notes and zero/blank distinctions.

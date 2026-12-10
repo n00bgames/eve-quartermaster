@@ -4,6 +4,7 @@ import type { PlanetarySchematic } from "../../types/planetaryIndustry";
 import type { OverviewPrices } from "./planetaryOverviewModel";
 import { buildChainCatalog, chainLayout, downstream, planetProducts, upstream, type ChainItem } from "./piChainModel";
 import "./piProductChains.css";
+import { PiNearbyPlanets } from "./PiNearbyPlanets";
 
 type Api = <T>(path: string, options?: RequestInit) => Promise<T>;
 type Quote = { price: number | null; fetched_at: string | null; expires_at: string | null; status: string };
@@ -17,6 +18,7 @@ export function PiProductChains({ recipes, api }: { recipes: PlanetarySchematic[
   const items = catalog.items;
   const sorted = useMemo(() => [...items.values()].sort((a, b) => a.tier - b.tier || a.name.localeCompare(b.name)), [items]);
   const [selected, setSelected] = useState<number | null>(null), [hovered, setHovered] = useState<number | null>(null);
+  const [nearbyResource, setNearbyResource] = useState<ChainItem | null>(null);
   const [mode, setMode] = useState<"catalog" | "chain">("catalog"), [search, setSearch] = useState(""), [planet, setPlanet] = useState("");
   const [basis, setBasis] = useState("average"), [average, setAverage] = useState<OverviewPrices | null>(null), [quotes, setQuotes] = useState<Record<string, Quote>>({});
   const [busy, setBusy] = useState(false), [progress, setProgress] = useState(""), [error, setError] = useState("");
@@ -52,7 +54,7 @@ export function PiProductChains({ recipes, api }: { recipes: PlanetarySchematic[
   }
   function cancel() { active.current?.abort(); generation.current++; setBusy(false); setProgress("Stopped. Loaded quotes remain visible."); }
   useEffect(() => { void loadPrices("average"); return () => { active.current?.abort(); generation.current++; }; }, []);
-  function select(id: number) { setSelected(id); setPlanet(""); }
+  function select(id: number) { setSelected(id); setPlanet(""); const item = items.get(id); if (item?.tier === 0) setNearbyResource(item); }
   function price(item: ChainItem) {
     const quote = quotes[String(item.id)];
     const value = basis === "average" ? average?.prices[String(item.id)] : quote?.price;
@@ -72,17 +74,18 @@ export function PiProductChains({ recipes, api }: { recipes: PlanetarySchematic[
       <button type="button" disabled={busy || !sorted.length} onClick={() => void loadPrices()}><RefreshCw size={15} />{busy ? `Loading ${progress}` : "Load / refresh item prices"}</button>{busy && <button type="button" onClick={cancel}><X size={15} />Stop</button>}
       {mode === "catalog" && <label>Find a commodity<input value={search} onChange={e => setSearch(e.target.value)} placeholder="Name…" /></label>}
     </div>
-    <p className="pi-chain-help">Select, hover or keyboard-focus a commodity to highlight its chain. Dashed links run from ingredient to product. Quantities are per SDE recipe cycle. Universe averages use one shared ESI feed; station minima load on request in bounded batches and reuse cached books. Quotes exclude taxes, transport and order depth.</p>
+    <p className="pi-chain-help">Select, hover or keyboard-focus a commodity to highlight its chain. Click a P0 resource to find nearby planets for your selected character. Dashed links run from ingredient to product. Quantities are per SDE recipe cycle. Universe averages use one shared ESI feed; station minima load on request in bounded batches and reuse cached books. Quotes exclude taxes, transport and order depth.</p>
     {basis === "average" && average && <p className="pi-chain-help">{average.basis}. {average.fetched_at ? `Fetched ${new Date(average.fetched_at).toLocaleString()}.` : "No price snapshot available."} {average.notice}</p>}
     {error && <p role="alert">{error}</p>}{!busy && progress && <p role="status">{progress}</p>}
     <div className="pi-chain-planets" aria-label="Source planet types">{Object.entries(planetTypes).map(([name, id]) => <button type="button" key={name} aria-pressed={planet === name} className={sourcePlanets.has(name) ? "pi-chain-source" : ""} onClick={() => setPlanet(planet === name ? "" : name)}><img alt="" src={`https://images.evetech.net/types/${id}/icon?size=32`} />{name}</button>)}</div>
     {planet && <p className="pi-chain-help">Highlighting resources available on {planet} planets and products whose complete raw-resource chain can be sourced from that planet type. This does not guarantee that one colony can build the chain.</p>}
-    {focus && <aside className="pi-chain-recipe" aria-label="Selected SDE recipe"><img alt="" src={`https://images.evetech.net/types/${focus.id}/icon?size=64`} /><div><strong>{focus.name} / P{focus.tier}</strong>{focus.recipe ? <p>{focus.recipe.inputs.map(i => `${number.format(i.quantity)} × ${i.name}`).join(" + ")} → {focus.recipe.output.quantity} × {focus.name}. Cycle: {number.format(focus.recipe.cycle_time / 60)} minutes.</p> : <p>Raw resource available on {focus.planets.join(", ")} planets.</p>}{price(focus)}</div></aside>}
+    {focus && <aside className="pi-chain-recipe" aria-label="Selected SDE recipe"><img alt="" src={`https://images.evetech.net/types/${focus.id}/icon?size=64`} /><div><strong>{focus.name} / P{focus.tier}</strong>{focus.recipe ? <p>{focus.recipe.inputs.map(i => `${number.format(i.quantity)} × ${i.name}`).join(" + ")} → {focus.recipe.output.quantity} × {focus.name}. Cycle: {number.format(focus.recipe.cycle_time / 60)} minutes.</p> : <p>Raw resource available on {focus.planets.join(", ")} planets.</p>}{price(focus)}{focus.tier === 0 && <button type="button" onClick={() => setNearbyResource(focus)}>Find nearby planets</button>}</div></aside>}
     {mode === "catalog" ? <div className="pi-chain-catalog" role="region" aria-label="P0 through P4 product catalog" tabIndex={0}>{tiers.map((name, tier) => <section className="pi-chain-lane" key={name}><header><span>P{tier}</span><h4>{name}</h4></header>{sorted.filter(i => i.tier === tier && i.name.toLowerCase().includes(search.toLowerCase())).map(i => <button type="button" key={i.id} className={`pi-chain-card ${related.has(i.id) ? "pi-chain-related" : "pi-chain-unrelated"} ${target === i.id ? "pi-chain-selected" : ""}`} aria-pressed={target === i.id} onClick={() => select(i.id)} onMouseEnter={() => setHovered(i.id)} onMouseLeave={() => setHovered(null)} onFocus={() => setHovered(i.id)} onBlur={() => setHovered(null)}>{node(i)}</button>)}</section>)}</div>
       : <div className="pi-chain-graph-scroll" role="region" aria-label="Horizontal single product chain" tabIndex={0}><div className="pi-chain-graph" style={{ width: graph.width, height: graph.height }}>
         <svg width={graph.width} height={graph.height} aria-hidden="true"><defs><marker id="pi-chain-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" /></marker></defs>{graph.edges.map(e => <path key={`${e.from}-${e.to}`} d={e.path} markerEnd="url(#pi-chain-arrow)" className={related.has(e.from) && related.has(e.to) ? "pi-chain-edge-highlight" : ""}><title>{items.get(e.from)?.name}: {e.quantity} units per {items.get(e.to)?.name} recipe cycle</title></path>)}</svg>
         {tiers.map((name, tier) => <h4 className="pi-chain-graph-label" key={name} style={{ left: tier * 294 + 18 }}>P{tier} / {name}</h4>)}
         {graph.nodes.map(n => <button type="button" key={n.item.id} style={{ left: n.x, top: n.y }} className={`pi-chain-graph-node ${related.has(n.item.id) ? "pi-chain-related" : ""} ${target === n.item.id ? "pi-chain-selected" : ""}`} onClick={() => select(n.item.id)} onMouseEnter={() => setHovered(n.item.id)} onMouseLeave={() => setHovered(null)} onFocus={() => setHovered(n.item.id)} onBlur={() => setHovered(null)}>{node(n.item)}</button>)}
       </div></div>}
+    {nearbyResource && <PiNearbyPlanets resource={nearbyResource} api={api} onClose={() => setNearbyResource(null)} />}
   </section>;
 }

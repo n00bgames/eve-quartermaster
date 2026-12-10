@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/n00bgames/eve-quartermaster"><img alt="Project" src="https://img.shields.io/badge/project-eve--quartermaster-e8b84d?style=for-the-badge"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.7.0-4fb3c7?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.7.1-4fb3c7?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-70c894?style=for-the-badge">
 </p>
 
@@ -29,7 +29,7 @@
 
 EVE Quartermaster is a containerized, database-first EVE Online quartermaster and alliance operations tool. It tracks characters, corporations, assets, blueprints, recipes, skills, standings/contact sync, wallet snapshots, permissions, audit events, and long-term analytics from EVE ESI plus imported SDE data.
 
-The current application/package version is **v2.7** (`2.7.0`). PI network overview, icon-rich resource surveys and SDE product chains with ESI prices, plus corporation/alliance names throughout Intel reports. [Release notes](docs/releases/v2.7.0.md) · [Changelog](CHANGELOG.md) · [Android APK 2.7.0 / build 53](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.7.0/EQM.apk). Schema **0119**. No Discord command re-registration required. The fitting module remains in development.
+The current application/package version is **v2.7.1**. P0 nearby-planet cards, main/alternate character selection, EVE destinations and visible CSV template/import controls. [Release notes](docs/releases/v2.7.1.md) · [Changelog](CHANGELOG.md) · [Android APK 2.7.1 / build 54](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.7.1/EQM.apk). Schema **0119** unchanged. No Discord command re-registration required. The fitting module remains in development.
 
 **Route activity (2.6.4):** gate and jump commands show per-system three-reported-hour jumps/kills and the latest three known public killmails, with full TXT + JSON attachments and explicit partial-history labels. [Coverage/scopes](docs/releases/v2.6.4.md). Released in 2.6.4.
 
@@ -1364,3 +1364,11 @@ An account/pilot overview, icon-rich planet-resource matrix with independent SDE
 ![Horizontal PI chain](static/ss/v2.7.0/pi-network/single-chain-desktop.png)
 
 [Overview](docs/pi-network-overview.md) · [Product chains](docs/pi-product-chains.md) · [Sizes and imports](docs/pi-resources.md#reported-sizes-and-the-resource-matrix-27) · [Gallery](docs/screenshots.md) · [Release notes](docs/releases/v2.7.0.md).
+
+## Nearby PI planets and direct CSV import — 2.7.1
+
+P0 resources in Product Chains open a planet finder using your EQM main character or another of your own linked pilots. Filter by gate range/richness, distinguish unsurveyed planets, use a manual origin, and explicitly send the system to the selected character's EVE route. Planet Resources now exposes Download CSV template and Import CSV/TSV in the toolbar; imports still require review and Apply. Existing Navigation permissions and effective EVE scopes apply. Released in 2.7.1.
+
+![Nearby resource planets — synthetic source preview](static/ss/v2.7.1/pi-nearby/nearby-planets-desktop.png)
+
+[Finder guide](docs/pi-product-chains.md#nearby-planets-for-a-p0-resource-271) · [CSV guide](docs/pi-resources.md#direct-csv-template-and-import-controls-271) · [Preview notes](docs/releases/v2.7.1.md) · [Gallery](docs/screenshots.md)

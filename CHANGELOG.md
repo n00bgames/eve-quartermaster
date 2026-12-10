@@ -4,6 +4,12 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.7.1] - 2026-12-10
+
+- Open a nearby-planets card from P0 product-chain resources, defaulting to your main character with an owner-only character selector, gate-range/richness filters, explicit unknown densities and manual origin fallback.
+- Send a planet's system to the selected character with Set destination. Append waypoints by default; replacing them is explicit and uses existing Navigation permission and EVE consent.
+- Make Planet Resources CSV import visible in the toolbar and download an actual CSV template. Keep editable preview, validation, personal/shared visibility and explicit Apply.
+
 ## [2.7.0] - 2026-12-10
 
 - Add a PI account/pilot overview with extraction, configured recipes, replenishment deficits, surplus output, storage fill and cached gross-value estimates. Preserve filters and existing building details.

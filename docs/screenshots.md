@@ -1,5 +1,16 @@
 # EQM screenshot gallery
 
+## P0 planet finder and CSV import — 2.7.1
+
+Actual PI components with synthetic pilots, locations, surveys and mocked destination results. No live EQM or ESI character/waypoint requests. [Receipt](../static/ss/v2.7.1/pi-nearby/capture-receipt.json).
+
+| View | Capture |
+| --- | --- |
+| Nearby P0 planets, character picker and destination actions | [Desktop](../static/ss/v2.7.1/pi-nearby/nearby-planets-desktop.png) |
+| Contained phone finder | [Mobile](../static/ss/v2.7.1/pi-nearby/nearby-planets-mobile.png) |
+| CSV loaded into editor and reviewed before Apply | [Import review](../static/ss/v2.7.1/pi-nearby/csv-import-review-desktop.png) |
+
+
 ## PI network and chain explorer — EQM 2.7
 
 Actual PlanetaryIndustryPage, PlanetResources, PlanetaryOverview and PiProductChains components in headless Edge, with synthetic in-memory API responses and the repository SDE recipe fixture. Public EVE image assets supply the icons; no live EQM, ESI market or Discord calls. [Overview](pi-network-overview.md) · [Chains](pi-product-chains.md) · [Receipt](../static/ss/v2.7.0/pi-network/capture-receipt.json).

@@ -19,6 +19,8 @@ def private_response(response: Response):
 
 
 router=APIRouter(prefix='/planetary-industry/resources',tags=['planetary-resources'],dependencies=[Depends(private_response)])
+from app.api.pi_nearby import router as nearby_router
+router.include_router(nearby_router)
 
 
 def capabilities(user,db):

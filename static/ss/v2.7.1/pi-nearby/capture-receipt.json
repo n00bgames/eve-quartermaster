@@ -1,0 +1,47 @@
+{
+  "status": "UNRELEASED source preview; not deployed",
+  "application_version": "2.7.0",
+  "captured_at": "2026-12-10T14:08:01.938578+00:00",
+  "source_base": "31297176d3ebda69fee959614cd2c1603ed65b05",
+  "working_tree": "P0 nearby finder and explicit CSV workflow, uncommitted",
+  "method": "Headless Edge, actual PiProductChains/PiNearbyPlanets/PlanetResources components with synthetic in-memory API fixtures",
+  "provenance": "Synthetic pilots, locations, surveys, market prices and destination responses; public images.evetech.net type icons. No live EQM/ESI location, waypoint or Discord calls.",
+  "limitations": "Component preview, not full authenticated application; live behavior requires existing effective location/waypoint scopes and Navigation permission. Backend transport/ownership checks tested separately.",
+  "browser_checks": [
+    "P0 click opens native modal, defaults to main and distinguishes zero from unsurveyed; no automatic destination write",
+    "Character selector reruns planet search from selected alt",
+    "Destination uses exact selected alt and appends by default; replacement is explicit",
+    "Gate range and sorting refresh filtered results",
+    "Missing location scope clears previous results and explains relinking",
+    "Manual origin works without location scope; missing waypoint scope disables destination",
+    "Delayed stale origin response cannot replace current results",
+    "Invalid origin shows recoverable error",
+    "Escape closes modal",
+    "P0 node in horizontal single chain opens same finder",
+    "Mobile modal is contained and destination buttons remain accessible",
+    "Toolbar downloads actual comma-separated CSV with resources, size, basis, date and notes",
+    "Toolbar CSV import opens editable survey editor without applying data",
+    "Survey preview remains required before Apply",
+    "Explicit Apply saves reviewed import and closes editor"
+  ],
+  "files": [
+    {
+      "filename": "csv-import-review-desktop.png",
+      "bytes": 143492,
+      "sha256": "fdc9ebca8a50c3498708aad782662f1639639ffc79ee98e330e7ef6a1b93e8bd"
+    },
+    {
+      "filename": "nearby-planets-desktop.png",
+      "bytes": 299823,
+      "sha256": "e61f843ade65474d7f1e04bf83ae4736e00f47af4cfce6214ec1decb8e3c48d0"
+    },
+    {
+      "filename": "nearby-planets-mobile.png",
+      "bytes": 104012,
+      "sha256": "8d07f446d150cf48ed4a090eafb5805026b9fa6f0a01f8425c0b8b9d6589d915"
+    }
+  ],
+  "release_version": "2.7.1",
+  "release_tag": "v2.7.1",
+  "release_capture_note": "Actual component development captures from 2.7.0 source, released in 2.7.1. Original development labels retained as provenance; synthetic pilots, locations and destination responses, no live EVE writes."
+}
