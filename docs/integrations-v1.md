@@ -1,10 +1,10 @@
-# Scoped integration API v1 — EQM 2.7.3
+# Scoped integration API v1 — EQM 2.7.4
 
-**PI resource extension (2.7.3):** detailed planet rankings and separate public community-only access are documented below.
+**2.7.4 extension:** detailed planet rankings, security filters, Discord-ready Intel summaries and separate public community-only access are documented below.
 
 **Organization-name repair (2.7):** report reads may now make a bounded public ESI lookup for missing corporation/alliance names. Existing public names are reused, failures retain IDs with a notice, and old snapshots remain frozen. This is separate from combat/character collection; existing permissions/scopes suffice. [Behavior and limits](releases/v2.7.0.md).
 
-Released in EQM 2.6.1. Apply migrations **0117_integration_keys → 0118_eqmbot** after 0116 with matching backend/frontend when a release is authorized. Current Android release: 2.7.3/build55; current schema: 0119_pi_survey_size (introduced in 2.7.0). No new ESI scope is required.
+Released in EQM 2.6.1. Apply migrations **0117_integration_keys → 0118_eqmbot** after 0116 with matching backend/frontend when a release is authorized. Current Android release: 2.7.4/build57; current schema: 0119_pi_survey_size (introduced in 2.7.0). No new ESI scope is required.
 
 ## Connection and OpenAPI specification
 
@@ -116,7 +116,7 @@ Future endpoints require an explicit scope, current permission/ownership checks 
 
 Released in 2.6.2. The report behavior below supersedes the original cached-only Intel read behavior.
 
-- `GET /api/integrations/v1/intel/report?kind=corporation&eve_id=ID&days=30&format=pdf` downloads a readable public Intel report. Default `format=json` preserves the JSON report, adding `profile`, `evidence_status`, `refresh_policy` and `notice`.
+- `GET /api/integrations/v1/intel/report?kind=corporation&eve_id=ID&days=30&format=discord` returns a Discord-ready `message` summary instead of the raw report envelope, plus an authenticated `pdf.url`. Use `format=pdf` to download the full readable report; default `format=json` preserves the machine-readable report.
 - `POST /api/integrations/v1/scans/dscan?format=pdf` and `POST /api/integrations/v1/scans/local?format=pdf` use their existing JSON bodies/scopes and download the existing scan PDF layouts. Omit `format` for existing JSON behavior. Scans remain ephemeral; exporting creates no saved report or bearer link and reads no private standings.
 - Use `Authorization: Bearer YOUR_API_KEY` for downloads as for JSON. Files are `application/pdf`, `Content-Disposition: attachment`, `private, no-store`, at most 2 MiB. Do not put credentials in URLs. No endpoint accepts a client-supplied report payload for rendering.
 
@@ -155,7 +155,7 @@ GET /api/integrations/v1/personal/pi/resources?center=Dudreda&resource=Base%20Me
 Authorization: Bearer YOUR_EQM_API_KEY
 ```
 
-Both support `q=Dudreda%20I&exact=true&limit=1` for a full applicable resource list for that exact planet. Exact identity and eligible planet types are filtered before limiting. `resource` accepts a P0 display name or canonical key. `center` is an exact case-insensitive SDE system name. `jumps=0..20` (default 3) is shortest stargate distance including the origin, unrelated to travel safety or cyno distance. `limit=1..50` defaults to 5 on the public endpoint and retains 10 on the private endpoint. Discord's `count=1..20` defaults to 5 and maps to API `limit`.
+Both support `q=Dudreda%20I&exact=true&limit=1` for a full applicable resource list for that exact planet. Exact identity and eligible planet types are filtered before limiting. `resource` accepts a P0 display name or canonical key. `center` is an exact case-insensitive SDE system name. `jumps=0..20` (default 3) is shortest stargate distance including the origin, unrelated to travel safety or cyno distance. `security=high|low|null|no_null` optionally limits results to high-sec, low-sec, null-sec, or high/low-sec only. `limit=1..50` defaults to 5 on the public endpoint and retains 10 on the private endpoint. Discord's `count=1..20` defaults to 5 and maps to API `limit`; `/eqm planets` exposes the same filter as `sec:high`, `sec:low`, `sec:null` or `sec:no null`.
 
 `metric=density` (default) ranks known 0-100 percentages descending. `metric=measured` ranks community pooled yield indices, including sample counts; an index is not a percentage. Ties prefer closer systems, then natural planet order. Unknown is null and sorts last after known zero. `total`, `count`, `known_count`, `unknown_count`, `limit` and per-row `rank` describe coverage; unknown rows have no rank. `origin`, canonical `filters`, `resource` metadata, per-planet system/type/security/jumps, full `cells`, provider fetch/staleness, observation dates and separate SDE radius/diameter versus reported size are included. The typed response schema is `eqm.integration-pi-resources.v1`.
 

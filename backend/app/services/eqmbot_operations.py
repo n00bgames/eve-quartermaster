@@ -87,7 +87,9 @@ async def execute(client,command,options):
             aliases={normalized(k):k for k in RESOURCE_NAMES}|{normalized(v):k for k,v in RESOURCE_NAMES.items()}
             resource=aliases.get(normalized(options['resource']))
             if not resource:raise BotError('Choose a P0 resource: '+', '.join(RESOURCE_NAMES.values()))
-            params.update(center=options['near'],jumps=options.get('jumps',3),resource=resource,metric=options.get('metric','density'))
+            security=options.get('sec')
+            params.update(center=options['near'],jumps=options.get('jumps',3),resource=resource,metric=options.get('metric','density'),
+                **({'security':security.replace(' ','_')} if security else {}))
         path='pi/resources' if options.get('public') else 'personal/pi/resources'
         result=await client.request('GET',path,params=params)
         if command=='planet':
@@ -120,6 +122,8 @@ def planet_lines(command, data):
     resource_name=resource.get('name') or RESOURCE_NAMES.get(filters.get('resource'),'Planet resources')
     if command=='planets':
         lines.append('**'+clean(resource_name)+'** · near **'+clean(filters.get('center'))+'** · within '+str(filters.get('jumps',3))+' gate jumps')
+        if filters.get('security'):
+            lines.append('Security filter: '+clean(str(filters['security']).replace('_',' ')))
         lines.append(f"Returned {len(data.get('planets',[]))} / {data.get('total',len(data.get('planets',[])))} eligible planets · "+('measured yield index' if filters.get('metric')=='measured' else 'density')+' ranking')
         if data.get('unknown_count'):
             noun='planet has' if data['unknown_count']==1 else 'planets have'

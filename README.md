@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/n00bgames/eve-quartermaster"><img alt="Project" src="https://img.shields.io/badge/project-eve--quartermaster-e8b84d?style=for-the-badge"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.7.3-4fb3c7?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.7.4-4fb3c7?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-70c894?style=for-the-badge">
 </p>
 
@@ -29,7 +29,7 @@
 
 EVE Quartermaster is a containerized, database-first EVE Online quartermaster and alliance operations tool. It tracks characters, corporations, assets, blueprints, recipes, skills, standings/contact sync, wallet snapshots, permissions, audit events, and long-term analytics from EVE ESI plus imported SDE data.
 
-The current application/package version is **v2.7.3**. Detailed EQMBot planet rankings, count/gate-range controls, full resource lists and a separate public community-only PI API scope. [Release notes](docs/releases/v2.7.3.md) · [Changelog](CHANGELOG.md) · [Android APK 2.7.3 / build 56](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.7.3/EQM.apk). Schema **0119** unchanged. Re-register Discord commands for the new options. The fitting module remains in development.
+The current application/package version is **v2.7.4**. EQMBot planet searches now support security-band filters; Planet Resources identifies full planet names and exposes nearby per-planet editing, while the scoped API can return Discord-ready Intel summaries with authenticated PDF links. [Release notes](docs/releases/v2.7.4.md) · [Changelog](CHANGELOG.md) · [Android APK 2.7.4 / build 57](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.7.4/EQM.apk). Schema **0119** unchanged. Re-register Discord commands for the new options. The fitting module remains in development.
 
 **Route activity (2.6.4):** gate and jump commands show per-system three-reported-hour jumps/kills and the latest three known public killmails, with full TXT + JSON attachments and explicit partial-history labels. [Coverage/scopes](docs/releases/v2.6.4.md). Released in 2.6.4.
 

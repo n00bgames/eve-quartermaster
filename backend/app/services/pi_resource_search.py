@@ -6,6 +6,7 @@ from app.models.pi_resources import PiResourceProvider
 from app.services.pi_resource_catalog import RESOURCE_NAMES, catalog, nearby_systems, normalized
 from app.services.pi_resource_provider import TTL, provider_status
 from app.services.pi_resource_surveys import visible_surveys, latest_cells, latest_sizes, resolve_cells, resolve_size
+from app.services.navigation import security_band
 
 
 def resource_key(value):
@@ -16,7 +17,7 @@ def resource_key(value):
     return key
 
 
-def search(db, *, owner_id=None, q='', center='', jumps=3, resource='', metric='density', limit=5, exact=False):
+def search(db, *, owner_id=None, q='', center='', jumps=3, resource='', metric='density', limit=5, exact=False, security=None):
     """No owner means public SDE/community data only; never read manual surveys."""
     resource = resource_key(resource) if resource else ''
     center, q = center.strip(), q.strip()
@@ -28,8 +29,12 @@ def search(db, *, owner_id=None, q='', center='', jumps=3, resource='', metric='
         system = db.get(EveSystem, next(k for k, v in distances.items() if v == 0))
         origin = dict(system_id=system.system_id, name=system.name)
     identities = catalog(db)
+    security_bands = {'high': {'highsec'}, 'low': {'lowsec'}, 'null': {'nullsec'}, 'no_null': {'highsec', 'lowsec'}}
+    if security not in set(security_bands) | {None}:
+        raise ValueError("Choose a security filter: high, low, null or no_null")
     planets = [p for p in identities
         if (distances is None or p['system_id'] in distances)
+        and (security is None or security_band(p.get('security')) in security_bands[security])
         and (not resource or resource in p['resources'])
         and (not q or (p['name'].casefold() == q.casefold() if exact else
             any(q.casefold() in str(p[k] or '').casefold() for k in ['name', 'system', 'planet_type', 'constellation', 'region'])))]
@@ -82,7 +87,7 @@ def search(db, *, owner_id=None, q='', center='', jumps=3, resource='', metric='
         status = {k: status[k] for k in ['url', 'fetched_at', 'next_refresh_at', 'refreshing', 'stale', 'observation_dates_available']}
     return dict(schema_version='eqm.integration-pi-resources.v1', private=owner_id is not None,
         data_scope='owner_surveys' if owner_id is not None else 'public_community', origin=origin,
-        filters=dict(q=q, center=origin['name'] if origin else center, jumps=jumps, resource=resource, metric=metric, exact=exact),
+        filters=dict(q=q, center=origin['name'] if origin else center, jumps=jumps, resource=resource, metric=metric, exact=exact, security=security),
         resource=dict(key=resource, name=RESOURCE_NAMES[resource], type_id=type_ids.get(RESOURCE_NAMES[resource])) if resource else None,
         resources=[dict(key=k, name=n, type_id=type_ids.get(n)) for k, n in RESOURCE_NAMES.items()],
         planets=rows[:limit], total=len(rows), count=min(len(rows), limit), limit=limit, offset=0,

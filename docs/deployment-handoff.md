@@ -256,3 +256,8 @@ Deploy matching backend/frontend/both workers and static integration specificati
 ## EQMBot character killboard watches — v2.7.3
 
 No migration or new consent scope. Deploy matching backend/frontend and worker images. Verify `character_kills` validation, exact character resolution, corporation-watch isolation, five-minute minimum validation, cold-start baselines, delivery deduplication and unchanged database volumes.
+
+
+## PI correction tools and Discord Intel formatting — v2.7.4
+
+No migration or new dependency. Deploy matching backend/frontend and both workers with the static integration specification. Preserve existing credentials, roles, channels, surveys, watches, database and Redis volumes. Re-register Discord application commands explicitly after deployment so the updated `/eqm planets` security options are published. Verify high/low/null/no-null filtering, full planet labels, inline per-resource editing, and a Discord-formatted Intel response with its authenticated PDF URL. Android 2.7.4/build57 uses the existing signing certificate.

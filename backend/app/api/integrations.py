@@ -4,11 +4,13 @@ from datetime import timedelta
 import hashlib
 import uuid
 from typing import Literal
+from urllib.parse import urlencode
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Response
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 from app.api.integration_keys import private
 from app.api.intel_reports import target, window
+from app.core.config import get_settings
 from app.db.session import get_db
 from app.models import EveSystem, Killmail
 from app.models.intel import IntelSourceCache
@@ -89,7 +91,7 @@ async def resolve(body: ResolveName, principal=Depends(scoped('intel:resolve')),
 
 @router.get('/intel/report')
 async def report(kind: Kind, eve_id: int = Query(gt=0, le=2147483647), days: int = Query(30, ge=1, le=90),
-    refresh_mode: Literal['auto','never','always'] = 'auto', format: Literal['json','pdf'] = 'json',
+    refresh_mode: Literal['auto','never','always'] = 'auto', format: Literal['json','discord','pdf'] = 'json',
     principal=Depends(scoped('intel:read')), db: Session = Depends(get_db)):
     identity = target(db, kind, eve_id)
     row, user = keys.checked(db, principal, 'intel:read')
@@ -129,7 +131,19 @@ async def report(kind: Kind, eve_id: int = Query(gt=0, le=2147483647), days: int
         'observed' if observed else 'no_observations' if state['status'] == 'completed' else 'uncollected')
     payload = {'schema_version':'eqm.integration-intel.v1','report':result,'profile':profile,'refresh':state,
         'refresh_policy':attempt,'evidence_status':evidence_status,
+        'days':days,
         'notice':'Counts describe retained observations in the selected window. Missing collection is unknown; zero observed combat pilots is not zero corporation members.'}
+    if format == 'discord':
+        from app.services.integration_report_text import render as discord_text
+        pdf_query = urlencode({'kind':kind, 'eve_id':eve_id, 'days':days, 'refresh_mode':'never', 'format':'pdf'})
+        settings = get_settings()
+        pdf_url = f"{settings.frontend_url.rstrip('/')}{settings.api_prefix}/integrations/v1/intel/report?{pdf_query}"
+        message = discord_text(payload, pdf_url=pdf_url)
+        keys.checked(db, principal, 'intel:read')
+        return {'schema_version':'eqm.integration-intel-discord.v1','format':'discord',
+            'message':message,
+            'pdf':{'url':pdf_url,'filename':'eqm-intel-report.pdf','media_type':'application/pdf',
+                'requires_authorization':True}}
     if format == 'pdf':
         from app.services.integration_report_pdf import pdf_response
         response = pdf_response('intel', payload)

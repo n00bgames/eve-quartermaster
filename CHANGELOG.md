@@ -4,6 +4,13 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.7.4] - 2026-12-11
+
+- Add high/low/null/no-null security filters to PI searches and `/eqm planets`.
+- Show complete planet labels (for example, `Hakisalki I`) and provide an inline per-planet survey editor with independent resource corrections.
+- Add Discord-safe Intel formatting with an authenticated full-report PDF URL while preserving the JSON response mode.
+- Align integration documentation, OpenAPI metadata, and release versioning at 2.7.4; schema 0119 and existing credentials, surveys, watches, and volumes are preserved.
+
 ## [2.7.3] - 2026-12-10
 
 - Add independent character killboard watches alongside corporation killboard watches; character watches monitor only the selected pilot and never broaden to the pilot's corporation.

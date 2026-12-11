@@ -44,7 +44,7 @@ Use `/eqm` followed by a subcommand. Public-data results default to ephemeral re
 | `sde query:… kind:…` | Item, skill, blueprint or system search |
 | `esi kind:… id:…` | Allowlisted public character/corporation/alliance/type/system metadata |
 | `pi character:…` | Own cached/projected PI states; omit pilot for all eligible owned pilots |
-| `planets near:… resource:… jumps:… count:… metric:… public:…` | Nearby resource ranking; count/public options available in 2.7.2, default private survey view |
+| `planets near:… resource:… jumps:… count:… metric:… sec:… public:…` | Nearby resource ranking; `sec` can be `high`, `low`, `null` or `no null`; default private survey view |
 | `planet name:… public:…` | Full applicable resource list for an exact planet; public community option available in 2.7.2 |
 | `skills character:… view:…` | Own queue, SP totals, categories or individual trained skills |
 
@@ -125,11 +125,14 @@ After deploying, use **Settings → EQMBot → Register commands** to refresh th
 
 ```text
 /eqm planets near:Dudreda resource:Base Metals jumps:10 count:6 public:true
+/eqm planets near:Dudreda resource:Base Metals jumps:10 count:6 sec:no null
 /eqm planets near:Dudreda resource:Base Metals jumps:3 count:5
 /eqm planet name:Dudreda I public:true
 ```
 
 `count` defaults to five (1-20). `jumps` defaults to three (0-20) and bounds shortest SDE stargate distance before ranking. Rank by density percentages or `metric:measured` for pooled yield indices/sample counts. Resource names and canonical keys are accepted. Only eligible planet types appear; known zero differs from unknown. Equal readings prefer fewer jumps. Results include security, source/survey dates and cache age, with complete TXT and JSON attachments when the Discord preview is shorter.
+
+`sec` optionally filters the nearby search by the planet system's security band: `high` (high-sec), `low` (low-sec), `null` (null-sec) or `no null` (high-sec and low-sec only). The filter is applied before ranking and is included in the returned filters.
 
 Default replies require your paired `pi:resources` scope and preserve private owner/shared/community survey precedence. `public:true` uses a separate `pi:resources:public` key scope and community-only API projection; it never reads personal/shared manual surveys, notes, reported sizes or character location. Server role/channel/public-result rules remain enforced. Colony PI and skills remain private.
 

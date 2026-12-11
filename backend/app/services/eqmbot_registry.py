@@ -50,7 +50,7 @@ COMMANDS = {c.name:c for c in [
     Command('pi','Show your own current cached/projection PI state',('pi:read',),True,
         (text('character','Your exact pilot name; omit for all owned eligible pilots'),)),
     Command('planets','Rank nearby planets by resource; public replies use community data only',('pi:resources',),False,
-        (text('near','Center system',True),text('resource','P0 resource, e.g. Base Metals',True),integer('jumps','Maximum gate jumps (default 3)',0,20),integer('count','Number of planets to return (default 5)',1,20),text('metric','Comparison metric',choices=['density','measured']))),
+        (text('near','Center system',True),text('resource','P0 resource, e.g. Base Metals',True),integer('jumps','Maximum gate jumps (default 3)',0,20),integer('count','Number of planets to return (default 5)',1,20),text('metric','Comparison metric',choices=['density','measured']),text('sec','Security band filter',choices=['high','low','null','no null']))),
     Command('planet','Full resource list; private surveys by default, community data with public:true',('pi:resources',),False,
         (text('name','Exact planet name, e.g. Dudreda I',True),)),
     Command('skills','Show your own queue, SP totals or skill categories',('skills:read',),True,

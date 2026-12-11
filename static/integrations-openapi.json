@@ -3,7 +3,7 @@
   "info": {
     "title": "EVE Quartermaster Scoped Integration API",
     "description": "Scoped EQM API for external integrations. Create a key in Profile → Integration API keys. Authenticate with Authorization: Bearer YOUR_EQM_API_KEY. Scopes are selected per key and intersect the owner’s current permissions. No website/session/admin endpoints are part of this contract. Personal endpoints require explicit owner-bound scopes. Honor 429 Retry-After. Intel collection, Local Scan and navigation intel also share a heavy-operation budget. Intel auto-refresh requires intel:refresh; missing/partial public evidence does not establish zero activity or safety. See https://github.com/n00bgames/eve-quartermaster/blob/main/docs/integrations-v1.md for coverage and field semantics.",
-    "version": "2.7.3"
+    "version": "2.7.4"
   },
   "paths": {
     "/capabilities": {
@@ -254,7 +254,8 @@
             "schema": {
               "enum": [
                 "json",
-                "pdf"
+                "pdf",
+                "discord"
               ],
               "type": "string",
               "default": "json",
@@ -1875,6 +1876,22 @@
               "default": false,
               "title": "Exact"
             }
+          },
+          {
+            "name": "security",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "high",
+                "low",
+                "null",
+                "no_null"
+              ],
+              "type": "string",
+              "default": null,
+              "title": "Security"
+            }
           }
         ],
         "responses": {
@@ -2159,6 +2176,22 @@
               "type": "boolean",
               "default": false,
               "title": "Exact"
+            }
+          },
+          {
+            "name": "security",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "high",
+                "low",
+                "null",
+                "no_null"
+              ],
+              "type": "string",
+              "default": null,
+              "title": "Security"
             }
           }
         ],
@@ -2449,6 +2482,24 @@
           "exact": {
             "type": "boolean",
             "title": "Exact"
+          },
+          "security": {
+            "anyOf": [
+              {
+                "enum": [
+                  "high",
+                  "low",
+                  "null",
+                  "no_null"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Security"
           }
         },
         "type": "object",

@@ -74,11 +74,12 @@ def skills(character_id: int, principal=Depends(scoped('skills:read')), db: Sess
 def resources(q: str = Query('', max_length=200), center: str = Query('', max_length=255), jumps: int = Query(3, ge=0, le=20),
     resource: str = Query('', max_length=40), metric: Literal['density','measured'] = 'density',
     limit: int = Query(10, ge=1, le=50), exact: bool = False,
+    security: Literal['high', 'low', 'null', 'no_null'] | None = None,
     principal=Depends(scoped('pi:resources')), db: Session = Depends(get_db)):
     _, user = keys.checked(db, principal, 'pi:resources')
     from app.services.pi_resource_search import search
     try:
-        result = search(db, owner_id=user.id, q=q, center=center, jumps=jumps, resource=resource, metric=metric, limit=limit, exact=exact)
+        result = search(db, owner_id=user.id, q=q, center=center, jumps=jumps, resource=resource, metric=metric, limit=limit, exact=exact, security=security)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     keys.checked(db, principal, 'pi:resources')

@@ -81,6 +81,7 @@ class Filters(BaseModel):
     resource: str
     metric: Literal['density', 'measured']
     exact: bool
+    security: Literal['high', 'low', 'null', 'no_null'] | None = None
 
 
 class Provider(BaseModel):

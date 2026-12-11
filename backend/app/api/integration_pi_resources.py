@@ -16,7 +16,8 @@ router = APIRouter(prefix='/integrations/v1', tags=['public PI resources'], depe
 def resources(q: str = Query('', max_length=200), center: str = Query('', max_length=255),
     jumps: int = Query(3, ge=0, le=20), resource: str = Query('', max_length=40),
     metric: Literal['density', 'measured'] = 'density', limit: int = Query(5, ge=1, le=50),
-    exact: bool = False, principal=Depends(scoped('pi:resources:public')), db: Session = Depends(get_db)):
+    exact: bool = False, security: Literal['high', 'low', 'null', 'no_null'] | None = None,
+    principal=Depends(scoped('pi:resources:public')), db: Session = Depends(get_db)):
     """Rank eligible planets or return an exact planet's full resource list.
 
     Public SDE/community-cache projection only. Personal/shared survey rows,
@@ -25,7 +26,7 @@ def resources(q: str = Query('', max_length=200), center: str = Query('', max_le
     """
     keys.checked(db, principal, 'pi:resources:public')
     try:
-        result = search(db, q=q, center=center, jumps=jumps, resource=resource, metric=metric, limit=limit, exact=exact)
+        result = search(db, q=q, center=center, jumps=jumps, resource=resource, metric=metric, limit=limit, exact=exact, security=security)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
     keys.checked(db, principal, 'pi:resources:public')

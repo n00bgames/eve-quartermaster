@@ -150,6 +150,22 @@ def test_intel_pdf_api_contains_readable_evidence_not_staff_data(fresh,monkeypat
     assert 'MUST NOT EXPORT' not in text and len(r.content)<2*1024*1024
 
 
+def test_intel_discord_format_returns_summary_and_authorized_pdf_url_without_raw_report(fresh):
+    k=create(fresh,['intel:read','intel:refresh'])
+    response=request(fresh,k,format='discord')
+    assert response.status_code==200,response.text
+    data=response.json()
+    assert data['schema_version']=='eqm.integration-intel-discord.v1'
+    assert data['format']=='discord'
+    assert 'EQM PUBLIC INTEL - Synthetic Research Cooperative' in data['message']
+    assert 'Observed kills: 3' in data['message']
+    assert 'Synthetic Allies' in data['message']
+    assert 'report' not in data and 'killmail_id' not in data['message']
+    assert data['pdf']['filename']=='eqm-intel-report.pdf'
+    assert data['pdf']['requires_authorization'] is True
+    assert 'format=pdf' in data['pdf']['url'] and 'refresh_mode=never' in data['pdf']['url']
+
+
 def local_fixture(names,source):
     async def run():return {'input_count':len(names),'character_count':len(names),'pilots':[{'name':name,'character_id':90000001+i,'corporation_id':CORP,
         'corporation_name':'Synthetic Research Cooperative','alliance_id':None,'alliance_name':None,'affiliation_available':True} for i,name in enumerate(names)],

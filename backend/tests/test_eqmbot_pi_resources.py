@@ -69,6 +69,26 @@ def test_public_ranking_has_requested_count_distance_eligibility_zero_and_unknow
     assert rows[3]['provider_stale'] and rows[0]['radius_km']==5000
 
 
+def test_security_filter_limits_nearby_planets_before_resource_ranking(pi_data):
+    (db,c,factory),_=pi_data
+    db.add_all([
+        EveSystem(system_id=30000020,name='Demo High',security_status=.9),
+        EveSystem(system_id=30000021,name='Demo Null',security_status=-.2),
+        EveStargate(stargate_id=300020,system_id=30000001,destination_system_id=30000020),
+        EveStargate(stargate_id=300021,system_id=30000020,destination_system_id=30000001),
+        EveStargate(stargate_id=300022,system_id=30000001,destination_system_id=30000021),
+        EveStargate(stargate_id=300023,system_id=30000021,destination_system_id=30000001),
+        EveSystemObject(object_id=40001100,system_id=30000020,name='Demo High I',kind='planet',type_id=13,radius=5000000),
+        EveSystemObject(object_id=40001101,system_id=30000021,name='Demo Null I',kind='planet',type_id=13,radius=5000000),
+        PiResourceProvider(planet_id=40001100,densities={'base_metals':90},fetched_at=time.time()),
+        PiResourceProvider(planet_id=40001101,densities={'base_metals':91},fetched_at=time.time()),
+    ])
+    db.commit()
+    for value,expected in [('high',{'Demo High I'}),('low',{'Demo Center I','Demo Center II','Demo System 2 I','Demo System 2 II','Demo System 3 III','Demo System 3 IV'}),('null',{'Demo Null I'}),('no_null',{'Demo High I','Demo Center I','Demo Center II','Demo System 2 I','Demo System 2 II','Demo System 3 III','Demo System 3 IV'})]:
+        rows=lookup(pi_data,security=value,limit=50).json()['planets']
+        assert {row['name'] for row in rows} == expected
+
+
 def test_public_projection_never_reads_or_exposes_manual_surveys(pi_data):
     (db,c,factory),_=pi_data
     key=create((db,c,factory),['pi:resources:public']);queries=[]
@@ -149,17 +169,17 @@ def test_api_rechecks_current_authorization_after_query(pi_data,monkeypatch,chan
 
 @pytest.mark.parametrize('public',[True,False])
 def test_discord_schema_parser_scope_and_forwarding(public):
-    options={'near':'Demo Center','resource':'Base Metals','jumps':10,'count':6,'public':public}
+    options={'near':'Demo Center','resource':'Base Metals','jumps':10,'count':6,'sec':'no null','public':public}
     assert parse_options('planets',[{'name':k,'value':v} for k,v in options.items()])==options
     assert required_scopes('planets',options)==['pi:resources:public' if public else 'pi:resources']
     assert private_reply('planets',options)==(not public)
     command=next(r for r in discord_command()['options'] if r['name']=='planets')
-    assert {'near','resource','count','jumps','public'}<={p['name'] for p in command['options']}
+    assert {'near','resource','count','jumps','sec','public'}<={p['name'] for p in command['options']}
     calls=[]
     class Client:
         async def request(self,*args,**kwargs):calls.append((args,kwargs));return {'planets':[]}
     asyncio.run(execute(Client(),'planets',options))
-    assert calls==[(('GET','pi/resources' if public else 'personal/pi/resources'),{'params':dict(limit=6,center='Demo Center',jumps=10,resource='base_metals',metric='density')})]
+    assert calls==[(('GET','pi/resources' if public else 'personal/pi/resources'),{'params':dict(limit=6,center='Demo Center',jumps=10,resource='base_metals',metric='density',security='no_null')})]
 
 
 @pytest.mark.parametrize('field,value',[('count',0),('count',21),('count',True),('count',1.5),('jumps',21),('jumps',True)])
