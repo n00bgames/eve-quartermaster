@@ -261,3 +261,8 @@ No migration or new consent scope. Deploy matching backend/frontend and worker i
 ## PI correction tools and Discord Intel formatting — v2.7.4
 
 No migration or new dependency. Deploy matching backend/frontend and both workers with the static integration specification. Preserve existing credentials, roles, channels, surveys, watches, database and Redis volumes. Re-register Discord application commands explicitly after deployment so the updated `/eqm planets` security options are published. Verify high/low/null/no-null filtering, full planet labels, inline per-resource editing, and a Discord-formatted Intel response with its authenticated PDF URL. Android 2.7.4/build57 uses the existing signing certificate.
+
+
+## Planet Resources correction controls hotfix — v2.7.5
+
+No migration or new dependency. Deploy matching backend/frontend and both workers with the existing schema 0119, credentials, roles, channels, surveys, watches, database and Redis volumes preserved. The action column is sticky and interactive, and opening a per-planet editor or history panel scrolls it into view. Verify inline editing and history from a long Planet Resources result set, plus normal readiness/version and exact frontend assets. Android 2.7.5/build58 uses the existing signing certificate. Slash command schemas are unchanged; no Discord re-registration is required.

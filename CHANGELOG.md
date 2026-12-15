@@ -4,6 +4,12 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.7.5] - 2026-12-15
+
+- Fix Planet Resources action controls on long tables by keeping the action column interactive and visible.
+- Automatically bring the per-planet survey editor and history panel into view when opened, with keyboard focus support for correction workflows.
+- Preserve schema 0119, existing surveys, credentials, watches, and deployment volumes; this is a frontend/backend version hotfix with no migration or new dependency.
+
 ## [2.7.4] - 2026-12-11
 
 - Add high/low/null/no-null security filters to PI searches and `/eqm planets`.
