@@ -4,6 +4,12 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.7.7] - 2026-12-15
+
+- Make the remapper's recommended green-point allocation explicit and visible before the timing metrics.
+- State exactly where to spend each of the 14 neural remapping points and distinguish those points from unallocated skill points.
+- Preserve schema 0119, existing character data, queues, implants, credentials, and deployment volumes.
+
 ## [2.7.6] - 2026-12-15
 
 - Add a comprehensive skill-point rate calculator to the remap workflow.

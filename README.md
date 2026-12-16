@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/n00bgames/eve-quartermaster"><img alt="Project" src="https://img.shields.io/badge/project-eve--quartermaster-e8b84d?style=for-the-badge"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.7.6-4fb3c7?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.7.7-4fb3c7?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-70c894?style=for-the-badge">
 </p>
 
@@ -29,7 +29,7 @@
 
 EVE Quartermaster is a containerized, database-first EVE Online quartermaster and alliance operations tool. It tracks characters, corporations, assets, blueprints, recipes, skills, standings/contact sync, wallet snapshots, permissions, audit events, and long-term analytics from EVE ESI plus imported SDE data.
 
-The current application/package version is **v2.7.6**. Skills now include a queue-aware SP/hour calculator using remaps, implants, clone speed, and boosters, including mid-skill booster expiry. [Release notes](docs/releases/v2.7.6.md) · [Changelog](CHANGELOG.md) · [Android APK 2.7.6 / build 59](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.7.6/EQM.apk). Schema **0119** unchanged. The fitting module remains in development.
+The current application/package version is **v2.7.7**. The Skills remapper now makes the exact green-point allocation explicit, including where to spend each of the 14 remappable points; unallocated SP is clearly distinguished from remap points. [Release notes](docs/releases/v2.7.7.md) · [Changelog](CHANGELOG.md) · [Android APK 2.7.7 / build 60](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.7.7/EQM.apk). Schema **0119** unchanged. The fitting module remains in development.
 
 **Route activity (2.6.4):** gate and jump commands show per-system three-reported-hour jumps/kills and the latest three known public killmails, with full TXT + JSON attachments and explicit partial-history labels. [Coverage/scopes](docs/releases/v2.6.4.md). Released in 2.6.4.
 

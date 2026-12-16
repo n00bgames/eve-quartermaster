@@ -26,11 +26,18 @@
 .sp-rate-metrics span { font-size:.78rem; opacity:.8; overflow-wrap:anywhere; }
 .sp-rate-calculator table th,.sp-rate-calculator table td { padding:8px 10px; }
 .sp-rate-calculator table th small { font-weight:400; }
+.remap-allocation-card { display:grid; gap:10px; padding:12px; border:1px solid color-mix(in srgb,var(--eqm-accent,#4fb3c7) 55%,var(--eqm-border,#303741)); border-radius:10px; background:color-mix(in srgb,var(--eqm-accent,#4fb3c7) 8%,transparent); }
+.remap-allocation-card>p { margin:0; }
+.remap-allocation-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
+.remap-allocation-grid>div { display:grid; gap:4px; padding:10px; border:1px solid var(--eqm-border,#303741); border-radius:8px; background:color-mix(in srgb,var(--eqm-background,#10151b) 60%,transparent); }
+.remap-allocation-grid strong { font-size:1.35rem; color:var(--eqm-accent,#4fb3c7); }
+.remap-allocation-grid small { font-size:.76rem; opacity:.8; }
+.remap-allocation-summary { font-weight:700; }
 .attribute-remapper-values { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
 .attribute-remapper-values strong { font-size:1.2rem; line-height:1.3; }
 .attribute-remapper-selected { background:color-mix(in srgb,var(--eqm-accent,#4fb3c7) 13%,transparent); }
 @media(max-width:760px) {
-  .attribute-remapper-metrics,.attribute-remapper-values { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .attribute-remapper-metrics,.attribute-remapper-values,.remap-allocation-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .attribute-remapper .section-heading { flex-wrap:wrap; }
   .attribute-remapper-controls { display:grid; grid-template-columns:minmax(0,1fr); }
 }
