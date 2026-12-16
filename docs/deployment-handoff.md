@@ -273,6 +273,11 @@ No migration or new dependency. Deploy matching backend/frontend and both worker
 No migration or new dependency. Deploy matching backend/frontend and both workers with schema 0119, character queues, implants, credentials, and volumes preserved. Verify the Skills remap calculator's current and selected-remap SP/hour, weighted queue average, per-skill rates, Alpha/Omega multiplier, implant bonuses, and booster expiry mid-skill. Android 2.7.6/build59 uses the existing signing certificate. No Discord re-registration is required.
 
 
+## Editable PI POCO tax observations — v2.7.8
+
+Apply migration `0120_pi_poco_tax` after `0119_pi_survey_size` and deploy matching backend, worker and frontend images. The nullable fields preserve existing surveys and support personal/shared POCO Tax % observations with history and explicit clear-to-inherit rows. Verify per-planet editing, CSV template/import preview, personal/shared precedence, sortable table display, history and migration readiness. Android 2.7.8/build61 uses the existing signing certificate. No ESI scope or Discord command re-registration is required.
+
+
 ## Explicit remap allocation guidance — v2.7.7
 
 No migration or new dependency. Deploy matching backend/frontend and both workers with schema 0119, character queues, implants, credentials, and volumes preserved. Verify the prominent 14-point allocation card, exact per-attribute green-point targets, and the distinction between remapping points and unallocated SP. Android 2.7.7/build60 uses the existing signing certificate. No Discord re-registration is required.

@@ -38,6 +38,10 @@ class PiResourceSurvey(Base):
     reported_size_km: Mapped[float | None] = mapped_column(Float)
     # 'unspecified' preserves the source label; 'inherit' relinquishes a size override.
     size_basis: Mapped[str | None] = mapped_column(String(12))
+    # Player-entered customs-office (POCO) tax percentage for this planet.
+    poco_tax_percent: Mapped[float | None] = mapped_column(Float)
+    # 'inherit' relinquishes a scoped POCO-tax override.
+    poco_tax_basis: Mapped[str | None] = mapped_column(String(12))
     notes: Mapped[str] = mapped_column(String(500), default="", nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
 

@@ -48,8 +48,21 @@ def latest_sizes(rows):
     return cells
 
 
+def latest_poco_taxes(rows):
+    cells = {}
+    for row in rows:
+        if row.poco_tax_percent is not None or row.poco_tax_basis == 'inherit':
+            cells.setdefault((row.planet_id, row.scope), None if row.poco_tax_basis == 'inherit' else dict(
+                value=row.poco_tax_percent, source=row.scope, observed_on=row.observed_on.isoformat(), notes=row.notes))
+    return cells
+
+
 def resolve_size(planet_id, sizes):
     return sizes.get((planet_id, 'personal')) or sizes.get((planet_id, 'shared'))
+
+
+def resolve_poco_tax(planet_id, taxes):
+    return taxes.get((planet_id, 'personal')) or taxes.get((planet_id, 'shared'))
 
 
 def resolve_cells(planet,provider,surveys):
@@ -78,8 +91,11 @@ def parse_surveys(text,planets,observed_on,notes):
     if long_mode and not ({'density','value'} & set(headers)):raise ValueError("Long-form surveys need a Density column")
     size_headers = ['reportedsizekm', 'sizekm', 'radiuskm', 'diameterkm']
     size_columns = [h for h in headers if h in size_headers]
+    tax_headers = ['pocotaxpercent', 'pocotax', 'customsofficetaxpercent', 'customsofficetax']
+    tax_columns = [h for h in headers if h in tax_headers]
+    if len(tax_columns)>1:raise ValueError("Use only one POCO tax column")
     if len(size_columns)>1:raise ValueError("Use only one size column: Reported Size km, Radius km or Diameter km")
-    if not long_mode and not any(h in aliases for h in headers) and not size_columns:raise ValueError("Add P0 resource columns, or Resource and Density columns")
+    if not long_mode and not any(h in aliases for h in headers) and not size_columns and not tax_columns:raise ValueError("Add P0 resource columns, or Resource and Density columns")
     if 'planetid' not in headers and not ('system' in headers and ('planet' in headers or 'planetnum' in headers)):
         raise ValueError("Identify planets with Planet ID, or System and Planet columns")
     result=[];seen=set()
@@ -126,14 +142,26 @@ def parse_surveys(text,planets,observed_on,notes):
             pair=(p['planet_id'],'size')
             if pair in seen:raise ValueError(f"Row {line}: duplicate planet size")
             seen.add(pair)
-        if not densities and size is None:raise ValueError(f"Row {line}: no supported resource observations or size were entered")
+        poco_tax = None; poco_tax_basis = None
+        if tax_columns and row[tax_columns[0]] not in ['', '-', '—']:
+            raw_tax = row[tax_columns[0]].replace('%', '').strip()
+            if raw_tax.casefold() in ['inherit', 'clear']:
+                poco_tax_basis = 'inherit'
+            else:
+                try:poco_tax = float(raw_tax)
+                except ValueError:raise ValueError(f"Row {line}: POCO tax must be numeric") from None
+                if not math.isfinite(poco_tax) or not 0<=poco_tax<=100:raise ValueError(f"Row {line}: POCO tax must be between 0 and 100")
+            pair=(p['planet_id'],'poco_tax')
+            if pair in seen:raise ValueError(f"Row {line}: duplicate POCO tax value")
+            seen.add(pair)
+        if not densities and size is None and poco_tax is None and poco_tax_basis is None:raise ValueError(f"Row {line}: no supported resource observations, size or POCO tax were entered")
         try:observed=date.fromisoformat(row.get('observedon',row.get('date','')) or observed_on.isoformat())
         except ValueError:raise ValueError(f"Row {line}: use an ISO survey date (YYYY-MM-DD)") from None
         if observed>datetime.now(timezone.utc).date():raise ValueError(f"Row {line}: survey date cannot be in the future")
         note=row.get('notes') or notes
         if len(note)>500:raise ValueError(f"Row {line}: notes exceed 500 characters")
         result.append(dict(planet_id=p['planet_id'],name=p['name'],planet_type=p['planet_type'],densities=densities,observed_on=observed.isoformat(),notes=note,
-            reported_size_km=size,size_basis=basis))
+            reported_size_km=size,size_basis=basis,poco_tax_percent=poco_tax,poco_tax_basis=poco_tax_basis))
     if not result:raise ValueError("No survey rows were found")
     return result
 
@@ -146,7 +174,7 @@ def make_preview(db,user_id,body):
     row=PiResourceImport(id=str(uuid.uuid4()),owner_user_id=user_id,scope=body.scope,rows=rows,revision=revision(db,user_id,body.scope),expires_at=time.time()+900)
     db.add(row);db.commit()
     return dict(id=row.id,scope=row.scope,revision=row.revision,expires_at=row.expires_at,rows=rows,
-        observations=sum(len(r['densities']) for r in rows),sizes=sum(r.get('reported_size_km') is not None for r in rows))
+        observations=sum(len(r['densities']) for r in rows),sizes=sum(r.get('reported_size_km') is not None for r in rows),poco_taxes=sum(r.get('poco_tax_percent') is not None or r.get('poco_tax_basis')=='inherit' for r in rows))
 
 
 def lock_scope(db,user_id,scope):
@@ -169,14 +197,15 @@ def apply_preview(db,preview,user_id):
         if not planet or planet['planet_type']!=row['planet_type'] or set(row['densities'])-set(planet['resources']):
             raise ValueError("The SDE changed since preview; validate again")
         db.add(PiResourceSurvey(owner_user_id=user_id,scope=preview.scope,planet_id=row['planet_id'],densities=row['densities'],
-            observed_on=date.fromisoformat(row['observed_on']),notes=row['notes'],reported_size_km=row.get('reported_size_km'),size_basis=row.get('size_basis')))
+            observed_on=date.fromisoformat(row['observed_on']),notes=row['notes'],reported_size_km=row.get('reported_size_km'),size_basis=row.get('size_basis'),
+            poco_tax_percent=row.get('poco_tax_percent'),poco_tax_basis=row.get('poco_tax_basis')))
     preview.applied_at=time.time();db.commit()
-    return dict(applied=len(preview.rows),observations=sum(len(r['densities']) for r in preview.rows),sizes=sum(r.get('reported_size_km') is not None for r in preview.rows),scope=preview.scope)
+    return dict(applied=len(preview.rows),observations=sum(len(r['densities']) for r in preview.rows),sizes=sum(r.get('reported_size_km') is not None for r in preview.rows),poco_taxes=sum(r.get('poco_tax_percent') is not None or r.get('poco_tax_basis')=='inherit' for r in preview.rows),scope=preview.scope)
 
 
 def clear_override(db,user_id,scope,planet,expected_revision):
     lock_scope(db,user_id,scope)
     if revision(db,user_id,scope)!=expected_revision:raise ValueError("Surveys changed; reload before clearing an override")
     db.add(PiResourceSurvey(owner_user_id=user_id,scope=scope,planet_id=planet['planet_id'],densities={k:None for k in planet['resources']},
-        observed_on=datetime.now(timezone.utc).date(),notes='Override cleared; inherited observations restored.',size_basis='inherit'))
+        observed_on=datetime.now(timezone.utc).date(),notes='Override cleared; inherited observations restored.',size_basis='inherit',poco_tax_basis='inherit'))
     db.commit()

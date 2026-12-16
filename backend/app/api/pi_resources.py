@@ -12,7 +12,7 @@ from app.schemas.pi_resources import ClearSurvey, SurveyPreview
 from app.services.permissions import ROLE_RANK, role_rank
 from app.services.pi_resource_catalog import RESOURCE_NAMES, catalog, nearby_systems
 from app.services.pi_resource_provider import TTL, provider_status, refresh_provider
-from app.services.pi_resource_surveys import apply_preview, clear_override, latest_cells, latest_sizes, make_preview, resolve_cells, resolve_size, revision, visible_surveys
+from app.services.pi_resource_surveys import apply_preview, clear_override, latest_cells, latest_poco_taxes, latest_sizes, make_preview, resolve_cells, resolve_poco_tax, resolve_size, revision, visible_surveys
 
 def private_response(response: Response):
     response.headers['Cache-Control']='private, no-store'
@@ -42,7 +42,7 @@ def list_resources(response: Response, q:str=Query('',max_length=200),planet_typ
     caps=capabilities(user,db);response.headers['Cache-Control']='private, no-store'
     if resource and resource not in RESOURCE_NAMES:raise HTTPException(422,'Unknown P0 resource')
     if minimum is not None and not resource:raise HTTPException(422,'Choose a resource for the minimum-density filter')
-    if sort not in ['system','number','planet_type','constellation','region','jumps','radius_km','diameter_km','reported_size_km',*RESOURCE_NAMES]:raise HTTPException(422,'Unknown sort column')
+    if sort not in ['system','number','planet_type','constellation','region','jumps','radius_km','diameter_km','reported_size_km','poco_tax_percent',*RESOURCE_NAMES]:raise HTTPException(422,'Unknown sort column')
     planets=catalog(db);catalog_count=len(planets);regions=sorted({p['region'] for p in planets if p['region']})
     distances=None
     if center:
@@ -53,7 +53,7 @@ def list_resources(response: Response, q:str=Query('',max_length=200),planet_typ
         and (not planet_type or p['planet_type']==planet_type) and (not region or p['region']==region)
         and (distances is None or p['system_id'] in distances)]
     # Scope SQL before resolving any manual observations; hosts do not inherit private surveys.
-    observations=visible_surveys(db,user.id);surveys=latest_cells(observations);sizes=latest_sizes(observations)
+    observations=visible_surveys(db,user.id);surveys=latest_cells(observations);sizes=latest_sizes(observations);poco_taxes=latest_poco_taxes(observations)
     providers={p.planet_id:p for p in db.scalars(select(PiResourceProvider)).all()};rows=[]
     needs_cells=bool(minimum is not None or coverage!='all' or sort in RESOURCE_NAMES)
     for planet in planets:
@@ -63,11 +63,12 @@ def list_resources(response: Response, q:str=Query('',max_length=200),planet_typ
         value=cells.get(resource,{}).get('density') if resource else None
         if minimum is not None and (value is None or value['value']<minimum):continue
         if coverage=='observed' and not observed or coverage=='missing' and observed:continue
-        size=resolve_size(planet['planet_id'],sizes)
+        size=resolve_size(planet['planet_id'],sizes);poco_tax=resolve_poco_tax(planet['planet_id'],poco_taxes)
         rows.append({**planet,'cells':cells,'reported_size':size,'reported_size_km':size['value'] if size else None,'jumps':distances.get(planet['system_id']) if distances is not None else None,
+            'poco_tax_percent':poco_tax['value'] if poco_tax else None,'poco_tax':poco_tax,
             'provider_fetched_at':provider.fetched_at if provider else None,'provider_stale':bool(provider and provider.fetched_at+TTL<=time.time()),
-            'personal_override':bool(sizes.get((planet['planet_id'],'personal'))) or any((planet['planet_id'],'personal',k) in surveys and surveys[(planet['planet_id'],'personal',k)]['value'] is not None for k in planet['resources']),
-            'shared_override':bool(sizes.get((planet['planet_id'],'shared'))) or any((planet['planet_id'],'shared',k) in surveys and surveys[(planet['planet_id'],'shared',k)]['value'] is not None for k in planet['resources'])})
+            'personal_override':bool(sizes.get((planet['planet_id'],'personal')) or (planet['planet_id'],'personal') in poco_taxes) or any((planet['planet_id'],'personal',k) in surveys and surveys[(planet['planet_id'],'personal',k)]['value'] is not None for k in planet['resources']),
+            'shared_override':bool(sizes.get((planet['planet_id'],'shared')) or (planet['planet_id'],'shared') in poco_taxes) or any((planet['planet_id'],'shared',k) in surveys and surveys[(planet['planet_id'],'shared',k)]['value'] is not None for k in planet['resources'])})
     def key(row):
         if sort in RESOURCE_NAMES:
             cell=row['cells'].get(sort,{});v=cell.get('density' if metric=='density' else 'measured')
@@ -114,7 +115,8 @@ def apply(preview_id:str,user:User=Depends(get_current_user),db:Session=Depends(
 def history(planet_id:int,user:User=Depends(get_current_user),db:Session=Depends(get_db)):
     require_planetary_view(user,db)
     return {'surveys':[dict(id=r.id,scope=r.scope,densities=r.densities,observed_on=r.observed_on.isoformat(),notes=r.notes,
-        created_at=r.created_at.isoformat(),reported_size_km=r.reported_size_km,size_basis=r.size_basis) for r in visible_surveys(db,user.id,[planet_id],limit=50)]}
+        created_at=r.created_at.isoformat(),reported_size_km=r.reported_size_km,size_basis=r.size_basis,
+        poco_tax_percent=r.poco_tax_percent,poco_tax_basis=r.poco_tax_basis) for r in visible_surveys(db,user.id,[planet_id],limit=50)]}
 
 
 @router.post('/{planet_id}/clear')

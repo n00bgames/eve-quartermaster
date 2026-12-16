@@ -80,5 +80,10 @@ test("invalid SDE graphs fail visibly instead of fabricating a recipe", () => {
 
 test("size survey CSV preserves raw units and explicit zero", () => {
   const text=surveyCsv(40000002,{felsic_magma:"0",heavy_metals:""},"2620","unspecified");
-  assert.equal(text,'"Planet ID","Reported Size km","Size Basis","felsic_magma"\n"40000002","2620","unspecified","0"');
+  assert.equal(text,'"Planet ID","Reported Size km","Size Basis","POCO Tax %","felsic_magma"\n"40000002","2620","unspecified","","0"');
+});
+
+test("planet survey CSV carries an optional POCO tax percentage", () => {
+  const text=surveyCsv(40000002,{},"","unspecified","7.5");
+  assert.equal(text,'"Planet ID","Reported Size km","Size Basis","POCO Tax %"\n"40000002","","unspecified","7.5"');
 });

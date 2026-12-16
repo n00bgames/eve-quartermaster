@@ -4,6 +4,11 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.7.8] - 2026-12-16
+
+- Add editable per-planet POCO Tax % observations to Planet Resources, with personal/shared provenance, history, clear-to-inherit behavior, sortable table display, and reviewed CSV import/template support.
+- Add migration `0120_pi_poco_tax`; preserve existing surveys, community observations, credentials, queues, watches and deployment volumes. Android wrapper version 2.7.8 is build 61.
+
 ## [2.7.7] - 2026-12-15
 
 - Make the remapper's recommended green-point allocation explicit and visible before the timing metrics.
