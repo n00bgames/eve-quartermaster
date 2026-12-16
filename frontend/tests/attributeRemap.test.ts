@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ATTRIBUTES, DEFAULT_BASE, inferBase, legalRemaps, optimizeRemap, remainingWork, remapCopy, skillLevelSp, trainingSeconds, uniformAttributes, validBase } from "../src/features/characters/attributeRemap.ts";
+import { ATTRIBUTES, DEFAULT_BASE, inferBase, legalRemaps, optimizeRemap, queueSummary, remainingWork, remapCopy, skillLevelSp, skillPointsPerHour, trainingSeconds, uniformAttributes, validBase } from "../src/features/characters/attributeRemap.ts";
 import type { Attributes, RemapInput, TrainingWork } from "../src/features/characters/attributeRemap.ts";
 
 const NOW=Date.parse("2026-11-29T20:00:00Z");
@@ -63,6 +63,16 @@ test("long accelerators are used only until the queue finishes",()=>{
 });
 test("mixed accelerator bonus values use the actual primary and secondary",()=>{
   near(trainingSeconds([row(75)],DEFAULT_BASE,uniformAttributes(0),1,{bonuses:{...uniformAttributes(0),perception:10},seconds:1000}),112.5);
+});
+test("SP per hour uses primary plus half secondary and clone multiplier",()=>{
+  near(skillPointsPerHour(DEFAULT_BASE,uniformAttributes(0),"perception","willpower"),1800);
+  near(skillPointsPerHour(DEFAULT_BASE,uniformAttributes(0),"perception","willpower",.5),900);
+  near(skillPointsPerHour(DEFAULT_BASE,uniformAttributes(3),"perception","willpower",1,uniformAttributes(4)),2430);
+});
+test("queue summary reports effective accelerator rate and weighted average",()=>{
+  const summary=queueSummary([row(225)],DEFAULT_BASE,uniformAttributes(0),1,{bonuses:uniformAttributes(10),seconds:100});
+  near(summary.totalSeconds,400);near(summary.normalSeconds,450);near(summary.averageSpPerHour,2025);
+  near(summary.rows[0].normalSpPerHour,1800);near(summary.rows[0].activeSpPerHour,2700);near(summary.rows[0].effectiveSpPerHour,2025);
 });
 test("active skill only includes the remaining interpolated SP",()=>{
   const d=input();d.queue[0]={...d.queue[0],level_end_sp:1000,training_start_sp:400,start_date:new Date(NOW-60000).toISOString(),finish_date:new Date(NOW+60000).toISOString()};

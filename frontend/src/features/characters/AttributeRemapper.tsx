@@ -2,7 +2,7 @@ import { Copy, SlidersHorizontal } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CharacterSkillProfile } from "../../types/skills";
 import {
-  ATTRIBUTES, inferBase, optimizeRemap, remainingWork, remapAdjustment, remapCopy, remapDuration, uniformAttributes, validBase,
+  ATTRIBUTES, inferBase, optimizeRemap, queueSummary, remainingWork, remapAdjustment, remapCopy, remapDuration, uniformAttributes, validBase,
 } from "./attributeRemap";
 import type { Attribute, Attributes, Boost, RemapInput, RemapResult } from "./attributeRemap";
 import "./attributeRemap.css";
@@ -13,6 +13,8 @@ const draft = (values?: Attributes | null): Draft => Object.fromEntries(ATTRIBUT
 const numeric = (values: Draft): Attributes => Object.fromEntries(ATTRIBUTES.map(a=>[a,values[a].trim()==="" ? NaN : Number(values[a])])) as Attributes;
 const label = (value: string) => value[0].toUpperCase()+value.slice(1);
 const compactBase = (base: Attributes) => ATTRIBUTES.map(a=>`${a.slice(0,3).toUpperCase()} ${base[a]-17}`).join(" · ");
+const spPerHour = (value: number) => `${Math.round(value).toLocaleString()} SP/hr`;
+const durationHours = (seconds: number) => `${(seconds / 3600).toFixed(2)}h`;
 
 export function AttributeRemapper({profile,api,currentUser}: {
   profile: CharacterSkillProfile; api: ApiClient; currentUser: {id:number;role:string};
@@ -64,6 +66,14 @@ export function AttributeRemapper({profile,api,currentUser}: {
     } catch (exc) { return {rows:[],problem:exc instanceof Error ? exc.message : "Invalid attributes."}; }
   },[data,work,confirmed,base,implants,clone,boost]);
   const chosen=calculation.rows.find(s=>s.id===selected) ?? calculation.rows[0];
+  const queueRates=useMemo(()=>{
+    if (!work || !chosen || !validBase(base)) return null;
+    const multiplier=clone==="alpha" ? .5 : 1;
+    return {
+      current: queueSummary(work.rows,base,implants,multiplier,boost),
+      selected: queueSummary(work.rows,chosen.result.base,chosen.bonuses,multiplier,boost),
+    };
+  },[work,chosen,base,implants,clone,boost]);
   function chooseAccelerator(id: string) {
     setAcceleratorId(id);const a=data?.accelerators.find(r=>String(r.type_id)===id);
     if (a) setHours(String(Math.round(a.base_duration_seconds*(1+.2*biology)/3600*1000)/1000));
@@ -116,6 +126,7 @@ export function AttributeRemapper({profile,api,currentUser}: {
         {calculation.problem && <div className="mini-alert" role="alert">{calculation.problem}</div>}
         {chosen && work && <>
           <div className="attribute-remapper-metrics"><div><small>At current remap</small><strong>{remapDuration(chosen.result.currentSeconds)}</strong></div><div><small>With optimal remap</small><strong>{remapDuration(chosen.result.optimalSeconds)}</strong></div><div><small>Remap saves</small><strong>{remapDuration(chosen.result.savedSeconds)} ({chosen.result.savedPercent.toFixed(1)}%)</strong></div><div><small>Remaining queue</small><strong>{work.rows.length} levels · {Math.ceil(work.totalSp).toLocaleString()} SP</strong></div></div>
+          {queueRates && <section className="sp-rate-calculator" aria-label="Skill point rate calculator"><div className="section-heading compact"><h4>Skill point rate calculator</h4><span className="attribute-remapper-note">{clone === "alpha" ? "Alpha 50% training speed" : "Omega training speed"}{boost ? " · accelerator modeled from now" : " · no active accelerator modeled"}</span></div><div className="attribute-remapper-metrics sp-rate-metrics"><div><small>Current queue rate</small><strong>{spPerHour(queueRates.current.averageSpPerHour)}</strong><span>{durationHours(queueRates.current.totalSeconds)} remaining</span></div><div><small>Selected remap rate</small><strong>{spPerHour(queueRates.selected.averageSpPerHour)}</strong><span>{durationHours(queueRates.selected.totalSeconds)} remaining</span></div><div><small>Booster gain</small><strong>{boost ? spPerHour(Math.max(0,queueRates.selected.averageSpPerHour-queueRates.selected.normalAverageSpPerHour)) : "—"}</strong><span>{boost ? `${durationHours(Math.max(0,queueRates.selected.normalSeconds-queueRates.selected.totalSeconds))} saved` : "Select an accelerator below"}</span></div><div><small>Active queue item</small><strong>{spPerHour(queueRates.selected.rows[0]?.activeSpPerHour ?? 0)}</strong><span>{queueRates.selected.rows[0]?.name ?? "No queued skill"}</span></div></div><p className="attribute-remapper-note">Rates are calculated from the selected remap, active implant bonuses, clone speed, and the accelerator model. Queue average is total remaining SP divided by wall-clock queue time, so it stays accurate when skills use different primary/secondary attributes or a booster expires mid-skill.</p><div className="attribute-remapper-scroll" role="region" aria-label="Skill queue training rates" tabIndex={0}><table><thead><tr><th>Queue item</th><th>Remaining SP</th><th>Normal rate</th><th>Active rate</th><th>Effective rate</th><th>Duration</th></tr></thead><tbody>{queueRates.selected.rows.slice(0,25).map(row=><tr key={`${row.position}-${row.skillId}`}><th scope="row">{row.position+1}. {row.name}<small>Level {row.level} · {label(row.primary)} / {label(row.secondary)}</small></th><td>{Math.ceil(row.sp).toLocaleString()}</td><td>{spPerHour(row.normalSpPerHour)}</td><td>{spPerHour(row.activeSpPerHour)}</td><td>{spPerHour(row.effectiveSpPerHour)}</td><td>{durationHours(row.seconds)}</td></tr>)}</tbody></table></div>{queueRates.selected.rows.length>25 && <p className="attribute-remapper-note">Showing the first 25 queue entries; the totals include all {queueRates.selected.rows.length.toLocaleString()} entries.</p>}</section>}
           <div className="section-heading compact"><h4>{chosen.name}: changes to make in EVE</h4><button type="button" onClick={()=>void copy(chosen.result)}><Copy size={15}/>Copy remap</button></div>
           <div className="attribute-remapper-values">{ATTRIBUTES.map(a=><div key={a}><span>{label(a)}</span><strong>{remapAdjustment(base[a],chosen.result.base[a])}</strong><small>Set green points to {chosen.result.base[a]-17} / 10 · currently {base[a]-17}</small><small>17 fixed + {chosen.result.base[a]-17} remappable = {chosen.result.base[a]} · effective {chosen.result.base[a]+chosen.bonuses[a]}{boost ? ` (+${boost.bonuses[a]} during boost)` : ""}</small></div>)}</div>
           {copyMessage && <p role="status">{copyMessage}</p>}

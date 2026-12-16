@@ -103,6 +103,11 @@ function rate(base: Attributes, implants: Attributes, primary: Attribute, second
     + (base[secondary] + implants[secondary] + (extra?.[secondary] ?? 0)) / 2) * multiplier / 60;
 }
 
+/** EVE's training rate for one skill, expressed in skill points per hour. */
+export function skillPointsPerHour(base: Attributes, implants: Attributes, primary: Attribute, secondary: Attribute, multiplier = 1, extra?: Attributes): number {
+  return rate(base, implants, primary, secondary, multiplier, extra) * 3600;
+}
+
 // The booster expires in wall-clock training time, potentially in the middle of a queued level.
 export function trainingSeconds(rows: TrainingWork[], base: Attributes, implants: Attributes, multiplier = 1, boost?: Boost): number {
   let elapsed=0;
@@ -116,6 +121,52 @@ export function trainingSeconds(rows: TrainingWork[], base: Attributes, implants
     elapsed+=sp/rate(base,implants,row.primary,row.secondary,multiplier);
   }
   return elapsed;
+}
+
+export type QueueRateRow = TrainingWork & {
+  normalSpPerHour: number;
+  activeSpPerHour: number;
+  effectiveSpPerHour: number;
+  seconds: number;
+};
+export type QueueSummary = {
+  totalSp: number;
+  totalSeconds: number;
+  normalSeconds: number;
+  averageSpPerHour: number;
+  normalAverageSpPerHour: number;
+  rows: QueueRateRow[];
+};
+
+/**
+ * Explain the whole queue rather than only returning a duration. A booster can
+ * expire in the middle of a skill, so the displayed effective rate is the
+ * actual SP divided by that skill's wall-clock duration.
+ */
+export function queueSummary(rows: TrainingWork[], base: Attributes, implants: Attributes, multiplier = 1, boost?: Boost): QueueSummary {
+  let elapsed = 0;
+  const rateRows = rows.map((row) => {
+    const normalSpPerHour = skillPointsPerHour(base, implants, row.primary, row.secondary, multiplier);
+    const remainingBoost = boost ? Math.max(0, boost.seconds - elapsed) : 0;
+    const activeSpPerHour = remainingBoost > 0
+      ? skillPointsPerHour(base, implants, row.primary, row.secondary, multiplier, boost?.bonuses)
+      : normalSpPerHour;
+    const rowBoost = remainingBoost > 0 && boost ? { bonuses: boost.bonuses, seconds: remainingBoost } : undefined;
+    const seconds = trainingSeconds([row], base, implants, multiplier, rowBoost);
+    elapsed += seconds;
+    return { ...row, normalSpPerHour, activeSpPerHour, effectiveSpPerHour: row.sp / Math.max(seconds / 3600, Number.EPSILON), seconds };
+  });
+  const totalSp = rows.reduce((sum, row) => sum + row.sp, 0);
+  const totalSeconds = rateRows.reduce((sum, row) => sum + row.seconds, 0);
+  const normalSeconds = trainingSeconds(rows, base, implants, multiplier);
+  return {
+    totalSp,
+    totalSeconds,
+    normalSeconds,
+    averageSpPerHour: totalSeconds > 0 ? totalSp / (totalSeconds / 3600) : 0,
+    normalAverageSpPerHour: normalSeconds > 0 ? totalSp / (normalSeconds / 3600) : 0,
+    rows: rateRows,
+  };
 }
 
 export type RemapResult = { base: Attributes; currentSeconds: number; optimalSeconds: number; savedSeconds: number; savedPercent: number; candidates: number };

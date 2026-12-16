@@ -1,10 +1,10 @@
-# Scoped integration API v1 — EQM 2.7.5
+# Scoped integration API v1 — EQM 2.7.6
 
-**2.7.4 extension:** detailed planet rankings, security filters, Discord-ready Intel summaries and separate public community-only access are documented below. The current application hotfix is 2.7.5; integration routes and schema are unchanged.
+**2.7.4 extension:** detailed planet rankings, security filters, Discord-ready Intel summaries and separate public community-only access are documented below. The current application hotfix is 2.7.6; integration routes and schema are unchanged.
 
 **Organization-name repair (2.7):** report reads may now make a bounded public ESI lookup for missing corporation/alliance names. Existing public names are reused, failures retain IDs with a notice, and old snapshots remain frozen. This is separate from combat/character collection; existing permissions/scopes suffice. [Behavior and limits](releases/v2.7.0.md).
 
-Released in EQM 2.6.1. Apply migrations **0117_integration_keys → 0118_eqmbot** after 0116 with matching backend/frontend when a release is authorized. Current Android release: 2.7.5/build58; current schema: 0119_pi_survey_size (introduced in 2.7.0). No new ESI scope is required.
+Released in EQM 2.6.1. Apply migrations **0117_integration_keys → 0118_eqmbot** after 0116 with matching backend/frontend when a release is authorized. Current Android release: 2.7.6/build59; current schema: 0119_pi_survey_size (introduced in 2.7.0). No new ESI scope is required.
 
 ## Connection and OpenAPI specification
 

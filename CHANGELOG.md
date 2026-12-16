@@ -4,6 +4,13 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.7.6] - 2026-12-15
+
+- Add a comprehensive skill-point rate calculator to the remap workflow.
+- Show current and selected-remap SP/hour, active queue-item rates, weighted queue averages, per-skill durations, and booster savings.
+- Model active implants, Alpha/Omega speed, cerebral accelerators, and boosters that expire in the middle of a skill.
+- Preserve schema 0119, existing character data, queues, implants, credentials, and deployment volumes.
+
 ## [2.7.5] - 2026-12-15
 
 - Fix Planet Resources action controls on long tables by keeping the action column interactive and visible.

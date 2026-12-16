@@ -266,3 +266,8 @@ No migration or new dependency. Deploy matching backend/frontend and both worker
 ## Planet Resources correction controls hotfix — v2.7.5
 
 No migration or new dependency. Deploy matching backend/frontend and both workers with the existing schema 0119, credentials, roles, channels, surveys, watches, database and Redis volumes preserved. The action column is sticky and interactive, and opening a per-planet editor or history panel scrolls it into view. Verify inline editing and history from a long Planet Resources result set, plus normal readiness/version and exact frontend assets. Android 2.7.5/build58 uses the existing signing certificate. Slash command schemas are unchanged; no Discord re-registration is required.
+
+
+## Skill point rate calculator — v2.7.6
+
+No migration or new dependency. Deploy matching backend/frontend and both workers with schema 0119, character queues, implants, credentials, and volumes preserved. Verify the Skills remap calculator's current and selected-remap SP/hour, weighted queue average, per-skill rates, Alpha/Omega multiplier, implant bonuses, and booster expiry mid-skill. Android 2.7.6/build59 uses the existing signing certificate. No Discord re-registration is required.
