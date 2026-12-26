@@ -186,3 +186,6 @@ api_router.include_router(skill_point_history_router)
 
 from app.api.market_orders import router as market_orders_router
 api_router.include_router(market_orders_router)
+
+from app.api.commander import router as commander_router
+api_router.include_router(commander_router)

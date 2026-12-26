@@ -1,0 +1,71 @@
+<Window x:Class="EQMCom.CombatWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="EQM Commander  •  Combat recorder"
+ Width="820" Height="716" MinWidth="760" MinHeight="540" WindowStartupLocation="CenterOwner"
+ Background="#0B111B" Foreground="#EFF5FA" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True">
+ <Window.Resources>
+  <Style TargetType="TextBlock" x:Key="Small">
+   <Setter Property="Foreground" Value="#AFC7DE"/><Setter Property="FontSize" Value="13"/>
+  </Style>
+  <Style TargetType="TextBlock" x:Key="Stat">
+   <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="24"/>
+   <Setter Property="Margin" Value="0,4,0,0"/>
+  </Style>
+ </Window.Resources>
+ <ScrollViewer VerticalScrollBarVisibility="Auto">
+ <StackPanel Margin="26,20">
+  <DockPanel>
+   <Button x:Name="Load" DockPanel.Dock="Right" Content="Open recording" Click="LoadSaved"/>
+   <StackPanel>
+    <TextBlock Text="Solo combat recorder" FontSize="24" FontWeight="SemiBold"/>
+    <TextBlock Style="{StaticResource Small}" Text="One pilot   /   Local recording   /   Optional private reporting"/>
+   </StackPanel>
+  </DockPanel>
+  <Border Background="#142233" Padding="16" CornerRadius="7" Margin="0,20,0,0">
+   <StackPanel>
+    <DockPanel>
+     <Button x:Name="Choose" DockPanel.Dock="Right" Content="Choose Gamelog" Click="ChooseLog"/>
+     <StackPanel>
+      <TextBlock x:Name="PilotName" Text="Choose the pilot’s current game log" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+      <TextBlock x:Name="Session" Style="{StaticResource Small}" Text="Select an English Gamelog with a named listener."/>
+     </StackPanel>
+    </DockPanel>
+    <CheckBox x:Name="Earlier" Content="Include combat already in this log" Foreground="#E7EDF6" IsEnabled="False" Margin="0,16,0,0"/>
+   </StackPanel>
+  </Border>
+  <Border Background="#142233" Padding="16,12" CornerRadius="7" Margin="0,10,0,0">
+   <StackPanel>
+    <DockPanel>
+     <TextBlock Text="My Journey pairing code" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,12,0"/>
+     <PasswordBox Name="Code" Padding="6" MaxLength="120" Background="#0B111B" Foreground="White" BorderBrush="#385666"/>
+    </DockPanel>
+    <TextBlock Style="{StaticResource Small}" Margin="0,6,0,0" TextWrapping="Wrap"
+     Text="Leave blank for local only. With a code, Start sends the pilot name once and cumulative totals every 5 seconds to eqm.easyduneadmin.app. No raw logs or target names."/>
+    <TextBlock Name="LinkStatus" Foreground="#72DED9" Text="Local only" Margin="0,5,0,0"/>
+   </StackPanel>
+  </Border>
+  <DockPanel Margin="0,16,0,14">
+   <Button Name="Start" Content="Start recording" Background="#64E1D6" Foreground="#081C22" IsEnabled="False" Click="StartRecording"/>
+   <Button Name="Finish" Content="Stop and save" IsEnabled="False" Click="StopRecording" Margin="8,0"/>
+   <Button Name="Review" Content="Review" Click="ShowReview" IsEnabled="False"/>
+   <TextBlock Name="Status" Text="Ready" Foreground="#72DED9" FontWeight="SemiBold" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+  </DockPanel>
+  <Border CornerRadius="8" Background="#122432" Padding="16">
+   <StackPanel>
+    <UniformGrid Columns="4">
+     <StackPanel><TextBlock Style="{StaticResource Small}" Text="Damage dealt"/><TextBlock Style="{StaticResource Stat}" Name="Dealt" Text="—"/></StackPanel>
+     <StackPanel><TextBlock Style="{StaticResource Small}" Text="Damage taken"/><TextBlock Style="{StaticResource Stat}" Name="Taken" Text="—"/></StackPanel>
+     <StackPanel><TextBlock Style="{StaticResource Small}" Text="Outgoing DPS"/><TextBlock Style="{StaticResource Stat}" Name="Dps" Text="—"/></StackPanel>
+     <StackPanel><TextBlock Style="{StaticResource Small}" Text="Damage span"/><TextBlock Style="{StaticResource Stat}" Name="Span" Text="—"/></StackPanel>
+    </UniformGrid>
+    <TextBlock Name="Hits" Margin="0,14,0,0" Text="No recorded hits yet."/>
+    <TextBlock Name="Largest" Margin="0,5,0,0" Style="{StaticResource Small}" Text="Largest hits appear here."/>
+   </StackPanel>
+  </Border>
+  <TextBlock Style="{StaticResource Small}" TextWrapping="Wrap" Margin="0,12,0,0"
+    Text="DPS includes pauses between the first and last damage seconds. Other combat lines are excluded. After a relog, select the new file."/>
+  <TextBlock x:Name="Details" Foreground="#FFC064" TextWrapping="Wrap" Margin="0,10,0,0"
+     Text="By default, only complete new rows written after Start are counted."/>
+  <TextBlock x:Name="Location" Style="{StaticResource Small}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+ </StackPanel>
+ </ScrollViewer>
+</Window>

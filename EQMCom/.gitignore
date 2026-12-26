@@ -1,0 +1,20 @@
+# Public source only. Local settings, reports, logs and build artifacts stay private.
+*
+!.gitignore
+!README.md
+!EQMCom.csproj
+!Board.xaml
+!Board.xaml.cs
+!ClientCheck.cs
+!CombatRecorder.cs
+!CombatWindow.xaml
+!CombatWindow.xaml.cs
+!Commander.cs
+!LiveCombat.cs
+!Mining.cs
+!MiningWindow.xaml
+!MiningWindow.xaml.cs
+!Replay.cs
+!Reports.cs
+!Review.cs
+!Verification.cs

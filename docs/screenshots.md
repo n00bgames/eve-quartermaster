@@ -1,5 +1,16 @@
 # EQM screenshot gallery
 
+## Live combat and Commander beta · 2.7.9
+
+Fictional pilot data. [Capture details](../static/ss/v2.7.9/capture-receipt.json) · [Release](releases/v2.7.9.md)
+
+| View | Preview |
+| --- | --- |
+| Live totals in My Journey | [Desktop](../static/ss/v2.7.9/live-desktop.png) · [Mobile](../static/ss/v2.7.9/live-mobile.png) |
+| Single-pilot session and pairing field | [Recorder](../static/ss/v2.7.9/recorder.png) |
+| Fictional alerts and playback device selector | [Replay](../static/ss/v2.7.9/replay.png) |
+| Manual mining activity, shared breaks and downtime | [Mining report](../static/ss/v2.7.9/mining.png) |
+
 ## EQMBot PI resource intelligence - 2.7.2
 
 Actual scoped API and command formatter with synthetic planets/surveys on disposable SQLite, displayed in a local browser preview. Not a live Discord screenshot; no live calls or private operational data. [Behavior and rollout](releases/v2.7.2.md) · [Receipt](../static/ss/v2.7.2/pi-resources/capture-receipt.json).

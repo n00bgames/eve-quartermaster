@@ -281,3 +281,7 @@ Apply migration `0120_pi_poco_tax` after `0119_pi_survey_size` and deploy matchi
 ## Explicit remap allocation guidance — v2.7.7
 
 No migration or new dependency. Deploy matching backend/frontend and both workers with schema 0119, character queues, implants, credentials, and volumes preserved. Verify the prominent 14-point allocation card, exact per-attribute green-point targets, and the distinction between remapping points and unallocated SP. Android 2.7.7/build60 uses the existing signing certificate. No Discord re-registration is required.
+
+## Live combat · v2.7.9
+
+Deploy matching backend, frontend and workers. No schema change from 0120. Use the existing Redis service. The separate Windows beta targets the hosted HTTPS API and is distributed as an optional release asset. Pairing requires Navigation access and a linked pilot. Anonymous reads, pairing and uncredentialed uploads must be rejected. Confirm the five Commander routes in OpenAPI, the matching UI build, worker readiness and the private no-store responses. Existing ESI scopes are unchanged. Rolling back application images stops reporting and the temporary Redis keys expire automatically.

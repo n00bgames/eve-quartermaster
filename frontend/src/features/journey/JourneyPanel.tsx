@@ -1,3 +1,4 @@
+import {CommanderLive} from './CommanderLive';
 import {useEffect,useMemo,useState} from 'react';
 import {MapPinned,Pause,Play,RefreshCw,ShieldCheck} from 'lucide-react';
 import {api} from '../../lib/api';
@@ -50,6 +51,7 @@ export function JourneyPanel(){
  </>}<label>From (UTC)<input type="date" value={from} onChange={e=>{if(e.target.value)setFrom(e.target.value);}}/></label><label>Through (UTC)<input type="date" value={to} onChange={e=>{if(e.target.value)setTo(e.target.value);}}/></label><button type="button" onClick={()=>setRefresh(n=>n+1)}><RefreshCw size={14}/> Refresh stored data</button></div>
  <p className="muted">{history?`${history.character.name} · ${history.tracking.state.replace(/_/g,' ')} · Last checked ${stamp(history.tracking.checked_at)} · Last online sample ${stamp(history.tracking.last_seen_at)}`:'Select a character to view their journey.'} Cache/rate limits and worker load can delay samples; fast intermediate stops can be missed. Observed spans are not online-time estimates.</p>
  {mode==='fleet'?<MyFleetPanel settings={settings} query={query} refresh={refresh}/>:<>
+ {chosen&&<CommanderLive key={character} pilot={character} name={chosen.name}/>}
  <JourneyAnalytics character={character} query={query} refresh={refresh} onSelectCharacter={setCharacter}/>
  {history&&<><div className="journey-metrics"><div><strong>{count(history.total_visits)}</strong><span>Observed visits · all time</span></div><div><strong>{count(history.unique_systems)}</strong><span>Unique systems · all time</span></div><div><strong>{count(history.window_visits)}</strong><span>Visits in selected range</span></div><div><strong>{count(windowSystems.length)}</strong><span>Systems in loaded replay</span></div></div>
  {history.truncated&&<p role="alert" className="mini-alert">Showing the first {history.limit} visits of {history.window_visits}. Narrow the dates for a complete replay. All-time totals remain complete.</p>}

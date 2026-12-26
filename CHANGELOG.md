@@ -4,6 +4,12 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.7.9] - 2026-12-26
+
+- Add optional live combat totals for a linked pilot in My Journey. One-time pairing, automatic expiry and owner-only controls keep sharing private.
+- Bundle EQM Commander 0.1.0-beta.1 for Windows separately. Record one English Gamelog locally, review time ranges, route Commander speech and edit mining reports.
+- Android build 62. No database migration, ESI scope changes or Discord registration.
+
 ## [2.7.8] - 2026-12-16
 
 - Add editable per-planet POCO Tax % observations to Planet Resources, with personal/shared provenance, history, clear-to-inherit behavior, sortable table display, and reviewed CSV import/template support.

@@ -1,0 +1,36 @@
+{
+  "version": "2.7.9",
+  "app": "EQM Commander 0.1.0-beta.1",
+  "captured_utc": "2026-12-26T23:33:52.8588597Z",
+  "source": "Working tree for 2.7.9 based on 6c98a3226e9714031c0497b812029a5189788225",
+  "method": "React component in Edge at desktop and mobile sizes using the C# client and API on an isolated test server. WPF RenderTargetBitmap of the recorder, mining editor and replay board.",
+  "data": "Fictional pilots and synthetic combat only. Local training identity with disposable Redis and SQLite.",
+  "limitations": "No actual pilot data, physical device or live EVE test. Desktop app UI rendered without capturing the desktop.",
+  "files": [
+    {
+      "filename": "live-desktop.png",
+      "bytes": 27032,
+      "sha256": "e9e8d9c37b642530483e167aa4713ede2ee2f4436d1033c24b4434681850f9d0"
+    },
+    {
+      "filename": "live-mobile.png",
+      "bytes": 25137,
+      "sha256": "94005db92f7bad4546f9e3b9443d5ac169a9b022be6f64683181ba7e5d364a0c"
+    },
+    {
+      "filename": "mining.png",
+      "bytes": 102368,
+      "sha256": "051b41d0655ec42f9bcc6d204eeea46bde0bb9c0c47290881846552d59057548"
+    },
+    {
+      "filename": "recorder.png",
+      "bytes": 63389,
+      "sha256": "5e6f9369772f5c062461d4b68eafc8f05c713c6c6c53cc5c259e7eeb4ec236d0"
+    },
+    {
+      "filename": "replay.png",
+      "bytes": 85533,
+      "sha256": "0a801e43e55739df348df89e3cdb742130fe6e2151cc4edbdf37dcd2f6a3de71"
+    }
+  ]
+}
