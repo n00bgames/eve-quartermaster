@@ -4,6 +4,8 @@ Effective and last updated December 26, 2026.
 
 ## Optional EQM Commander reporting
 
+Commander saves optional display names and pronunciations with the original pilot names in `pilot-names.json` on your PC. These settings stay local. Clear both fields and save to remove an alias.
+
 Commander is a separate Windows beta. It saves selected pilot recordings and settings in local files. You can delete these files on your PC. If you explicitly pair the recorder, the hosted service checks the game log listener against your linked pilot and keeps a temporary session tied to your account and character. The service receives cumulative damage, hit counts, largest hits, other combat line counts and the damage span. No target names, raw log rows, file paths or audio are sent. The private My Journey view displays the latest totals.
 
 Unused codes expire in five minutes. A link expires six hours after pairing. A final upload ends the link and leaves the last totals available for 15 minutes. Use Disconnect and clear in My Journey to remove the session sooner. Never share a pairing code or upload credential.

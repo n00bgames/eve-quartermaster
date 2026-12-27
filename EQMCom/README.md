@@ -1,4 +1,4 @@
-# EQM Commander 0.1.0-beta.1
+# EQM Commander 0.1.0-beta.2
 
 **Untested beta software.** Windows x64, .NET 10 Desktop Runtime. Local recording is available without an EQM account. Only use with English EVE Online game logs. The companion does not control game clients.
 
@@ -12,6 +12,12 @@ Extract the entire ZIP into a private writable folder, then run EQMCom.exe. Keep
 4. **Stop and save** writes the final local checkpoint. **Open recording** reopens a saved JSON. **Review** lets you adjust an inclusive UTC start and exclusive end. Keep overlapping recordings separate.
 
 Damage dealt, damage taken, hit counts, biggest hits and outgoing DPS come from recognized log lines. DPS divides outgoing damage by the inclusive span from the first to last damage second, including pauses. One damage second leaves DPS unknown. Other combat rows are counted separately. The parser has synthetic coverage only. Compare it with the original log before making decisions.
+
+## Pilot names
+
+Choose **Pilot names** next to **Pilot status**. Edit a replay pilot, or use **Add from Gamelog** to select an EVE pilot by log header. Enter a **Display name** and optional **Pronunciation**, use **Preview** to hear it, then choose **Save names**. Clear both fields and save to restore the original name.
+
+Replay cards and speech use your choices. Combat recording and review show the alias alongside the original pilot name. Live combat stays silent. Pairing and recording files keep the original EVE name. Keep `pilot-names.json` private. Edit mining names directly in **Mining report**.
 
 ## Optional live reporting
 

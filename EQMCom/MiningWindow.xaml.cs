@@ -32,6 +32,7 @@ partial class MiningWindow : Window
     internal MiningWindow(Board board, MiningOp? demo = null)
     {
         InitializeComponent();
+        Icon = board.Icon;
         Resources[typeof(Button)] = board.FindResource(typeof(Button));
         Category.ItemsSource = Categories;
         LoadOp(demo ?? Blank([NewMiner(1), NewMiner(2)]), null);

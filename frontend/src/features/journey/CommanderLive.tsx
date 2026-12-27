@@ -88,7 +88,7 @@ export function CommanderLive({pilot,name}:{pilot:number;name:string}) {
       <div className="eqmc-actions">
         <button type="button" disabled={busy} onClick={()=>void change(true)}>{report.state==='offline'?'Create pairing code':'Replace link'}</button>
         {report.state!=='offline' && <button type="button" disabled={busy} onClick={()=>void change(false)}>Disconnect and clear</button>}
-        <a href="https://github.com/n00bgames/eve-quartermaster/releases/tag/v2.7.9" target="_blank" rel="noreferrer">Get the Windows beta</a>
+        <a href="https://github.com/n00bgames/eve-quartermaster/releases/tag/v2.7.10" target="_blank" rel="noreferrer">Get the Windows beta</a>
       </div>
       <p>Private to your account. Only the latest totals are kept for up to six hours, or 15 minutes after a final report. Detailed logs stay on your PC.</p>
     </div>}

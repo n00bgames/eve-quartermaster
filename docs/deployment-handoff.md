@@ -282,6 +282,10 @@ Apply migration `0120_pi_poco_tax` after `0119_pi_survey_size` and deploy matchi
 
 No migration or new dependency. Deploy matching backend/frontend and both workers with schema 0119, character queues, implants, credentials, and volumes preserved. Verify the prominent 14-point allocation card, exact per-attribute green-point targets, and the distinction between remapping points and unallocated SP. Android 2.7.7/build60 uses the existing signing certificate. No Discord re-registration is required.
 
+## Commander pilot names · v2.7.10
+
+Rebuild the web app, backend and workers together. The My Journey download opens the 2.7.10 release. Verify the Windows ZIP, pilot name preferences and original-name pairing. Local aliases and pronunciations stay in pilot-names.json on Windows. Schema 0120, Redis and ESI scopes are unchanged.
+
 ## Live combat · v2.7.9
 
 Deploy matching backend, frontend and workers. No schema change from 0120. Use the existing Redis service. The separate Windows beta targets the hosted HTTPS API and is distributed as an optional release asset. Pairing requires Navigation access and a linked pilot. Anonymous reads, pairing and uncredentialed uploads must be rejected. Confirm the five Commander routes in OpenAPI, the matching UI build, worker readiness and the private no-store responses. Existing ESI scopes are unchanged. Rolling back application images stops reporting and the temporary Redis keys expire automatically.

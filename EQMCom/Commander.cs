@@ -128,17 +128,17 @@ sealed class Commander : IDisposable
         current = null;
         if (Available) Try(() => voice!.Speak("", 3));
     }
-    public void Preview()
+    public void Preview(string callsign)
     {
         if (Available && Routed && !Muted && (current == null || Finished()))
-            Try(() => voice!.Speak("Commander ready. Kestrel Three, repeated hits.", 3));
+            Try(() => voice!.Speak($"Commander ready. {callsign}, repeated hits.", 19));
     }
     public void Repeat(Alert item)
     {
         if (!Available || !Routed || Muted || !item.Active || item.Pilot.Muted) return;
         if (current?.State == State.Critical && item.State != State.Critical && !Finished()) return;
         current = item;
-        Try(() => voice!.Speak(item.Words, 3));
+        Try(() => voice!.Speak(item.Words, 19));
     }
     private bool Finished()
     {
@@ -172,7 +172,7 @@ sealed class Commander : IDisposable
             var next = queue.Take(now, current != null);
             if (next == null) return;
             current = next;
-            voice.Speak(next.Words, 3); // asynchronous, purge interrupted speech
+            voice.Speak(next.Words, 19); // asynchronous, purge interrupted speech, plain text only
         });
     }
 

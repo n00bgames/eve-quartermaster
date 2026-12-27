@@ -1,5 +1,13 @@
 # EQM screenshot gallery
 
+## Commander pilot names · 2.7.10
+
+[Release notes](releases/v2.7.10.md) · [Synthetic capture details](../static/ss/v2.7.10/capture-receipt.json)
+
+![Replay board with the new EQM COM badge and Pilot names button](../static/ss/v2.7.10/commander.png)
+
+![Local display names and pronunciation settings for fictional pilots](../static/ss/v2.7.10/pilot-names.png)
+
 ## Live combat and Commander beta · 2.7.9
 
 Fictional pilot data. [Capture details](../static/ss/v2.7.9/capture-receipt.json) · [Release](releases/v2.7.9.md)

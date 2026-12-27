@@ -4,6 +4,11 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.7.10] - 2026-12-27
+
+- Set local callsigns and preview pronunciations in EQM Commander 0.1.0-beta.2. Replay alerts use the spoken name. The recorder and review show aliases beside the original EVE name, which still identifies your pilot for pairing.
+- Look for the EQM COM badge on the Windows app and tray icon. My Journey now links to the new beta. Android build 63 loads the same hosted service.
+
 ## [2.7.9] - 2026-12-26
 
 - Add optional live combat totals for a linked pilot in My Journey. One-time pairing, automatic expiry and owner-only controls keep sharing private.

@@ -44,6 +44,7 @@ partial class Board
         var window = new Window
         {
             Title = "EQM Commander  •  Session review",
+            Icon = this.Icon,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             Width = 860,
             Height = Math.Min(source.Length == 3 ? 900 : 740, SystemParameters.WorkArea.Height),
@@ -176,7 +177,7 @@ partial class Board
                 });
                 DockPanel.SetDock(load, Dock.Right);
                 row.Children.Add(load);
-                row.Children.Add(Text(report.Listener, 19, Brushes.White, true));
+                row.Children.Add(Text(Names.Label(report.Listener), 19, Brushes.White, true));
                 body.Children.Add(row);
                 if (check != null) body.Children.Add(Text(check.Describe(report.Listener), 14, ColorsByState[1]));
                 body.Children.Add(Text($"Source log   {report.Start:yyyy-MM-dd HH:mm:ss} – {report.Last:yyyy-MM-dd HH:mm:ss} UTC", 13, MutedText));

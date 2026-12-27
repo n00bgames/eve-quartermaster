@@ -1,0 +1,21 @@
+{
+  "version": "2.7.10",
+  "app": "EQM Commander 0.1.0-beta.2",
+  "captured_utc": "2026-12-27T01:03:21.5790774Z",
+  "source": "Release working tree based on 611b4177785eef80f258bc5762f8bc0561a09b59",
+  "method": "WPF RenderTargetBitmap from the extracted Windows release ZIP during verification.",
+  "data": "Fictional replay pilots and synthetic damage. No user settings loaded.",
+  "limitations": "Offline Windows rendering only. No game client or live combat.",
+  "files": [
+    {
+      "filename": "commander.png",
+      "bytes": 92303,
+      "sha256": "e715396f4634254281b2f205d584b31932cb4cc46f9c45f44601eee44c2aad86"
+    },
+    {
+      "filename": "pilot-names.png",
+      "bytes": 48237,
+      "sha256": "9430b1db5a3f7933ddfc0cb63d2bfb7bd7fcd2b01ca704ae63926d2533d17af0"
+    }
+  ]
+}

@@ -9,14 +9,15 @@ enum State { Monitoring, Attention, Critical, Unknown }
 record Sample(int Second, int Slot, Signal Kind, int Dealt = 0, int Received = 0);
 record Alert(int Second, Pilot Pilot, State State, string Reason)
 {
-    public string Words => $"{Pilot.Name}, {Reason.ToLowerInvariant()}.";
+    public string Words => $"{Pilot.SpokenName}, {Reason.ToLowerInvariant()}.";
     public bool Active => Pilot.Latest == this && State == Pilot.State;
 }
 
 sealed class Pilot(int slot, string name)
 {
     public readonly int Slot = slot;
-    public readonly string Name = name;
+    public string Name { get; internal set; } = name;
+    public string SpokenName { get; internal set; } = name;
     public bool Muted;
     public int LastSeen { get; private set; }
     public State State { get; private set; }
@@ -74,7 +75,7 @@ sealed class Replay
     public int Second { get; private set; }
     public readonly Pilot[] Pilots;
     public readonly List<Alert> Timeline = new();
-    private static readonly string[] Callsigns = {
+    internal static readonly string[] Callsigns = {
         "Kestrel Three", "Orchid Two", "Atlas One", "Vega Four", "Luna Five",
         "Echo Six", "Nova Seven", "Cobalt Eight", "Hawk Nine", "Delta Ten",
         "Falcon Eleven", "Iris Twelve", "Jade Thirteen", "Sol Fourteen", "Pike Fifteen",

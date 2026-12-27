@@ -5,6 +5,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Forms = System.Windows.Forms;
 
@@ -24,6 +25,8 @@ partial class Board : Window
     private readonly Stopwatch watch = new();
     private readonly Commander speaker = new();
     private readonly Forms.NotifyIcon? tray;
+    private readonly System.Drawing.Icon? trayIcon;
+    internal PilotNames Names { get; private set; } = new();
     private Replay replay = new(2);
     private double elapsed;
     private double speed = 1;
@@ -32,11 +35,17 @@ partial class Board : Window
     public Board(bool test = false)
     {
         InitializeComponent();
+        // WPF defaults to the small title-bar frame when displaying an ICO as an image.
+        Badge.Source = Icon is BitmapFrame { Decoder: { } decoder }
+            ? decoder.Frames.MaxBy(frame => frame.PixelWidth) : Icon;
         if (!test)
         {
+            Names = PilotNames.Load();
+            Names.Apply(replay);
+            trayIcon = CreateTrayIcon();
             tray = new Forms.NotifyIcon
             {
-                Icon = System.Drawing.SystemIcons.Application,
+                Icon = trayIcon,
                 Text = "EQM Commander • Offline replay",
                 Visible = true
             };
@@ -51,6 +60,7 @@ partial class Board : Window
         {
             timer.Stop();
             tray?.Dispose();
+            trayIcon?.Dispose();
             speaker.Stop();
             speaker.Dispose();
         };
@@ -62,6 +72,27 @@ partial class Board : Window
         Loaded += (_, _) => Draw();
         Track.SizeChanged += (_, _) => UpdateProgress();
         Draw();
+    }
+
+    internal static System.Drawing.Icon CreateTrayIcon()
+    {
+        using var stream = Application.GetResourceStream(new Uri("pack://application:,,,/EQMCom.ico")).Stream;
+        using var icon = new System.Drawing.Icon(stream, Forms.SystemInformation.SmallIconSize);
+        return (System.Drawing.Icon)icon.Clone();
+    }
+
+    private void EditPilotNames(object sender, RoutedEventArgs e)
+    {
+        Pause();
+        Draw();
+        var editor = new PilotNamesWindow(this, speaker) { Owner = this };
+        if (editor.ShowDialog() == true)
+        {
+            Names = editor.Saved!;
+            Names.Apply(replay);
+            rendered = eventCount = -1;
+            Draw();
+        }
     }
 
     private void Restore()
@@ -159,6 +190,7 @@ partial class Board : Window
         Pause();
         var old = replay;
         replay = new Replay(count);
+        Names.Apply(replay);
         foreach (var pilot in replay.Pilots.Take(old.Pilots.Length)) pilot.Muted = old.Pilots[pilot.Slot].Muted;
         elapsed = 0;
         rendered = -1;
@@ -195,7 +227,7 @@ partial class Board : Window
     }
     private void PreviewVoice(object sender, RoutedEventArgs e)
     {
-        speaker.Preview();
+        speaker.Preview(replay.Pilots[0].SpokenName);
         DrawAudio();
     }
     private Alert? LastActive => replay.Timeline.LastOrDefault(a => a.Active && a.State != State.Monitoring && !a.Pilot.Muted);

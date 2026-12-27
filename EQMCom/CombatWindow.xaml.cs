@@ -23,6 +23,7 @@ public partial class CombatWindow : Window
     internal CombatWindow(Board owner)
     {
         InitializeComponent();
+        Icon = owner.Icon;
         board = owner;
         Resources[typeof(Button)] = board.FindResource(typeof(Button));
         Location.Text = $"Automatic JSON saves include your pilot name and combat numbers. Folder   {Folder}";
@@ -164,7 +165,7 @@ public partial class CombatWindow : Window
     internal void ShowStats(Report report)
     {
         shown = report;
-        PilotName.Text = report.Listener;
+        PilotName.Text = board.Names.Label(report.Listener);
         Session.Text = $"Log started   {report.Start:yyyy-MM-dd HH:mm:ss} UTC";
         Dealt.Text = report.Dealt.ToString("N0");
         Taken.Text = report.Taken.ToString("N0");

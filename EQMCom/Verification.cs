@@ -108,6 +108,30 @@ static class Verification
             Check(new Replay(3).Timeline.Count == 0, "clean restart");
             Console.WriteLine("Replay and voice queue checks passed.");
             var board = new Board(true);
+            Check(board.Icon != null, "app icon");
+            using (var trayIcon = Board.CreateTrayIcon())
+                Check(trayIcon.Width >= 16 && trayIcon.Height >= 16, "tray icon");
+            var namePath = Path.Combine("obj", "recorder-test", Guid.NewGuid().ToString("N") + ".json");
+            var aliases = new PilotNames();
+            aliases.Set("Kestrel Three", true, "Lead One", "Leed One");
+            aliases.Set("Kestrel Three", false, "Scout", "");
+            aliases.Save(namePath);
+            var restored = PilotNames.Load(namePath);
+            var testReplay = new Replay(20);
+            testReplay.Advance(6);
+            restored.Apply(testReplay);
+            Check(testReplay.Pilots[0].Name == "Lead One" && testReplay.Timeline.Last().Words == "Leed One, repeated hits.", "pilot speech");
+            Check(restored.Label("KESTREL THREE") == "Scout  ·  KESTREL THREE" && captured.Listener == "Kestrel Three", "original identity");
+            restored.Set("Kestrel Three", true, "", "");
+            restored.Apply(testReplay);
+            Check(testReplay.Pilots[0].Name == "Kestrel Three", "clear callsign");
+            using (var speaker = new Commander())
+            {
+                var editor = new PilotNamesWindow(board, speaker);
+                Render(editor, "names", new Size(880,640));
+                editor.Close();
+            }
+            Console.WriteLine("Window and tray icons, callsign persistence and pronunciation checks passed.");
             var solo = new CombatWindow(board);
             solo.ShowStats(captured);
             solo.Status.Text = "Saved snapshot";
