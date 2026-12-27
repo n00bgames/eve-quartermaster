@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/n00bgames/eve-quartermaster"><img alt="Project" src="https://img.shields.io/badge/project-eve--quartermaster-e8b84d?style=for-the-badge"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.7.11-4fb3c7?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.7.12-4fb3c7?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-70c894?style=for-the-badge">
 </p>
 
@@ -29,7 +29,13 @@
 
 EVE Quartermaster is a containerized, database-first EVE Online quartermaster and alliance operations tool. It tracks characters, corporations, assets, blueprints, recipes, skills, standings/contact sync, wallet snapshots, permissions, audit events, and long-term analytics from EVE ESI plus imported SDE data.
 
-The current version is **v2.7.11**. [Release notes](docs/releases/v2.7.11-planner.md) · [Changelog](CHANGELOG.md) · [Android APK 2.7.11 / build 64](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.7.11/EQM.apk). Schema 0120 is unchanged. The fitting module remains in development.
+The current version is **v2.7.12**. [Release notes](docs/releases/v2.7.12.md) · [Changelog](CHANGELOG.md) · [Android APK 2.7.12 / build 65](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.7.12/EQM.apk). Schema 0122 adds saved Commander recordings and hauling details. The fitting module remains in development.
+
+### Manufacturing · Market purchases and job PDFs
+
+Paste multiple wallet transaction screenshots into **Manufacturing → Market purchases**. Review the recognized rows, check weighted average prices and add purchases to Build Inputs. Export TXT or PDF reports and download a PDF for a saved job or the latest 100 ledger entries. [Release notes](docs/releases/v2.7.12.md)
+
+![Synthetic purchase costs](static/ss/v2.7.12/import.png)
 
 ### Manufacturing · Blueprint calculator
 
@@ -37,9 +43,23 @@ Search the local SDE and choose up to five stations, personal hangars, corporati
 
 ![Blueprint calculator using synthetic inventory](static/ss/v2.7.11/planner/planner.png)
 
-[EQM Commander for Windows](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.7.10/EQMCom-0.1.0-beta.2-win-x64.zip) is **untested beta software**. Open **Pilot names** to choose local callsigns and preview pronunciations. EQM still pairs with the original character name. [Setup, privacy and build instructions](EQMCom/README.md) · [More screenshots](docs/screenshots.md)
+[EQM Commander for Windows](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.7.12/EQMCom-0.1.0-beta.3-win-x64.zip) is **untested beta software**. Open **Pilot names** to choose local callsigns and preview pronunciations. EQM still pairs with the original character name. [Setup, privacy and build instructions](EQMCom/README.md) · [More screenshots](docs/screenshots.md)
 
 ![Commander pilot names](static/ss/v2.7.10/pilot-names.png)
+
+### Commander · Combat history
+
+Compare damage contributions across your own linked characters, ships and systems in **My Journey**. [Setup and import guide](EQMCom/README.md#combat-history) · [Release notes](docs/releases/v2.7.12.md)
+
+![Combat history using synthetic recordings](static/ss/v2.7.12/commander/history.png)
+
+**Hauling** adds a trip log to Commander. Enable **Include hauling** when pairing or import a recording to compare jumps and undock-to-dock times in My Journey, even on runs with no combat. [Setup and timing rules](EQMCom/README.md#hauling)
+
+![Saved trip details in My Journey](static/ss/v2.7.12/commander/trips.png)
+
+![Hauling in the Windows recorder](static/ss/v2.7.12/commander/hauling.png)
+
+Choose how long a pairing code lasts and optionally remember a pilot on this PC for up to 30 days. [Preview pairing controls](static/ss/v2.7.12/commander/pairing.png) · [Mobile preview](static/ss/v2.7.12/commander/pairing-mobile.png)
 
 ![Private combat totals with synthetic pilot data](static/ss/v2.7.9/live-desktop.png)
 
@@ -1393,3 +1413,16 @@ Rank nearby eligible planets with `/eqm planets near:Dudreda resource:Base Metal
 ![EQMBot planet search - unreleased synthetic formatter preview](static/ss/v2.7.3/pi-resources/planets-desktop.png)
 
 [Behavior and operator steps](docs/releases/v2.7.3.md) · [API contract](docs/integrations-v1.md#detailed-pi-resource-lookups---272) · [Gallery and capture provenance](docs/screenshots.md#eqmbot-pi-resource-intelligence---272)
+
+
+### Faction warfare timer · 2.7.12
+
+Under **Characters → Faction warfare**, enter a pilot’s retirement time in UTC or find a retirement prompt in selected English Gamelogs. The [direct enlistment timer](docs/screenshots.md#faction-warfare-timer) shows both EVE and local time.
+
+![Direct enlistment countdown for a fictional character](static/ss/v2.7.12/fw/timer.png)
+
+### Start a timer from Commander · 2.7.12
+
+After retiring in EVE, click **FW retired** next to **Pilot names**, choose the pilot and select **Open timer in EQM**. Confirm with **Save timer** in your browser. The [countdown](docs/screenshots.md#commander-retirement-button) starts from the first click. You can adjust the time under **Characters → Faction warfare**.
+
+![Commander pilot picker and retirement time](static/ss/v2.7.12/fw-commander/dialog.png)

@@ -1,5 +1,14 @@
 # EQM screenshot gallery
 
+## Market purchases and job PDFs · 2.7.12
+
+These examples use fictional transactions and a sample manufacturing job. [Release notes](releases/v2.7.12.md) · [Capture details](../static/ss/v2.7.12/capture-receipt.json)
+
+![Review recognized transactions](../static/ss/v2.7.12/review.png)
+![Weighted item prices](../static/ss/v2.7.12/import.png)
+![Mobile purchase import](../static/ss/v2.7.12/mobile.png)
+![Saved manufacturing job PDF](../static/ss/v2.7.12/job.png)
+
 ## Blueprint calculator · 2.7.11
 
 Use **Manufacturing → Blueprint calculator** to choose up to five sources of packaged stock. The example uses synthetic inventory, ME 10 on the main job and ME 0 on components. [Release notes and assumptions](releases/v2.7.11-planner.md) · [Capture receipt](../static/ss/v2.7.11/planner/capture-receipt.json)
@@ -7,6 +16,24 @@ Use **Manufacturing → Blueprint calculator** to choose up to five sources of p
 ![Blueprint materials](../static/ss/v2.7.11/planner/planner.png)
 ![Multibuy export](../static/ss/v2.7.11/planner/multibuy.png)
 ![Mobile source selector](../static/ss/v2.7.11/planner/planner-mobile.png)
+
+## Hauling, combat history and pairing · 2.7.12
+
+These views show fictional pilots and synthetic recordings. [Capture details](../static/ss/v2.7.12/commander/capture-receipt.json) · [Release notes](releases/v2.7.12.md)
+
+![Hauling mode with three jumps and a timed trip in Commander](../static/ss/v2.7.12/commander/hauling.png)
+
+![Saved hauling statistics and trip details in EQM](../static/ss/v2.7.12/commander/trips.png)
+
+![Mobile view of the saved trip](../static/ss/v2.7.12/commander/trips-mobile.png)
+
+![Desktop damage comparison by system and a selected recording](../static/ss/v2.7.12/commander/history.png)
+
+![Mobile combat history with stacked damage and ship details](../static/ss/v2.7.12/commander/history-mobile.png)
+
+![Code lifetime and remembered PC controls](../static/ss/v2.7.12/commander/pairing.png)
+
+![Mobile pairing options](../static/ss/v2.7.12/commander/pairing-mobile.png)
 
 ## Commander pilot names · 2.7.10
 
@@ -1422,3 +1449,26 @@ Included in hotfix 2.5.3. Remapping now separates the fixed 17 Base Points from 
 ![Attribute remapping changes — synthetic demo](https://raw.githubusercontent.com/n00bgames/eve-quartermaster/main/static/ss/v2.5.3/attribute-remapper/attribute-remapper-active-accelerator-desktop.png)
 
 [Desktop/mobile capture provenance](../static/ss/v2.5.3/attribute-remapper/capture-receipt.json)
+
+
+## Faction warfare timer
+
+2.7.12 with a fictional pilot. [Capture details](../static/ss/v2.7.12/fw/capture-receipt.json) · [Release notes](releases/v2.7.12.md)
+
+![Estimated end of the 24-hour direct enlistment cooldown](../static/ss/v2.7.12/fw/timer.png)
+
+![Editing the retirement time on a mobile-width screen](../static/ss/v2.7.12/fw/mobile.png)
+
+## Commander retirement button
+
+2.7.12 with synthetic data. [Capture details](../static/ss/v2.7.12/fw-commander/capture-receipt.json) · [Release notes](releases/v2.7.12.md)
+
+![FW retired next to Pilot names on the Commander board](../static/ss/v2.7.12/fw-commander/board.png)
+
+![Choose the pilot in Commander](../static/ss/v2.7.12/fw-commander/dialog.png)
+
+![Review the pilot and time in EQM](../static/ss/v2.7.12/fw-commander/confirm.png)
+
+![Countdown in EQM after saving](../static/ss/v2.7.12/fw-commander/saved.png)
+
+![Review the timer on a mobile-width screen](../static/ss/v2.7.12/fw-commander/mobile-confirm.png)

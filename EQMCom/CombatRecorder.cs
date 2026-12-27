@@ -16,6 +16,8 @@ internal sealed class CombatRecorder
         bool IncludesEarlierRows, string State, bool IncompleteLastLine, Report Pilot)
     {
         public string DpsBasis => "Outgoing damage / inclusive first-to-last damage seconds. Includes pauses. Unknown for one second.";
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public HaulReport? Hauling { get; init; }
     }
     private readonly string path;
     private readonly FileId identity;
@@ -27,6 +29,8 @@ internal sealed class CombatRecorder
     private readonly DateTimeOffset started = DateTimeOffset.UtcNow;
     private readonly bool includeHistory;
     private Report.CombatLog? log;
+    private readonly HaulLog? travel;
+    private int EventCount => log!.Count + (travel?.Count ?? 0);
     private bool skipPartial;
     private long offset;
     private int lineNumber;
@@ -65,8 +69,9 @@ internal sealed class CombatRecorder
         return Report.Parse(string.Join("\n", lines));
     }
 
-    public CombatRecorder(string source, Report expected, bool earlier, string directory)
+    public CombatRecorder(string source, Report expected, bool earlier, string directory, bool hauling = false)
     {
+        if (hauling) travel = new HaulLog();
         path = source;
         includeHistory = earlier;
         using var file = Open();
@@ -119,7 +124,7 @@ internal sealed class CombatRecorder
                     if (lineNumber == 5)
                     {
                         var pilot = Report.Parse(header.ToString());
-                        log = new Report.CombatLog(pilot.Listener, pilot.Start);
+                        log = new Report.CombatLog(pilot.Listener, pilot.Start, travel);
                     }
                 }
                 else if (collect && !skipPartial) log!.Append(pending.ToString(), lineNumber);
@@ -136,12 +141,13 @@ internal sealed class CombatRecorder
         file.ReadExactly(anchor);
     }
 
-    public Recording Poll(bool stop = false)
+    public Recording Poll(bool stop = false, HaulEvent? marker = null)
     {
         using var file = Open();
         if (Id(file) != identity) throw new InvalidDataException("The log was replaced. Select the new session manually.");
         if (file.Length != offset || stop) ReadThrough(file, file.Length, true);
-        if (stop || persisted != log!.Count) Save(stop ? "Stopped" : "Recording");
+        if (marker != null) travel?.Add(marker);
+        if (stop || persisted != EventCount) Save(stop ? "Stopped" : "Recording");
         return LastSaved!;
     }
 
@@ -149,7 +155,8 @@ internal sealed class CombatRecorder
 
     private void Save(string state)
     {
-        var result = new Recording(Schema, started, DateTimeOffset.UtcNow, includeHistory, state, Partial, Snapshot());
+        var result = new Recording(Schema, started, DateTimeOffset.UtcNow, includeHistory, state, Partial, Snapshot())
+            { Hauling = travel?.Snapshot() };
         var temp = Output + ".tmp";
         using (var file = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
         {
@@ -158,7 +165,7 @@ internal sealed class CombatRecorder
         }
         File.Move(temp, Output, LastSaved != null);
         LastSaved = result;
-        persisted = log!.Count;
+        persisted = EventCount;
     }
 
     internal static Recording ReadRecording(string saved)
@@ -168,6 +175,7 @@ internal sealed class CombatRecorder
         if (result?.Schema != Schema || result.Pilot?.Damage == null || result.Pilot.Other == null
             || string.IsNullOrWhiteSpace(result.Pilot.Listener))
             throw new InvalidDataException("Select a saved solo combat recording.");
+        result.Hauling?.Validate();
         return result;
     }
 }

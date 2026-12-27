@@ -98,7 +98,7 @@ sealed record Report(string Listener, DateTimeOffset Start, DateTimeOffset Last,
         return accumulator.Snapshot();
     }
 
-    internal sealed class CombatLog(string listener, DateTimeOffset session)
+    internal sealed class CombatLog(string listener, DateTimeOffset session, HaulLog? travel = null)
     {
         private DateTimeOffset last;
         private readonly List<OtherCombat> unknown = new();
@@ -112,7 +112,11 @@ sealed record Report(string Listener, DateTimeOffset Start, DateTimeOffset Last,
             var at = Utc(entry.Groups[1].Value);
             if (at < session) return;
             if (at > last) last = at;
-            if (!entry.Groups[2].Value.Equals("combat", StringComparison.OrdinalIgnoreCase)) return;
+            if (!entry.Groups[2].Value.Equals("combat", StringComparison.OrdinalIgnoreCase))
+            {
+                travel?.Append(at, number, entry.Groups[2].Value, Tags.Replace(entry.Groups[3].Value, " "));
+                return;
+            }
             string line = Tags.Replace(entry.Groups[3].Value, " ");
             var hit = Hit.Match(line);
             if (!hit.Success || !int.TryParse(hit.Groups[1].Value, NumberStyles.AllowThousands,

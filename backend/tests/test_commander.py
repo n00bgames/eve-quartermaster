@@ -103,3 +103,74 @@ def test_expiry_and_replacement(live):
     token = link(e)
     e.clock += api.LIVE_SECONDS + 1
     assert push(e,token).status_code == 401
+
+
+def remember(e, days=7):
+    p=e.client.post(e.path+f"/pair?code_minutes=60&remember_days={days}&archive=true")
+    assert p.json()["expires_at"]==api.iso(e.clock+3600)
+    e.clock+=1800
+    headers={"Authorization":"Bearer "+p.json()["code"],"X-EQM-Device":"1"}
+    params=dict(headers=headers,json={"listener":e.pilot.name})
+    r=e.client.post("/api/commander/exchange",**params)
+    assert r.status_code==200 and r.json()["device_expires_at"]==api.iso(e.clock+days*86400)
+    assert e.client.post("/api/commander/exchange",**params).status_code==401
+    return {"Authorization":"Bearer "+r.json()["device_token"]},{"Authorization":"Bearer "+r.json()["token"]}
+
+
+def resume(e, device, name=None):
+    return e.client.post("/api/commander/resume",headers=device,json={"listener":name or e.pilot.name})
+
+
+def test_device_link(live):
+    e=live
+    device,token=remember(e)
+    end=e.clock+7*86400
+    assert push(e,device).status_code==401
+    assert resume(e,token).status_code==401
+    assert resume(e,device,"Other pilot").status_code==403
+    assert push(e,token,finished=True).status_code==200
+    e.clock+=901
+    status=e.client.get(e.path).json()
+    assert status=={"state":"remembered","archive":True,"device_expires_at":api.iso(end)}
+    result=resume(e,device).json()
+    assert result["archive"] and "device_token" not in result
+    fresh={"Authorization":"Bearer "+result["token"]}
+    assert push(e,fresh,sequence=1).status_code==200
+    assert resume(e,device).status_code==200
+    assert push(e,fresh).status_code==401
+    assert e.client.get(e.path).json()["sample"] is None
+    e.clock=end-10
+    assert resume(e,device).json()["expires_at"]==api.iso(end)
+    e.clock=end
+    assert resume(e,device).status_code==401
+    assert e.client.get(e.path).json()=={"state":"offline"}
+
+
+def test_device_revocation(live):
+    e=live
+    for query in ("remember_days=365","code_minutes=1440","remember_days=-1"):
+        assert e.client.post(e.path+"/pair?"+query).status_code==422
+    device,token=remember(e,30)
+    assert e.client.delete(e.path).status_code==200
+    assert resume(e,device).status_code==push(e,token).status_code==401
+    device,token=remember(e,1)
+    pair(e)
+    assert resume(e,device).status_code==401
+    device,_=remember(e)
+    e.current[0].auth_version+=1
+    e.db.commit()
+    assert resume(e,device).status_code==401
+    device,_=remember(e)
+    e.pilot.owner_user_id=e.users["other"].id
+    e.db.commit()
+    assert resume(e,device).status_code==404
+
+
+def test_one_recording_default_and_older_clients(live):
+    e=live
+    for query,header in (("",{"X-EQM-Device":"1"}),("?remember_days=30",{})):
+        r=e.client.post(e.path+"/pair"+query)
+        h={"Authorization":"Bearer "+r.json()["code"],**header}
+        exchange=e.client.post("/api/commander/exchange",json={"listener":e.pilot.name},headers=h)
+        assert exchange.status_code==200 and "device_token" not in exchange.json()
+        assert "device_expires_at" not in e.client.get(e.path).json()

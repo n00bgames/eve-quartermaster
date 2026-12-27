@@ -14,6 +14,7 @@ export type ManufacturingLineItem = {
   category: string;
   item_type_id?: number | null;
   item_name: string;
+  exact_name?: boolean;
   type_name?: string | null;
   quantity: number;
   unit_price?: number | null;

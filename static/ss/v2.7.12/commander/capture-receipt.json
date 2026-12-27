@@ -1,0 +1,46 @@
+{
+  "captured_utc": "2026-12-27T10:20:41.4236410Z",
+  "version": "2.7.10 development capture, retargeted to 2.7.12",
+  "source": "765ba2deaf6047f1f17377862059278795a2949a",
+  "status": "Uncommitted development changes",
+  "method": "Edge headless Playwright running actual CommanderLive and CombatHistory via Vite, isolated FastAPI router, PostgreSQL 16, Redis 7. Desktop and 390 px mobile. Hauling is a WPF render of the public Windows Commander recorder using --verify with generated log events.",
+  "data": "Synthetic training account and pilots, simulated damage and hauling trips, ESI visit and ship records. No live credentials or game data.",
+  "limitations": "Isolated panel preview with synthetic sign-in. No live ESI, EVE or physical Android test.",
+  "files": [
+    {
+      "filename": "history.png",
+      "bytes": 79751,
+      "sha256": "c4c9f62c149843dc727e49a5a9cdbc32b1a7d72d45019087226aeeb369fc9e7e"
+    },
+    {
+      "filename": "history-mobile.png",
+      "bytes": 81683,
+      "sha256": "60b8c544a0efcf3b2f98ae38929aad3b816d5662d659c213edb002a2a2e86414"
+    },
+    {
+      "filename": "pairing.png",
+      "bytes": 37178,
+      "sha256": "4ac551eec624c0465bdf93e900b743a42acf7c376ed8badf55cb7c4ce446523b"
+    },
+    {
+      "filename": "pairing-mobile.png",
+      "bytes": 36135,
+      "sha256": "8d4ca037848fe4e239cb595574e15cc7dfe216740c8d8539d889a8d4e5c7d2d1"
+    },
+    {
+      "filename": "hauling.png",
+      "bytes": 113445,
+      "sha256": "c898887bbdf82d87b884cbe9837fbb01a08752128da83ec0078c1e4787dd9089"
+    },
+    {
+      "filename": "trips.png",
+      "bytes": 64273,
+      "sha256": "ce00950bcb45e77ab55ba13088959c8e7eb020b458efb16c25b4463825c05124"
+    },
+    {
+      "filename": "trips-mobile.png",
+      "bytes": 68080,
+      "sha256": "5d92a39e3a47c1568ab11b75d6e11940d9ccd69edbf17e1f0bcdc033f57f27c6"
+    }
+  ]
+}

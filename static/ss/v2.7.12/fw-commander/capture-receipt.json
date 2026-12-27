@@ -1,0 +1,36 @@
+{
+  "version": "2.7.11 working tree for 2.7.12 (unreleased), Commander 0.1.0-beta.2 development build",
+  "source": "46b4465e72be4f07f4a8f92b0acb0bfe4b468204",
+  "status": "Uncommitted development changes",
+  "captured_utc": "2026-12-27T15:46:47.827867+00:00",
+  "method": "Public Commander WPF --verify renders at 96 DPI. EQM production frontend build with mocked API responses in headless Edge using Playwright. Component screenshots at 1420 and 390 px viewport widths.",
+  "data": "Fictional pilots, simulated account and roster, fixed January 2027 UTC clock and Central time zone.",
+  "limitations": "Synthetic Windows and browser tests. No live EVE session, production account, SSO provider or physical phone.",
+  "files": [
+    {
+      "filename": "board.png",
+      "bytes": 93463,
+      "sha256": "65118d814e6f14cb40da95a91577d211a35d38fa873e3163b38a024770f9e1e5"
+    },
+    {
+      "filename": "dialog.png",
+      "bytes": 20670,
+      "sha256": "00117d25f5de0ad4c80620f5350c5f9787a3f3ff94ab97290820e3e358cecc75"
+    },
+    {
+      "filename": "confirm.png",
+      "bytes": 25990,
+      "sha256": "e6f5febd709f55a012db4c972a07a67323f5903542b822fcc793885607a10452"
+    },
+    {
+      "filename": "saved.png",
+      "bytes": 40277,
+      "sha256": "c48158582ddb4e7ebb4282587a2d00e66df0753d1f7005c0efea117c08f52592"
+    },
+    {
+      "filename": "mobile-confirm.png",
+      "bytes": 25748,
+      "sha256": "834f3352b20a67f0684a3f9d1ca703dfa37093ba7ee0853a96e21339452e8770"
+    }
+  ]
+}

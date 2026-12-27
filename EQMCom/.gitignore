@@ -11,6 +11,8 @@
 !CombatWindow.xaml.cs
 !Commander.cs
 !LiveCombat.cs
+!RememberedLinks.cs
+!Hauling.cs
 !Mining.cs
 !MiningWindow.xaml
 !MiningWindow.xaml.cs
@@ -21,3 +23,4 @@
 !EQMCom.ico
 !PilotNames.cs
 !PilotNamesWindow.cs
+!FwTimerWindow.cs

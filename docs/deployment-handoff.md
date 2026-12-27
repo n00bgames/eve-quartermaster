@@ -293,3 +293,7 @@ Deploy matching backend, frontend and workers. No schema change from 0120. Use t
 ## Blueprint calculator · v2.7.11
 
 Rebuild the frontend, API and workers. Use the existing SDE and asset sync. Schema 0120 is unchanged. Verify the manufacturing search and stock routes reject anonymous requests. Check a personal hangar and a nested corporation container with a permitted account. No additional ESI scopes are needed.
+
+## Commander history, direct enlistment timers and manufacturing reports · v2.7.12
+
+Back up the database before updating. Apply 0121_combat_history and 0122_commander_hauling in order. Rebuild the API, frontend and both workers together. Preserve existing volumes and queues. Verify anonymous rejection on recording and PDF endpoints. Rolling back the application can retain the additive schema. Downgrading 0121 drops saved recordings.

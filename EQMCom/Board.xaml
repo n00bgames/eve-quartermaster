@@ -63,6 +63,7 @@
   <DockPanel Grid.Row="2" Margin="0,0,0,10">
    <TextBlock Text="PILOT STATUS" Style="{StaticResource Label}"/>
    <Button Content="Pilot names" Click="EditPilotNames" Padding="12,5" Margin="12,0,0,0" FontSize="13"/>
+   <Button Content="FW retired" Click="OpenFwTimer" Padding="12,5" Margin="8,0,0,0" FontSize="13" ToolTip="After retiring in EVE, start a 24-hour timer in EQM"/>
    <TextBlock x:Name="Summary" HorizontalAlignment="Right" Style="{StaticResource Label}"/>
   </DockPanel>
   <Grid Grid.Row="3">

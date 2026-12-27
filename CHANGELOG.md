@@ -4,6 +4,13 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.7.12] - 2026-12-27
+
+- Start a 24-hour direct enlistment timer from Commander or Characters. Confirm the pilot and save the timer in this browser.
+- Review market screenshots, calculate weighted unit costs, transfer purchases to Build Inputs and export manufacturing PDFs.
+- Commander 0.1.0-beta.3 adds optional combat history, hauling reports and remembered pilot pairings.
+- Android build 65. Apply migrations 0121 and 0122. [Release notes and screenshots](docs/releases/v2.7.12.md).
+
 ## [2.7.11] - 2026-12-27
 
 - Plan manufacturing from the local SDE, with per-blueprint material efficiency, component build order and build, buy or exclude controls.

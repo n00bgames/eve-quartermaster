@@ -10,7 +10,7 @@ namespace EQMCom;
 // A point-in-time comparison. No handle is retained between checks.
 record ClientCheck(string[] Names, string? Profile, string PreviewStatus)
 {
-    public static ClientCheck Snapshot()
+    internal static string[] PilotNames()
     {
         var names = new List<string>();
         foreach (var process in Process.GetProcessesByName("exefile"))
@@ -27,10 +27,16 @@ record ClientCheck(string[] Names, string? Profile, string PreviewStatus)
                 catch (System.ComponentModel.Win32Exception) { }
             }
         }
+        return names.ToArray();
+    }
+
+    public static ClientCheck Snapshot()
+    {
+        var names = PilotNames();
         var previews = Process.GetProcessesByName("EVE-X-Preview");
         try
         {
-            ClientCheck Missing(string reason) => new(names.ToArray(), null, reason);
+            ClientCheck Missing(string reason) => new(names, null, reason);
             if (previews.Length == 0) return Missing("EVE-X-Preview offline");
             if (previews.Length != 1) return Missing("Multiple preview instances");
             var exe = previews[0].MainModule?.FileName;
@@ -42,9 +48,9 @@ record ClientCheck(string[] Names, string? Profile, string PreviewStatus)
             var last = root.GetProperty("global_Settings").GetProperty("LastUsedProfile").GetString();
             var profile = root.GetProperty("_Profiles").GetProperty(last!).GetProperty("Hotkeys");
             if (profile.ValueKind != JsonValueKind.Array) return Missing("Unsupported profile");
-            return new(names.ToArray(), profile.GetRawText(), "EVE-X last saved profile");
+            return new(names, profile.GetRawText(), "EVE-X last saved profile");
         }
-        catch (Exception) { return new(names.ToArray(), null, "Profile unavailable"); }
+        catch (Exception) { return new(names, null, "Profile unavailable"); }
         finally { foreach (var p in previews) p.Dispose(); }
     }
 

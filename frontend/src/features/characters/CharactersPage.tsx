@@ -1,3 +1,4 @@
+import { FwCooldown } from "./FactionTimer";
 import {EveItemName} from "../clientLinks/EveClientLinks";
 import { Activity, Boxes, ClipboardList, GraduationCap, PackagePlus, ScrollText, ShoppingCart, WalletCards } from "lucide-react";
 import { useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
@@ -260,6 +261,7 @@ export function CharactersPage({
                   </div>
                 </div>
               </div>
+              <FwCooldown key={currentUser.id + "-" + dossier.character.id} userId={currentUser.id} pilotId={dossier.character.character_id ?? dossier.character.id} pilot={dossier.character.name} />
               <div className="character-summary-grid">
                 <Metric icon={<GraduationCap size={18} />} label="Skill points" value={summary.total_skill_points} />
                 <Metric icon={<Activity size={18} />} label="Queue" value={summary.queue_count} />

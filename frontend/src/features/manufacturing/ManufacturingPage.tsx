@@ -1,6 +1,8 @@
 import { CheckCircle2, ClipboardList, Copy, Play, Plus, RefreshCw, Save, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 
+import { MarketPurchases } from "./PurchaseImporter";
+import { ReportDownload } from "../localScan/ReportDownload";
 import { BuildPlanner } from "./BlueprintCalculator";
 import { formatMarketIsk } from "../../lib/market";
 import type { ManufacturingActivityFlag, ManufacturingAppraisal, ManufacturingCategory, ManufacturingJob, ManufacturingJobStatus, ManufacturingLineItem, ManufacturingOutputDisposition, ManufacturingPayload } from "../../types/manufacturing";
@@ -328,6 +330,7 @@ function JobLedger({ jobs, selectedId, now, onSelect, onDuplicate, duplicateDisa
         <small>{jobCountdownText(job, now)}</small>
       </button>
       <div className="manufacturing-ledger-actions">
+        <ReportDownload path={"/manufacturing/jobs/pdf?job_id=" + job.id} label="Job PDF" className="manufacturing-pdf" filename={"eqm-job-" + job.id + ".pdf"}/>
         {(job.status === "draft" || job.status === "completed") && <button type="button" className="compact-icon-button" onClick={() => onDuplicate(job)} disabled={duplicateDisabled} aria-label="Duplicate as draft" title={`Duplicate ${job.name} as draft`}><Copy size={15} /></button>}
         {job.status === "draft" && <button type="button" className="manufacturing-start-button" onClick={() => onStart(job)} title="Start job now"><Play size={14} /> Start Job</button>}
         {job.status === "running" && <button type="button" className="compact-icon-button" onClick={() => onSetStatus(job, "completed")} title="Mark completed"><CheckCircle2 size={15} /></button>}
@@ -476,6 +479,10 @@ export function ManufacturingPage({ api, formatDateTime }: ManufacturingPageProp
 
   async function saveJob(event: FormEvent) {
     event.preventDefault();
+    if (lines.filter(line => line.item_name.trim() && Number(line.quantity) > 0).length > 250) {
+      setError("The ledger accepts up to 250 input rows. Split this build before saving.");
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -608,10 +615,16 @@ export function ManufacturingPage({ api, formatDateTime }: ManufacturingPageProp
     {error && <div className="mini-alert">{error}</div>}
 
     <BuildPlanner api={api} />
+    <MarketPurchases lines={lines} busy={busy || pricing} onApply={next => {
+      setLines(next);
+      setAppraisal(null);
+      setError(null);
+    }} />
 
     <div className="manufacturing-layout">
       <aside className="panel manufacturing-ledger">
         <h4>Ledger</h4>
+        {jobs.length > 0 && <ReportDownload path="/manufacturing/jobs/pdf" label="Ledger PDF (latest 100)" className="manufacturing-pdf" filename="eqm-job-ledger.pdf"/>}
         <JobLedger jobs={jobs} selectedId={selectedJob?.id} now={now} onSelect={loadJob} onDuplicate={(job) => loadJob(job, true)} duplicateDisabled={busy || pricing || outputPricing || outcomeSaving || facilitySaving} onDelete={(job) => void deleteJob(job)} onStart={(job) => void startJob(job)} onSetStatus={(job, status) => void setJobStatus(job, status)} formatDateTime={formatDateTime} />
       </aside>
 

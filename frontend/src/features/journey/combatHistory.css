@@ -1,0 +1,53 @@
+.eqmc-live .eqmc-opt{display:flex;align-items:center;gap:8px;margin-top:16px}
+.eqmc-live .eqmc-opt input{width:auto;margin:0}
+.combat-history .combat-import,.combat-history .combat-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.combat-history .combat-import{margin-left:auto;position:relative;border-radius:6px;color:#09272c;background:#78e4d6;font-weight:650;padding:8px 12px;cursor:pointer}
+.combat-history .combat-import input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.combat-history .combat-import:focus-within{outline:2px solid white}
+.combat-history .combat-tools{align-items:flex-end;margin:14px 0}
+.combat-history .combat-tools label{display:grid;gap:4px;flex:1;min-width:140px;color:#b2c7d9;font-size:13px}
+.combat-history .combat-tools :is(input,select){width:100%;min-width:0;box-sizing:border-box}
+.combat-history .combat-scroll{overflow:auto;max-height:370px}
+.combat-history table{width:100%;white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums;border-collapse:collapse}
+.combat-history :is(th,td){padding:9px;text-align:left;border-bottom:1px solid #294255}
+.combat-history th{color:#abc1d2;background:#112233;position:sticky;top:0;z-index:1}
+.combat-history td small{display:block;color:#a5bcd2;font-size:12px}
+.combat-history td button{padding:0;border:none;background:none;text-decoration:underline;color:#83ede0}
+.combat-history tr[aria-selected=true]{background:#153d46}
+.combat-history h4{font-size:15px;margin:16px 0 10px;color:#f3f9ff}
+.combat-history .combat-detail{margin-top:18px;border-top:1px solid #416175}
+.combat-history .combat-remove{color:#ffb6a6}
+.combat-history progress{accent-color:#79e1d1;width:84px;height:9px;vertical-align:middle;margin-right:5px}
+@media(max-width:720px){
+  .combat-history .combat-scroll.legs{max-height:640px}
+  .combat-history .combat-tools:has(select) strong{width:100%}
+  .combat-history .legs td:first-child{grid-column:1/-1}
+  .combat-history .legs td:first-child:before{content:"UTC"}
+  .combat-history .legs td:nth-child(2):before{content:"Event"}
+  .combat-history .legs td:nth-child(3):before{content:"Route"}
+  .combat-history .legs td:nth-child(4):before{content:"Leg time"}
+  .combat-history .combat-scroll :is(table,tbody){display:block;width:100%;min-width:0;white-space:normal}
+  .combat-history .combat-scroll thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+  .combat-history .combat-scroll tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid #385666;padding:6px 0}
+  .combat-history .combat-scroll td{display:block;overflow-wrap:anywhere;border:none;padding:4px 6px}
+  .combat-history .combat-scroll td:before{display:block;color:#a5bcd2;font-size:11px}
+  .combat-history :is(.segments,.hits,.sessions) td:first-child{grid-column:1/-1}
+  .combat-history .sessions td:nth-child(2),.combat-history .segments td:nth-child(2),.combat-history .hits td:nth-child(4),.combat-history .contributions td:nth-child(2){grid-column:span 2}
+  .combat-history :is(.segments,.sessions) td:nth-child(4):before{content:"Dealt"}
+  .combat-history :is(.segments,.sessions) td:nth-child(5):before{content:"Taken"}
+  .combat-history :is(.segments,.sessions) td:nth-child(6):before{content:"DPS"}
+  .combat-history .sessions td:nth-child(2):before,.combat-history .segments td:first-child:before,.combat-history .hits td:first-child:before{content:"UTC"}
+  .combat-history .sessions td:nth-child(3):before{content:"Operation"}
+  .combat-history .segments td:nth-child(2):before,.combat-history .hits td:nth-child(4):before{content:"System"}
+  .combat-history .segments td:nth-child(3):before,.combat-history .hits td:nth-child(5):before{content:"Ship type"}
+  .combat-history .segments td:nth-child(4):before{content:"Hits"}
+  .combat-history .segments td:nth-child(5):before,.combat-history .contributions td:nth-child(3):before{content:"Dealt"}
+  .combat-history .segments td:nth-child(6):before,.combat-history .contributions td:nth-child(4):before{content:"Taken"}
+  .combat-history .segments td:nth-child(7):before,.combat-history .contributions td:nth-child(6):before{content:"DPS"}
+  .combat-history .contributions td:nth-child(2):before{content:"Damage share"}
+  .combat-history .contributions td:nth-child(5):before{content:"Span"}
+  .combat-history .hits td:nth-child(3){grid-column:span 2}
+  .combat-history progress{max-width:50%}
+}
+.combat-history summary,.combat-history [role=status]{color:#83ede0;cursor:pointer;margin:12px 0}
+@media(max-width:620px){.combat-history .combat-import{margin-left:0}.combat-history .eqmc-line strong{width:100%}.combat-history .combat-tools label{min-width:125px}.combat-history .combat-scroll{max-width:100%}}

@@ -5,14 +5,14 @@ from decimal import Decimal
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.auth import get_current_user
 from app.db.session import get_db
 from app.models import EveType, ManufacturingJob, ManufacturingJobItem, User
 from app.services.market import DEFAULT_HUB_KEYS, appraise_market
-from app.services import build_planner
+from app.services import build_planner, manufacturing_pdf
 from app.services.permissions import can_view_section
 
 router = APIRouter(prefix="/manufacturing", tags=["manufacturing"])
@@ -222,6 +222,23 @@ def list_manufacturing_jobs(_: User = Depends(require_manufacturing), db: Sessio
     return {"categories": MANUFACTURING_CATEGORIES, "jobs": [serialize_job(job) for job in jobs]}
 
 
+@router.post("/purchases/pdf")
+def export_purchases(data: manufacturing_pdf.Purchases, _: User = Depends(require_manufacturing)):
+    return manufacturing_pdf.purchase_pdf(data)
+
+
+@router.get("/jobs/pdf")
+def export_jobs(job_id: int | None = None, _: User = Depends(require_manufacturing), db: Session = Depends(get_db)):
+    query = job_query()
+    if job_id is not None:
+        query = query.where(ManufacturingJob.id == job_id)
+    jobs = db.scalars(query.order_by(ManufacturingJob.created_at.desc(), ManufacturingJob.id.desc()).limit(100)).all()
+    if not jobs:
+        raise HTTPException(404, "No matching manufacturing jobs.")
+    return manufacturing_pdf.job_pdf([serialize_job(job) for job in jobs],
+                                     {row["key"]: row["label"] for row in MANUFACTURING_CATEGORIES})
+
+
 @router.post("/jobs")
 def create_manufacturing_job(payload: dict[str, Any], current_user: User = Depends(require_manufacturing), db: Session = Depends(get_db)) -> dict[str, Any]:
     name = str(payload.get("name") or "").strip()
@@ -271,7 +288,11 @@ def create_manufacturing_job(payload: dict[str, Any], current_user: User = Depen
         quantity = as_float(raw.get("quantity")) or 0
         if quantity <= 0:
             continue
-        item_type = resolve_type(db, item_name, raw.get("item_type_id"))
+        # Preserve reviewed wallet names. A fuzzy match could silently book a different item.
+        if raw.get("exact_name"):
+            item_type = db.scalar(select(EveType).where(func.lower(EveType.name) == item_name.lower()).limit(1))
+        else:
+            item_type = resolve_type(db, item_name, raw.get("item_type_id"))
         db.add(ManufacturingJobItem(
             job=job,
             category=category,

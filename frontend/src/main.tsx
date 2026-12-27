@@ -57,6 +57,8 @@ import { JumpFreighterPlanner } from "./features/navigation/JumpFreighterPlanner
 import { Roster } from "./features/characters/Roster";
 import { CharacterSkills } from "./features/characters/CharacterSkills";
 import { CharacterHoverName as CharacterHoverNameBase, type CharacterHoverNameProps } from "./features/characters/CharacterHoverName";
+import { receiveCommander } from "./features/characters/fwCommander";
+import { FwHandoff } from "./features/characters/FwHandoff";
 import { CharactersPage } from "./features/characters/CharactersPage";
 import { JumpClonesPage } from "./features/characters/JumpClonesPage";
 import { MainCharacterSettings } from "./features/profile/MainCharacterSettings";
@@ -311,6 +313,7 @@ function App() {
 
   const [authReady, setAuthReady] = useState(false);
 
+  const [fwRequest, setFwRequest] = useState(receiveCommander);
   const [locationHash, setLocationHash] = useState(window.location.hash);
 
   const [permissions, setPermissions] = useState<Record<string, boolean>>({ overview: true, profile: true });
@@ -420,6 +423,7 @@ function App() {
       localStorage.removeItem("eq_access_token");
 
       setUser(null);
+      setFwRequest("");
       quartermasterOnly.current = false;
       utilityOnly.current = false;
 
@@ -525,6 +529,7 @@ function App() {
 
     function syncLocationHash() {
 
+      if (window.location.hash.startsWith("#fw-retire?")) setFwRequest(receiveCommander());
       setLocationHash(window.location.hash);
 
     }
@@ -870,6 +875,8 @@ function App() {
         {error && <div className="alert">{error}</div>}
 
         {notice && <div className="notice">{notice}</div>}
+        {fwRequest && <FwHandoff key={user.id + fwRequest} api={api} hash={fwRequest} userId={user.id}
+          allowed={canView("characters")} dismiss={() => setFwRequest("")}/>}
         <StructureTimerBanner api={api} onOpenEvent={id=>{window.location.hash=`events/${id}`;setActiveTab("calendar_events");}}/>
         {justLinkedCharacter && <MainCharacterSettings api={api} linkedCharacterId={justLinkedCharacter}/>}
 

@@ -27,6 +27,12 @@ static class Verification
                 """);
             Check(report.Dealt == 2000 && report.Taken == 123 && report.Dps == 500 && report.Unclassified == 1, "log stats");
             var captured = TestCombatRecorder();
+            RememberedLinks.Verify();
+            var retired = DateTimeOffset.FromUnixTimeMilliseconds(1800000000000);
+            Check(FwTimerWindow.TimerLink("  Test O'Neil & Co  ", retired) ==
+                "https://eqm.easyduneadmin.app/#fw-retire?pilot=Test%20O%27Neil%20%26%20Co&at=1800000000000", "FW link encoding");
+            try { FwTimerWindow.TimerLink(" ", retired); throw new InvalidOperationException("Blank FW pilot"); }
+            catch (ArgumentException) { }
             var boundary = report.Start.AddSeconds(6);
             var hunt = report.During(report.Start, boundary);
             var mission = report.During(boundary, report.Last.AddSeconds(1));
@@ -129,6 +135,9 @@ static class Verification
             {
                 var editor = new PilotNamesWindow(board, speaker);
                 Render(editor, "names", new Size(880,640));
+                var fw = new FwTimerWindow(board, ["Ember Vale"], retired);
+                Render(fw, "fw", new Size(484, 350));
+                fw.Close();
                 editor.Close();
             }
             Console.WriteLine("Window and tray icons, callsign persistence and pronunciation checks passed.");
@@ -139,6 +148,14 @@ static class Verification
             solo.Location.Text = "Local recordings   /   Recordings";
             solo.Review.IsEnabled = true;
             Render(solo, "solo", new Size(804, 676));
+            var haul = TestHauling();
+            solo.Mode.SelectedIndex = 1;
+            solo.ShowStats(haul.Pilot);
+            solo.ShowTravel(haul.Hauling);
+            solo.LinkStatus.Text = "Offline review";
+            Check(solo.HaulPanel.Visibility == Visibility.Visible && solo.JumpCount.Text == "3" &&
+                  solo.TravelTime.Text == "00:04:30" && solo.TravelRows.Items.Count == 5, "hauling panel");
+            Render(solo, "hauling", new Size(844, 1020));
             solo.Close();
             var one = board.CreateReview([captured], test: true);
             Render(one, "single-review", new Size(844, 630));
@@ -159,6 +176,54 @@ static class Verification
             return 0;
         }
         catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
+    }
+
+    private static CombatRecorder.Recording TestHauling()
+    {
+        var folder = Path.Combine("obj","recorder-test",Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        var path = Path.Combine(folder,"hauling.txt");
+        const string header = "-----\n  Gamelog\n  Listener: Atlas One\n  Session Started: 2026.01.01 23:00:00\n-----\n";
+        const string from = "[ 2026.01.01 23:58:00 ] (None) Undocking from Secret Station to Jita solar system.\n";
+        const string gate = "[ 2026.01.01 23:59:01 ] (None) Jumping from <b>Jita</b> to Perimeter\n";
+        File.WriteAllText(path, header + "[ 2026.01.01 23:03:01 ] (None) Jumping from New Caldari to Jita\n");
+        var pilot = CombatRecorder.Identify(path);
+        var recorder = new CombatRecorder(path, pilot, false, folder, true);
+        File.AppendAllText(path,from + gate[..39]);
+        Check(recorder.Poll().Hauling is { Jumps: 0, TotalSeconds: null } && recorder.Partial,"incomplete jump");
+        File.AppendAllText(path,gate[39..] + gate +
+            "[ 2026.01.01 23:59:56 ] (notify) Autopilot jumping to Urlen\n" +
+            "[ 2026.01.01 23:59:59 ] (None) Jumping from Perimeter to Urlen\n");
+        recorder.Poll();
+        var before = CombatRecorder.ReadRecording(recorder.Output);
+        Check(before.Hauling is { Jumps: 2, Completed: 0 } && before.Pilot.Damage.Length == 0,
+            "travel-only checkpoint, duplicate and autopilot");
+        File.AppendAllText(path,
+            "[ 2026.01.02 00:00:08 ] (combat) 320 from Target\n" +
+            "[ 2026.01.02 00:00:13 ] (combat) 1,200 to Target\n" +
+            "[ 2026.01.02 00:01:15 ] (None) Jumping from Urlen to Sirppala\n" +
+            "[ 2026.01.02 00:02:00 ] (notify) Docking request accepted\n" +
+            "[ 2026.01.02 00:02:30 ] (None) Docking at Secret Station\n");
+        recorder.Poll(true);
+        var saved = CombatRecorder.ReadRecording(recorder.Output);
+        Check(saved.Pilot.Dps == 200 && saved.Pilot.Taken == 320 && saved.Hauling is { Completed: 1, TotalSeconds: 270 } &&
+            saved.Hauling.Trips[0].Events.Select(x => x.LegSeconds).SequenceEqual(new long?[]{null,61,58,76,75}) &&
+            !File.ReadAllText(recorder.Output).Contains("Secret Station"), "combat and observed trip across midnight");
+        var regular = new CombatRecorder(path,pilot,true,folder);
+        Check(regular.Poll(true).Hauling == null && !File.ReadAllText(regular.Output).Contains("Hauling"),"regular v1 file unchanged");
+        var more = new CombatRecorder(path,pilot,true,folder,true);
+        var then = pilot.Start.AddHours(2);
+        more.Poll(marker:new HaulEvent(then,"Undock",null));
+        more.Poll(marker:new HaulEvent(then.AddSeconds(42),"Dock",null));
+        File.AppendAllText(path,
+            "[ 2026.01.02 01:04:00 ] (None) Jumping from 1-A to 2-B\n" +
+            "[ 2026.01.02 01:04:10 ] (None) Jumping from 3-C to 4-D\n");
+        var result = more.Poll(true).Hauling!;
+        Check(result.Completed == 2 && result.TotalSeconds == 312 && result.Jumps == 6 &&
+            result.Trips[0].Seconds == null && result.Trips[^1].Seconds == null &&
+            result.Trips[^1].Events[^1] is { Gap:true, LegSeconds:null }, "partial trips, manual markers and route gaps");
+        Console.WriteLine("Hauling autosave, jumps, midnight, multiple trips, gaps, manual endpoints and concurrent DPS passed.");
+        return saved;
     }
 
     private static Report TestCombatRecorder()

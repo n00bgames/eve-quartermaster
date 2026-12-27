@@ -14,11 +14,15 @@ internal sealed class LiveCombat : IDisposable
 {
     private readonly HttpClient http;
     private string? token;
+    private bool archive;
+    internal bool SaveHauling { get; private set; }
     private int sequence;
     private DateTimeOffset next;
     private Task? sending;
     public string Status { get; private set; } = "Local only";
     public bool Connected => token != null;
+    internal SavedPair? Device { get; private set; }
+    internal bool DeviceRejected { get; private set; }
 
     internal LiveCombat(HttpMessageHandler? handler = null)
     {
@@ -33,35 +37,61 @@ internal sealed class LiveCombat : IDisposable
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, route);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", credential);
+        if (route == "exchange") request.Headers.Add("X-EQM-Device", "1");
         request.Content = JsonContent.Create(payload);
         return await http.SendAsync(request);
     }
 
-    internal async Task<bool> Pair(string code, string listener)
+    internal async Task<bool> Pair(string code, string listener, SavedPair? saved = null)
     {
-        if (!Regex.IsMatch(code, @"^eqmc_[1-9]\d{0,17}_[1-9]\d{0,17}_[A-Za-z0-9_-]{43}$"))
+        bool resume = code.Length == 0 && saved != null;
+        if (resume && !saved!.IsValid)
+        {
+            DeviceRejected = true;
+            Status = "Saved link expired. Create a new code in My Journey.";
+            return false;
+        }
+        if (!resume && !Regex.IsMatch(code, @"^eqmc_[1-9]\d{0,17}_[1-9]\d{0,17}_[A-Za-z0-9_-]{43}$"))
         {
             Status = "Enter the one-time code from My Journey.";
             return false;
         }
         try
         {
-            using var response = await Send("exchange", code, new { listener });
+            using var response = resume ? await Send("resume", saved!.Token, new { listener })
+                                        : await Send("exchange", code, new { listener });
             if (response.IsSuccessStatusCode)
             {
                 var reply = await response.Content.ReadFromJsonAsync<JsonElement>();
                 string? credential = reply.GetProperty("token").GetString();
                 if (credential?.StartsWith("eqmu_", StringComparison.Ordinal) != true)
                     throw new JsonException();
+                archive = reply.TryGetProperty("archive", out var consent) && consent.ValueKind == JsonValueKind.True;
+                SaveHauling = archive && reply.TryGetProperty("hauling", out var routes) && routes.ValueKind == JsonValueKind.True;
+                if (resume && (archive != saved!.Archive || SaveHauling != saved.Hauling))
+                {
+                    Status = "History preference changed. Pair again in My Journey.";
+                    DeviceRejected = true;
+                    return false;
+                }
+                if (!resume && reply.TryGetProperty("device_token", out var device))
+                {
+                    Device = new SavedPair(device.GetString() ?? "", reply.GetProperty("device_expires_at").GetDateTimeOffset(), archive, SaveHauling);
+                    if (!Device.IsValid) throw new JsonException();
+                }
                 token = credential;
-                Status = "Paired with EQM";
+                Status = SaveHauling ? "Paired • save combat and hauling on stop" :
+                    archive ? "Paired • save combat on stop" : "Paired with EQM";
                 return true;
             }
-            Status = response.StatusCode == HttpStatusCode.Forbidden
+            DeviceRejected = resume && response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden or HttpStatusCode.NotFound;
+            Status = DeviceRejected ? "Saved link revoked or expired. Create a new code in My Journey."
+                : response.StatusCode == HttpStatusCode.Forbidden
                 ? "Check pilot name and permissions in My Journey."
+                : resume ? "Cannot reconnect. Retry or uncheck reconnect to record locally."
                 : "Pairing failed. Create a fresh code in My Journey.";
         }
-        catch (Exception) { Status = "EQM unavailable. Retry or leave the code empty to record locally."; }
+        catch (Exception) { Status = "EQM unavailable. Retry or clear the code and uncheck reconnect to record locally."; }
         return false;
     }
 
@@ -72,10 +102,32 @@ internal sealed class LiveCombat : IDisposable
         sending = Upload(pilot, false);
     }
 
-    internal async Task Finish(Report pilot)
+    internal async Task Finish(CombatRecorder.Recording recording)
     {
         if (sending != null) await sending;
-        await Upload(pilot, true);
+        bool sendTrips = SaveHauling && recording.Hauling?.Trips.Length > 0;
+        bool requested = archive && (recording.Pilot.Damage.Length > 0 || sendTrips);
+        bool saved = false;
+        if (requested && token != null)
+        {
+            try
+            {
+                // Keep the original v1 property casing for both import and paired uploads.
+                // Older pairings and combat-only links must never upload itineraries.
+                using var body = JsonDocument.Parse(JsonSerializer.SerializeToUtf8Bytes(sendTrips ? recording : recording with { Hauling = null }));
+                using var response = await Send("recording", token, body.RootElement);
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<JsonElement>();
+                    saved = result.GetProperty("id").GetInt32() > 0 && (!sendTrips ||
+                        result.TryGetProperty("hauling_saved", out var ack) && ack.ValueKind == JsonValueKind.True);
+                }
+            }
+            catch (Exception) { /* Keep the local v1 file available for manual import. */ }
+        }
+        await Upload(recording.Pilot, true);
+        if (requested) Status = saved ? (sendTrips ? "Hauling history saved in EQM" : "Combat history saved in EQM")
+                                      : "History unconfirmed • import local JSON in EQM";
         token = null;
     }
 

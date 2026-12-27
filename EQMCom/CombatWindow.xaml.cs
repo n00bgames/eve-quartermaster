@@ -45,6 +45,8 @@ public partial class CombatWindow : Window
         Choose.IsEnabled = Load.IsEnabled = idle;
         Earlier.IsEnabled = Start.IsEnabled = idle && source != null;
         Code.IsEnabled = idle;
+        SavedPanel.IsEnabled = idle;
+        TravelControls(idle, active != null && !busy);
         Finish.IsEnabled = active != null;
         Review.IsEnabled = idle && shown != null;
     }
@@ -62,10 +64,13 @@ public partial class CombatWindow : Window
         {
             source = CombatRecorder.Identify(dialog.FileName);
             Code.Clear();
-            LinkStatus.Text = "Local only";
+            StorageNotice.Visibility = Visibility.Collapsed;
+            ShowLink(links.Read(source.Listener));
             path = dialog.FileName;
             Earlier.IsChecked = false;
             ShowStats(source);
+            ShowTravel(null);
+            TravelLabel(false);
             shown = null;
             Status.Text = "Ready";
             Details.Text = "Check the pilot and UTC login time. Start before combat or include earlier rows.";
@@ -89,11 +94,11 @@ public partial class CombatWindow : Window
             live?.Dispose();
             live = null;
             LinkStatus.Text = "Local only";
-            if (code.Length > 0)
+            if (code.Length > 0 || (Reuse.IsChecked == true && savedPair != null))
             {
                 live = new LiveCombat();
                 Status.Text = "Pairing…";
-                if (!await live.Pair(code, source.Listener))
+                if (!await ConnectRecorder(live, code, source.Listener))
                 {
                     LinkStatus.Text = live.Status;
                     Status.Text = "Not recording";
@@ -101,8 +106,11 @@ public partial class CombatWindow : Window
                 }
                 LinkStatus.Text = live.Status;
             }
-            active = await Task.Run(() => new CombatRecorder(path, source, include, Folder));
+            bool hauling = Mode.SelectedIndex == 1;
+            active = await Task.Run(() => new CombatRecorder(path, source, include, Folder, hauling));
             ShowStats(active.LastSaved!.Pilot);
+            ShowTravel(active.LastSaved.Hauling);
+            TravelLabel(live?.SaveHauling == true);
             live?.Offer(active.LastSaved.Pilot);
             Status.Text = "●  Recording";
             Details.Text = "Recording one file. Waiting for complete combat rows.";
@@ -121,21 +129,22 @@ public partial class CombatWindow : Window
         await Poll(true);
     }
 
-    private async Task Poll(bool stop)
+    private async Task Poll(bool stop, HaulEvent? marker = null)
     {
         if (active == null || busy) return;
         busy = true;
         var recorder = active;
         try
         {
-            var result = await Task.Run(() => recorder.Poll(stop));
+            var result = await Task.Run(() => recorder.Poll(stop, marker));
+            if (result.Hauling != displayedTravel) ShowTravel(result.Hauling);
             if (shown != result.Pilot) ShowStats(result.Pilot);
             if (live != null)
             {
                 if (stop)
                 {
                     Status.Text = "Saved · finishing EQM";
-                    await live.Finish(result.Pilot);
+                    await live.Finish(result);
                 }
                 else live.Offer(result.Pilot);
                 LinkStatus.Text = live.Status;
@@ -158,6 +167,7 @@ public partial class CombatWindow : Window
             try { await Task.Run(recorder.SaveInterrupted); }
             catch (Exception saveError) { Details.Text += $" Last save failed. {saveError.Message}"; }
             ShowStats(recorder.Snapshot());
+            ShowTravel(recorder.LastSaved?.Hauling);
         }
         finally { busy = false; UpdateControls(); }
     }
@@ -188,10 +198,15 @@ public partial class CombatWindow : Window
         {
             var result = CombatRecorder.ReadRecording(dialog.FileName);
             Code.Clear();
+            StorageNotice.Visibility = Visibility.Collapsed;
+            ShowLink(null);
             LinkStatus.Text = "Offline review";
             path = null;
             source = null;
             Earlier.IsChecked = result.IncludesEarlierRows;
+            Mode.SelectedIndex = result.Hauling == null ? 0 : 1;
+            ShowTravel(result.Hauling);
+            TravelLabel(false);
             ShowStats(result.Pilot);
             Status.Text = "Saved snapshot";
             Details.Text = $"Saved {result.SavedUtc:yyyy-MM-dd HH:mm:ss} UTC. " +

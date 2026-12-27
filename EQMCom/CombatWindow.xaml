@@ -29,7 +29,14 @@
       <TextBlock x:Name="Session" Style="{StaticResource Small}" Text="Select an English Gamelog with a named listener."/>
      </StackPanel>
     </DockPanel>
-    <CheckBox x:Name="Earlier" Content="Include combat already in this log" Foreground="#E7EDF6" IsEnabled="False" Margin="0,16,0,0"/>
+    <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+     <TextBlock Text="Mode" VerticalAlignment="Center" FontWeight="SemiBold"/>
+     <ComboBox Name="Mode" Width="132" Margin="10,0,20,0" Padding="6,4" SelectedIndex="0" SelectionChanged="ModeChanged">
+      <ComboBoxItem Content="Combat"/>
+      <ComboBoxItem Content="Hauling"/>
+     </ComboBox>
+     <CheckBox x:Name="Earlier" Content="Include combat already in this log" Foreground="#E7EDF6" IsEnabled="False" VerticalAlignment="Center"/>
+    </StackPanel>
    </StackPanel>
   </Border>
   <Border Background="#142233" Padding="16,12" CornerRadius="7" Margin="0,10,0,0">
@@ -38,8 +45,14 @@
      <TextBlock Text="My Journey pairing code" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,12,0"/>
      <PasswordBox Name="Code" Padding="6" MaxLength="120" Background="#0B111B" Foreground="White" BorderBrush="#385666"/>
     </DockPanel>
+    <DockPanel x:Name="SavedPanel" Visibility="Collapsed" Margin="0,8,0,0">
+     <Button x:Name="ForgetLink" DockPanel.Dock="Right" Content="Forget on PC" Click="ForgetOnPC"/>
+     <CheckBox x:Name="Reuse" Foreground="#E7EDF6" VerticalAlignment="Center"/>
+    </DockPanel>
+    <TextBlock x:Name="StorageNotice" Foreground="#FFBC72" TextWrapping="Wrap" Visibility="Collapsed"
+     Text="Windows could not update the saved link. This session is paired. Revoke access in My Journey when finished."/>
     <TextBlock Style="{StaticResource Small}" Margin="0,6,0,0" TextWrapping="Wrap"
-     Text="Leave blank for local only. With a code, Start sends the pilot name once and cumulative totals every 5 seconds to eqm.easyduneadmin.app. No raw logs or target names."/>
+     Text="For local only, leave the code blank and uncheck Reconnect if shown. Pairing sends the pilot and live totals to EQM. With Save combat history enabled, stopping also sends timestamped damage events. No raw logs or targets."/>
     <TextBlock Name="LinkStatus" Foreground="#72DED9" Text="Local only" Margin="0,5,0,0"/>
    </StackPanel>
   </Border>
@@ -59,6 +72,42 @@
     </UniformGrid>
     <TextBlock Name="Hits" Margin="0,14,0,0" Text="No recorded hits yet."/>
     <TextBlock Name="Largest" Margin="0,5,0,0" Style="{StaticResource Small}" Text="Largest hits appear here."/>
+   </StackPanel>
+  </Border>
+  <Border Name="HaulPanel" Visibility="Collapsed" CornerRadius="8" Background="#112831" Padding="16,12" Margin="0,10,0,0">
+   <StackPanel>
+    <DockPanel>
+     <Button Name="MarkDock" DockPanel.Dock="Right" IsEnabled="False" Click="MarkTravel" Content="Mark docked" Margin="8,0,0,0"/>
+     <Button Name="MarkUndock" DockPanel.Dock="Right" IsEnabled="False" Click="MarkTravel" Content="Mark undock"/>
+     <TextBlock Name="HaulTitle" Text="Hauling   /   Local trip log" FontWeight="SemiBold" Foreground="#72DED9" FontSize="17" VerticalAlignment="Center"/>
+    </DockPanel>
+    <UniformGrid Columns="4" Margin="0,8">
+     <StackPanel><TextBlock Style="{StaticResource Small}" Text="Jumps"/><TextBlock Style="{StaticResource Stat}" Name="JumpCount"/></StackPanel>
+     <StackPanel><TextBlock Style="{StaticResource Small}" Text="Timed trips / total"/><TextBlock Style="{StaticResource Stat}" Name="TripCount"/></StackPanel>
+     <StackPanel><TextBlock Style="{StaticResource Small}" Text="Last leg"/><TextBlock Style="{StaticResource Stat}" Name="LastLeg"/></StackPanel>
+     <StackPanel><TextBlock Style="{StaticResource Small}" Text="Total trip time"/><TextBlock Style="{StaticResource Stat}" Name="TravelTime"/></StackPanel>
+    </UniformGrid>
+    <ListView x:Name="TravelRows" Height="148" BorderThickness="0" Background="#0B1821" Foreground="#E7EDF6" FontSize="13"
+       ScrollViewer.HorizontalScrollBarVisibility="Auto">
+     <ListView.Resources>
+      <Style TargetType="GridViewColumnHeader">
+       <Setter Property="Background" Value="#26424D"/><Setter Property="Foreground" Value="#E7EDF6"/>
+       <Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="Padding" Value="6,4"/>
+       <Setter Property="IsHitTestVisible" Value="False"/>
+      </Style>
+     </ListView.Resources>
+     <ListView.View><GridView AllowsColumnReorder="False">
+      <GridViewColumn Header="Trip" Width="48" DisplayMemberBinding="{Binding Trip}"/>
+      <GridViewColumn Header="UTC" Width="126" DisplayMemberBinding="{Binding Time}"/>
+      <GridViewColumn Header="Event" Width="92" DisplayMemberBinding="{Binding Action}"/>
+      <GridViewColumn Header="Route" Width="196" DisplayMemberBinding="{Binding Route}"/>
+      <GridViewColumn Header="Leg" Width="92" DisplayMemberBinding="{Binding Leg}"/>
+      <GridViewColumn Header="Trip time" Width="99" DisplayMemberBinding="{Binding Total}"/>
+     </GridView></ListView.View>
+    </ListView>
+    <TextBlock Name="TravelHint" TextWrapping="Wrap" Foreground="#72DED9" Margin="0,8,0,3"/>
+    <TextBlock Style="{StaticResource Small}" TextWrapping="Wrap" Text="Enable Include hauling in EQM before pairing to save routes and timestamps, even without damage."/>
+    <TextBlock Style="{StaticResource Small}" TextWrapping="Wrap" Text="Legs measure time since undock or the previous jump. Only trips with both endpoints count toward total time. * Manual mark."/>
    </StackPanel>
   </Border>
   <TextBlock Style="{StaticResource Small}" TextWrapping="Wrap" Margin="0,12,0,0"

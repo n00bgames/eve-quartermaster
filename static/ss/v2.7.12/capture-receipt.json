@@ -1,0 +1,31 @@
+{
+  "version": "2.7.11 working tree for 2.7.12 (unreleased)",
+  "source": "46b4465e72be4f07f4a8f92b0acb0bfe4b468204",
+  "status": "Uncommitted development changes",
+  "captured_utc": "2026-12-27T12:08:00.434196+00:00",
+  "method": "Actual EQM Manufacturing page rendered by Vite and Edge headless Playwright, desktop and 390 px viewport. Job PDF rendered by ReportLab and Poppler.",
+  "data": "Fictional purchases pasted into the form and a simulated ledger response. Synthetic PDF job data. Only synthetic captures included.",
+  "limitations": "Isolated page, synthetic API and downloads. Tested PDF generation separately. No physical phone test.",
+  "files": [
+    {
+      "filename": "import.png",
+      "bytes": 158409,
+      "sha256": "ea329c8b91ccd1c60759ec9898a6527b463b2fc69bc8780023b2d69dc63b4379"
+    },
+    {
+      "filename": "review.png",
+      "bytes": 151373,
+      "sha256": "24ef08d374053d68cb4f8eace4197cd7c372637e0c68ae62430f2441424b83c6"
+    },
+    {
+      "filename": "mobile.png",
+      "bytes": 71877,
+      "sha256": "69408d1c5fd4aec047f08b6df4c0bd387f709f532d45348e807b0da909a06f37"
+    },
+    {
+      "filename": "job.png",
+      "bytes": 61338,
+      "sha256": "f74b90b14d22affdaf5fc355c379c3733f317d21f0e08e8f57d5a1f604bdef87"
+    }
+  ]
+}

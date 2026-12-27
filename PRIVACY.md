@@ -4,11 +4,17 @@ Effective and last updated December 26, 2026.
 
 ## Optional EQM Commander reporting
 
+**Hauling.** The optional Hauling mode adds system names, travel event times, log line numbers and manual marks to the local combat JSON. EQM stores these details and calculated trip statistics privately for the linked pilot only if you confirm a hauling import or enable **Include hauling** for a saved history pairing. The choice persists for the lifetime of a remembered link. Trips can be saved without damage. Disconnecting ends future uploads. To remove saved trips from EQM, delete the associated recording in My Journey. The local file remains separate.
+
 Commander saves optional display names and pronunciations with the original pilot names in `pilot-names.json` on your PC. These settings stay local. Clear both fields and save to remove an alias.
 
 Commander is a separate Windows beta. It saves selected pilot recordings and settings in local files. You can delete these files on your PC. If you explicitly pair the recorder, the hosted service checks the game log listener against your linked pilot and keeps a temporary session tied to your account and character. The service receives cumulative damage, hit counts, largest hits, other combat line counts and the damage span. No target names, raw log rows, file paths or audio are sent. The private My Journey view displays the latest totals.
 
-Unused codes expire in five minutes. A link expires six hours after pairing. A final upload ends the link and leaves the last totals available for 15 minutes. Use Disconnect and clear in My Journey to remove the session sooner. Never share a pairing code or upload credential.
+Single-use codes expire after five minutes by default. A live upload session lasts up to six hours. A final upload ends the session and leaves the last totals available for 15 minutes. Never share a pairing code or upload credential.
+
+**Remember this PC.** You can extend code validity to 15 or 60 minutes. Separately, you can enable reconnection for one pilot for 1, 7 or 30 days. The default is one recording. Windows protects a separate reconnect credential under your user profile. EQM keeps its digest, account and pilot references, authorization version, expiry and history preference in Redis. The app uses this credential when you start another recording with Reconnect selected. The link can end early if the server cache is cleared. **Forget on PC** removes the local copy. **Disconnect and clear** in My Journey revokes the server link and removes live totals. Issuing a replacement code has the same effect on the previous link.
+
+**Saved combat history.** Importing a recording or enabling history for a new pairing stores the linked character, recording times, damage timestamps, line numbers, amounts, directions, available system names, other-line counts and any labels you add. The history is private to your account and persists after disconnect. You can delete a recording in My Journey. Reports match against your existing Journey ship and system samples when viewed. Deleting Journey data removes that context but leaves separately saved recordings and their supplied system names intact.
 
 ## Operator and scope
 

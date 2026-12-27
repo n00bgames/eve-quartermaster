@@ -1,0 +1,21 @@
+{
+  "version": "2.7.11 working tree for 2.7.12 (unreleased)",
+  "source": "46b4465e72be4f07f4a8f92b0acb0bfe4b468204",
+  "status": "Uncommitted development changes",
+  "captured_utc": "2026-12-27T15:21:22.1746153Z",
+  "method": "EQM React faction timer built with Vite and rendered in headless Edge using Playwright at desktop and 390 px widths.",
+  "data": "Fictional pilot and generated Gamelog. Fixed demonstration clock and Central time zone.",
+  "limitations": "Isolated component with a test header. No EVE session, ESI login or physical phone.",
+  "files": [
+    {
+      "filename": "timer.png",
+      "bytes": 27102,
+      "sha256": "1d7383f795c896bf6d8303918fbbfed2e5d1d956d841beb0188af63db1ec50c1"
+    },
+    {
+      "filename": "mobile.png",
+      "bytes": 35501,
+      "sha256": "2267bb1ab4b5520b5fbc7af730669a46c9292c4d6a65c0e1553d6024e7d17f2f"
+    }
+  ]
+}
