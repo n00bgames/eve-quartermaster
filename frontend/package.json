@@ -1,6 +1,6 @@
 {
   "name": "eve-quartermaster-frontend",
-  "version": "2.7.10",
+  "version": "2.7.11",
   "private": true,
   "type": "module",
   "scripts": {
@@ -16,6 +16,7 @@
     "test:planetary": "node --test --experimental-strip-types tests/planetaryExport.test.ts tests/planetaryFacilitiesExport.test.ts tests/planetaryShortageReport.test.ts tests/productionChain.test.ts tests/planetaryCharacterScope.test.ts tests/piResources.test.ts tests/planetaryOverview.test.ts",
     "test:sync": "node --test --experimental-strip-types tests/characterSyncPolling.test.ts tests/apiErrors.test.ts",
     "preview": "vite preview --host 0.0.0.0",
+    "test:planner": "node --test --experimental-strip-types tests/buildPlanner.test.ts",
     "test:journey": "node --test --experimental-strip-types tests/journeyReplay.test.ts tests/journeyShipTimeline.test.ts tests/journeyMapView.test.ts tests/journeyExport.test.ts tests/journeySegments.test.ts tests/journeyAnalytics.test.ts tests/journeyFleet.test.ts tests/journeyMedia.test.ts",
     "test:structures": "node --test --experimental-strip-types tests/structures.test.ts",
     "test:plex": "node --test --experimental-strip-types tests/plexWalletImport.test.ts"

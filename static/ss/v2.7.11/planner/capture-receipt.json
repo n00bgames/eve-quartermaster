@@ -1,0 +1,26 @@
+{
+  "version": "2.7.11 release candidate",
+  "source": "765ba2deaf6047f1f17377862059278795a2949a",
+  "status": "Uncommitted calculator changes on this base revision",
+  "captured_utc": "2026-12-27T11:21:18.533551+00:00",
+  "method": "Edge headless via Playwright against the actual React calculator and EQM styles served by Vite. Desktop and 390 px mobile.",
+  "data": "Local CCP SDE recipe with synthetic owners, storage and quantities. Demo API response.",
+  "limitations": "Isolated panel. No live account, ESI sync or physical phone.",
+  "files": [
+    {
+      "filename": "planner.png",
+      "bytes": 128823,
+      "sha256": "86360d83fb09a3107b7f92bb624f2a77168fb3ef09169c52e493ca901325e54d"
+    },
+    {
+      "filename": "multibuy.png",
+      "bytes": 118025,
+      "sha256": "f92e9aca5f4cc934d09bd06c22ddfce5ca026907abd092fa2d607a01e7e3468a"
+    },
+    {
+      "filename": "planner-mobile.png",
+      "bytes": 66030,
+      "sha256": "7e29f299b9d7eff56891eb947b89bb66e6521e0039f6a5a69da463c4ad8674f8"
+    }
+  ]
+}

@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/n00bgames/eve-quartermaster"><img alt="Project" src="https://img.shields.io/badge/project-eve--quartermaster-e8b84d?style=for-the-badge"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.7.10-4fb3c7?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.7.11-4fb3c7?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-70c894?style=for-the-badge">
 </p>
 
@@ -29,7 +29,13 @@
 
 EVE Quartermaster is a containerized, database-first EVE Online quartermaster and alliance operations tool. It tracks characters, corporations, assets, blueprints, recipes, skills, standings/contact sync, wallet snapshots, permissions, audit events, and long-term analytics from EVE ESI plus imported SDE data.
 
-The current version is **v2.7.10**. Open **Navigation → My Journey → Live combat** for a private, opt-in view of your pilot's combat totals. [Release notes](docs/releases/v2.7.10.md) · [Changelog](CHANGELOG.md) · [Android APK 2.7.10 / build 63](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.7.10/EQM.apk). Schema 0120 is unchanged. The fitting module remains in development.
+The current version is **v2.7.11**. [Release notes](docs/releases/v2.7.11-planner.md) · [Changelog](CHANGELOG.md) · [Android APK 2.7.11 / build 64](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.7.11/EQM.apk). Schema 0120 is unchanged. The fitting module remains in development.
+
+### Manufacturing · Blueprint calculator
+
+Search the local SDE and choose up to five stations, personal hangars, corporation divisions or containers. Set ME per blueprint, choose which components to build, buy or exclude, and copy your pickup lists and EVE multibuy. [Planning assumptions and mobile preview](docs/screenshots.md)
+
+![Blueprint calculator using synthetic inventory](static/ss/v2.7.11/planner/planner.png)
 
 [EQM Commander for Windows](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.7.10/EQMCom-0.1.0-beta.2-win-x64.zip) is **untested beta software**. Open **Pilot names** to choose local callsigns and preview pronunciations. EQM still pairs with the original character name. [Setup, privacy and build instructions](EQMCom/README.md) · [More screenshots](docs/screenshots.md)
 

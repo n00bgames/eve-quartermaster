@@ -4,7 +4,7 @@ from datetime import date, time
 from decimal import Decimal
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
@@ -12,6 +12,7 @@ from app.api.auth import get_current_user
 from app.db.session import get_db
 from app.models import EveType, ManufacturingJob, ManufacturingJobItem, User
 from app.services.market import DEFAULT_HUB_KEYS, appraise_market
+from app.services import build_planner
 from app.services.permissions import can_view_section
 
 router = APIRouter(prefix="/manufacturing", tags=["manufacturing"])
@@ -197,6 +198,17 @@ def job_query():
         selectinload(ManufacturingJob.created_by_user),
         selectinload(ManufacturingJob.items).selectinload(ManufacturingJobItem.item_type),
     )
+
+
+@router.get("/planner/products")
+def planner_products(q: str = Query(min_length=2, max_length=100),
+                     _: User = Depends(require_manufacturing), db: Session = Depends(get_db)):
+    return build_planner.search(db, q.strip())
+
+
+@router.get("/planner/{activity_id}")
+def planner_recipe(activity_id: int, user: User = Depends(require_manufacturing), db: Session = Depends(get_db)):
+    return build_planner.snapshot(db, user, activity_id)
 
 
 @router.get("/categories")

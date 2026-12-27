@@ -4,6 +4,12 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.7.11] - 2026-12-27
+
+- Plan manufacturing from the local SDE, with per-blueprint material efficiency, component build order and build, buy or exclude controls.
+- Select up to five visible stations, hangars or containers. Overlapping sources count once. Copy pickup manifests and an EVE multibuy for the balance.
+- Android build 64. Schema 0120 and ESI scopes are unchanged. [Screenshots and release notes](docs/releases/v2.7.11-planner.md).
+
 ## [2.7.10] - 2026-12-27
 
 - Set local callsigns and preview pronunciations in EQM Commander 0.1.0-beta.2. Replay alerts use the spoken name. The recorder and review show aliases beside the original EVE name, which still identifies your pilot for pairing.

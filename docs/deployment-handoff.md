@@ -289,3 +289,7 @@ Rebuild the web app, backend and workers together. The My Journey download opens
 ## Live combat · v2.7.9
 
 Deploy matching backend, frontend and workers. No schema change from 0120. Use the existing Redis service. The separate Windows beta targets the hosted HTTPS API and is distributed as an optional release asset. Pairing requires Navigation access and a linked pilot. Anonymous reads, pairing and uncredentialed uploads must be rejected. Confirm the five Commander routes in OpenAPI, the matching UI build, worker readiness and the private no-store responses. Existing ESI scopes are unchanged. Rolling back application images stops reporting and the temporary Redis keys expire automatically.
+
+## Blueprint calculator · v2.7.11
+
+Rebuild the frontend, API and workers. Use the existing SDE and asset sync. Schema 0120 is unchanged. Verify the manufacturing search and stock routes reject anonymous requests. Check a personal hangar and a nested corporation container with a permitted account. No additional ESI scopes are needed.

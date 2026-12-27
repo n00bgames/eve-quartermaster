@@ -1,6 +1,7 @@
 import { CheckCircle2, ClipboardList, Copy, Play, Plus, RefreshCw, Save, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 
+import { BuildPlanner } from "./BlueprintCalculator";
 import { formatMarketIsk } from "../../lib/market";
 import type { ManufacturingActivityFlag, ManufacturingAppraisal, ManufacturingCategory, ManufacturingJob, ManufacturingJobStatus, ManufacturingLineItem, ManufacturingOutputDisposition, ManufacturingPayload } from "../../types/manufacturing";
 import type { MarketHub, MarketItemQuote } from "../../types/market";
@@ -605,6 +606,8 @@ export function ManufacturingPage({ api, formatDateTime }: ManufacturingPageProp
 
     {message && <div className="notice inline">{message}</div>}
     {error && <div className="mini-alert">{error}</div>}
+
+    <BuildPlanner api={api} />
 
     <div className="manufacturing-layout">
       <aside className="panel manufacturing-ledger">

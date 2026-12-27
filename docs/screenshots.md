@@ -1,5 +1,13 @@
 # EQM screenshot gallery
 
+## Blueprint calculator · 2.7.11
+
+Use **Manufacturing → Blueprint calculator** to choose up to five sources of packaged stock. The example uses synthetic inventory, ME 10 on the main job and ME 0 on components. [Release notes and assumptions](releases/v2.7.11-planner.md) · [Capture receipt](../static/ss/v2.7.11/planner/capture-receipt.json)
+
+![Blueprint materials](../static/ss/v2.7.11/planner/planner.png)
+![Multibuy export](../static/ss/v2.7.11/planner/multibuy.png)
+![Mobile source selector](../static/ss/v2.7.11/planner/planner-mobile.png)
+
 ## Commander pilot names · 2.7.10
 
 [Release notes](releases/v2.7.10.md) · [Synthetic capture details](../static/ss/v2.7.10/capture-receipt.json)
