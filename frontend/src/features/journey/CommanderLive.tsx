@@ -111,7 +111,7 @@ export function CommanderLive({pilot,name}:{pilot:number;name:string}) {
       <div className="eqmc-actions">
         <button type="button" disabled={busy} onClick={()=>void change(true)}>{report.state==='offline'?'Create pairing code':'Replace link'}</button>
         {report.state!=='offline' && <button type="button" disabled={busy} onClick={()=>void change(false)}>Disconnect and clear</button>}
-        <a href="https://github.com/n00bgames/eve-quartermaster/releases/tag/v2.7.12" target="_blank" rel="noreferrer">Get the Windows beta</a>
+        <a href="https://github.com/n00bgames/eve-quartermaster/releases/tag/v2.7.13" target="_blank" rel="noreferrer">Get the Windows beta</a>
       </div>
       <p>Each live session lasts up to six hours. Final totals expire after 15 minutes. Disconnecting revokes the remembered link and clears live totals. Saved recordings remain available.</p>
     </div>}

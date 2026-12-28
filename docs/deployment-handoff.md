@@ -297,3 +297,7 @@ Rebuild the frontend, API and workers. Use the existing SDE and asset sync. Sche
 ## Commander history, direct enlistment timers and manufacturing reports · v2.7.12
 
 Back up the database before updating. Apply 0121_combat_history and 0122_commander_hauling in order. Rebuild the API, frontend and both workers together. Preserve existing volumes and queues. Verify anonymous rejection on recording and PDF endpoints. Rolling back the application can retain the additive schema. Downgrading 0121 drops saved recordings.
+
+## Ships and EQMCom · v2.7.13
+
+Rebuild the frontend, API and both workers. Keep the existing 0122 schema and volumes. Verify that Ships, draft creation and observation import require a signed-in account. The new features need no additional ESI scopes. Public order lookups and character resolution require ESI connectivity.

@@ -37,14 +37,12 @@
    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
     <Button Content="Record combat" Click="OpenCombat" Margin="0,0,8,0" Background="#64E1D6" Foreground="#081C22"/>
     <Button Content="Mining report" Click="OpenMining" Margin="0,0,14,0"/>
-    <Border CornerRadius="4" BorderBrush="#30545B" BorderThickness="1" Padding="11,6" VerticalAlignment="Center" Margin="0,0,14,0">
-     <TextBlock Text="OFFLINE REPLAY" Foreground="#72DED9" FontSize="12" FontWeight="Bold"/>
-    </Border>
+    <Button x:Name="MoonButton" Content="Moon mining" Click="OpenMoon" Margin="0,0,14,0"/>
     <Button x:Name="Mute" Click="ToggleMute" Content="Mute voice" Width="116"/>
    </StackPanel>
    <StackPanel VerticalAlignment="Center">
     <TextBlock FontSize="24" FontWeight="SemiBold" Text="EQM Commander"/>
-    <TextBlock Foreground="#92A8C0" Text="Simulated pilots  /  No client connected" FontSize="13"/>
+    <TextBlock x:Name="BoardMode" Foreground="#92A8C0" Text="Simulated pilots  /  No client connected" FontSize="13"/>
    </StackPanel>
   </DockPanel>
   <StackPanel Grid.Row="1" Margin="0,22,0,20">
@@ -61,12 +59,14 @@
    </Border>
   </StackPanel>
   <DockPanel Grid.Row="2" Margin="0,0,0,10">
-   <TextBlock Text="PILOT STATUS" Style="{StaticResource Label}"/>
+   <TextBlock x:Name="RosterLabel" Text="REPLAY PILOTS" Style="{StaticResource Label}"/>
+   <Button Content="Resources" Click="ShowResources" Padding="12,5" Margin="12,0,0,0" FontSize="13"/>
    <Button Content="Pilot names" Click="EditPilotNames" Padding="12,5" Margin="12,0,0,0" FontSize="13"/>
    <Button Content="FW retired" Click="OpenFwTimer" Padding="12,5" Margin="8,0,0,0" FontSize="13" ToolTip="After retiring in EVE, start a 24-hour timer in EQM"/>
    <TextBlock x:Name="Summary" HorizontalAlignment="Right" Style="{StaticResource Label}"/>
   </DockPanel>
-  <Grid Grid.Row="3">
+  <UniformGrid Grid.Row="3" x:Name="MoonCards" Rows="2" Columns="3" Visibility="Collapsed" Margin="-4,0"/>
+  <Grid Grid.Row="3" x:Name="ReplayArea">
    <Grid.RowDefinitions><RowDefinition x:Name="CardRow" Height="156"/><RowDefinition Height="*"/></Grid.RowDefinitions>
    <UniformGrid x:Name="Cards" Columns="3" Margin="-5,0,-5,0"/>
    <Grid Grid.Row="1" Margin="0,12,0,0">

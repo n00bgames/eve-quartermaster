@@ -24,3 +24,10 @@
 !PilotNames.cs
 !PilotNamesWindow.cs
 !FwTimerWindow.cs
+!ResourceWindow.cs
+!ResourceProbe.cs
+!MoonBoard.cs
+!MoonMining.cs
+!MoonWindow.xaml
+!MoonWindow.xaml.cs
+!MoonVerification.cs

@@ -20,7 +20,7 @@ from app.core.config import get_settings
 from app.db.session import get_db
 from app.models import User
 from app.services.journey import own_character
-from app.services import combat_history as history
+from app.services import combat_history as history, report_import
 from app.models import CombatRecording
 from app.services.permissions import can_view_section, quartermaster_read_only
 
@@ -270,6 +270,11 @@ def resume_recording(body: Link, authorization: str | None = Header(None), db: S
 @router.post("/sample")
 def sample(body: Sample, authorization: str | None = Header(None), db: Session = Depends(get_db)):
     return update(db, authorization, body)
+
+
+@router.post("/imports")
+async def import_report(body: report_import.Batch, user=Depends(access), db: Session = Depends(get_db)):
+    return await report_import.process(db, user, body)
 
 
 @router.post("/recording")

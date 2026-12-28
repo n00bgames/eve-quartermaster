@@ -1,0 +1,37 @@
+.eqmc-hub{display:grid;gap:16px;min-width:0;grid-template-columns:minmax(0,1fr);font-variant-numeric:tabular-nums}
+.eqmc-hub .panel{min-width:0}
+.eqmc-actions,.eqmc-tabs,.eqmc-trend>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.eqmc-actions,.eqmc-trend>div{justify-content:space-between}
+.eqmc-actions span,.eqmc-source{overflow-wrap:anywhere}
+.eqmc-hub .eqmc-actions button,.eqmc-hub .panel>button{
+  background:var(--eqm-panel,#191e25);color:var(--eqm-text,#e9edf3);border:1px solid var(--eqm-border,#3b4654);
+  display:inline-flex;align-items:center;gap:7px;cursor:pointer;padding:9px 12px;border-radius:7px;font-weight:600;font-size:14px
+}
+.eqmc-hub .eqmc-tabs button[aria-pressed=true]{border-color:var(--eqm-accent,#e8b84d);color:var(--eqm-accent,#e8b84d)}
+.eqmc-hub .eqmc-tabs .eqmc-open{color:var(--eqm-accent-text,#101215);background:var(--eqm-accent,#e8b84d)}
+.eqmc-hub .eqmc-tabs input[hidden]{display:none}
+.eqmc-source,.eqmc-hub .panel>p,.eqmc-trend span,.eqmc-cards span{
+  font-size:13px;line-height:1.55;color:var(--eqm-muted,#aab4c2)
+}
+.eqmc-source strong,.eqmc-state.Focused,.eqmc-empty>svg{color:var(--eqm-accent,#e8b84d)}
+.eqmc-hub .panel>p{margin:10px 0}
+.eqmc-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.eqmc-cards article{display:grid;gap:5px;padding:16px;border:1px solid var(--eqm-border,#3b4654);background:var(--eqm-panel,#191e25);border-radius:9px}
+.eqmc-cards strong{font-size:clamp(20px,2.1vw,30px);letter-spacing:-.03em}
+.eqmc-trend svg{width:100%;height:92px;color:var(--eqm-accent,#e8b84d);display:block}
+.eqmc-trend{margin-bottom:14px}
+.eqmc-hub .table-wrap :is(td,th){white-space:nowrap;text-align:right;padding:10px 12px;font-size:14px}
+.eqmc-hub .table-wrap th{font-size:11px;color:var(--eqm-muted,#aab4c2)}
+.eqmc-hub .table-wrap :is(td,th):nth-child(-n+2){text-align:left}
+.eqmc-state:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:currentColor;opacity:.6}
+.eqmc-hub .eqmc-empty{padding:42px 24px;text-align:center}
+.eqmc-empty h3{margin-top:14px}
+.eqmc-hub .eqmc-empty p{max-width:570px;margin:12px auto}
+@media(max-width:1100px){.eqmc-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){
+ .eqmc-hub .eqmc-tabs{display:grid;grid-template-columns:1fr 1fr;width:100%}
+ .eqmc-hub .eqmc-tabs button{justify-content:center;padding:9px 5px}
+ .eqmc-hub .panel,.eqmc-cards article{padding:12px}
+ .eqmc-cards{gap:8px}
+ .eqmc-hub .table-wrap :is(td,th){padding:9px;font-size:12px}
+}

@@ -4,6 +4,14 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.7.13] - 2026-12-28
+
+- Browse your linked pilots’ ships by facility, view empty hulls first and price Corporate Exchange drafts as a percentage of Jita Sell, Split or Buy.
+- Review reports in EQMCom. Verify character IDs before importing private observations, save combat and hauling records, and keep mining summaries in this browser.
+- Compare EVE client resources by focus state and plan for larger fleets. Resource samples stay on your device.
+- Commander 0.1.0-beta.4 adds resource monitoring and six-pilot Moon mining with per-pilot drone selection, estimated laser time, individual voice alerts and session recovery.
+- Android build 66. Database schema 0122 is unchanged.
+
 ## [2.7.12] - 2026-12-27
 
 - Start a 24-hour direct enlistment timer from Commander or Characters. Confirm the pilot and save the timer in this browser.

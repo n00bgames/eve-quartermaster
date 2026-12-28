@@ -1,5 +1,46 @@
 # EQM screenshot gallery
 
+## Ships · 2.7.13
+
+[Synthetic capture details](../static/ss/v2.7.13/capture-receipt.json) · [Ships guide](ships.md)
+
+Personal Ships inventory and a Corporate Exchange draft at 95% of Jita Split
+
+![Personal Ships inventory and a Corporate Exchange draft at 95% of Jita Split](../static/ss/v2.7.13/ships.png)
+
+Mobile Ships pricing, facility groups and quantity selection
+
+![Mobile Ships pricing, facility groups and quantity selection](../static/ss/v2.7.13/ships-mobile.png)
+
+## EQMCom · 2.7.13
+
+[Capture details](../static/ss/v2.7.13/capture-receipt.json) · [Release notes](releases/v2.7.13.md). All data is synthetic.
+
+EQMCom resources and planning estimates in EQM
+
+![EQMCom resources and planning estimates in EQM](../static/ss/v2.7.13/eqmcom-resources.png)
+
+Mobile view with a 12-client estimate
+
+![Mobile view with a 12-client estimate](../static/ss/v2.7.13/eqmcom-mobile.png)
+
+Windows resource monitor with six simulated clients
+
+![Windows resource monitor with six simulated clients](../static/ss/v2.7.13/commander-resources.png)
+
+![Moon mining and voice alerts with six synthetic pilots](../static/ss/v2.7.13/moon-mining.png)
+
+### General database importer · 2.7.13
+
+General database importer with verified observations and a mining summary
+
+![General database importer with verified observations and a mining summary](../static/ss/v2.7.13/database-import.png)
+
+Mobile review with individual pilot selection
+
+![Mobile review with individual pilot selection](../static/ss/v2.7.13/database-import-mobile.png)
+
+
 ## Market purchases and job PDFs · 2.7.12
 
 These examples use fictional transactions and a sample manufacturing job. [Release notes](releases/v2.7.12.md) · [Capture details](../static/ss/v2.7.12/capture-receipt.json)

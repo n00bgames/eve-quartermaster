@@ -25,7 +25,7 @@ def image(format='PNG'):
 def test_own_preferences_and_isolation(app,role):
     app.current[0]=app.users[role]
     assert app.client.get('/api/appearance/me').json()['preferences']=={}
-    payload={'revision':0,'navigation':[{'id':'ops','name':'My operations','modules':['navigation','local_scan']}],'layouts':{'overview':['one','two']}}
+    payload={'revision':0,'navigation':[{'id':'ops','name':'My operations','modules':['navigation','eqmcom','local_scan']}],'layouts':{'overview':['one','two']}}
     saved=app.client.patch('/api/appearance/me',json=payload)
     assert saved.status_code==200,saved.text
     assert saved.json()['revision']==1

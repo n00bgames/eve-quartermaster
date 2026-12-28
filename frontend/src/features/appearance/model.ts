@@ -13,8 +13,8 @@ export const presets:Record<string,Theme> = {
   "Daylight":{background:"#edf1f5",panel:"#ffffff",text:"#182330",muted:"#4b6075",accent:"#245e9e",border:"#b3c0cd"},
 };
 export const defaultNavigation:NavGroup[] = [
- {id:"main",name:"",modules:["overview","navigation"]},
- {id:"characters",name:"Character Functions",modules:["characters","skills","fittings","jump_clones","roster","esi"]},
+ {id:"main",name:"",modules:["overview","navigation","eqmcom"]},
+ {id:"characters",name:"Character Functions",modules:["characters","skills","ships","fittings","jump_clones","roster","esi"]},
  {id:"intel",name:"Intel",modules:["local_scan","dscan","matchups","intel_reports","local_threat"]},
  {id:"finance",name:"Finance & Trade",modules:["market","market_orders","receipts","exchange","hypernet","plex","bounty_analytics"]},
  {id:"industry",name:"Inventory & Industry",modules:["notes","ship_reports","inventory_reports","industry_reports","quartermaster","manufacturing","research_projects","mining","planetary_industry","structures","corporations","ownership","assets","industry","contracts","analytics"]},

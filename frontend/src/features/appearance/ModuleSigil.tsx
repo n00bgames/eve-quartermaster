@@ -1,5 +1,5 @@
 import {
-  Orbit, Route, ContactRound, GraduationCap, Wrench, Fingerprint, UsersRound, KeyRound,
+  Activity, Orbit, Route, ContactRound, GraduationCap, Wrench, Fingerprint, UsersRound, KeyRound,
   Radar, ScanLine, Crosshair, Telescope, ShieldAlert, ShoppingCart, ReceiptText, Store,
   Dice5, Gem, BadgeDollarSign, NotebookPen, Ship, ClipboardList, Workflow, PackageCheck,
   Factory, FlaskConical, Pickaxe, Globe2, Castle, Building2, Network, Boxes, Cpu,
@@ -9,11 +9,11 @@ import {
 
 // Each destination has its own pictogram; sector frames add a second visual cue.
 export const moduleIcons: Record<string, LucideIcon> = {
-  overview:Orbit,navigation:Route,characters:ContactRound,skills:GraduationCap,fittings:Wrench,
+  overview:Orbit,navigation:Route,eqmcom:Activity,characters:ContactRound,skills:GraduationCap,ships:Ship,fittings:Wrench,
   jump_clones:Fingerprint,roster:UsersRound,esi:KeyRound,local_scan:Radar,dscan:ScanLine,
   matchups:Crosshair,intel_reports:Telescope,local_threat:ShieldAlert,market:ShoppingCart,market_orders:ShoppingCart,
   receipts:ReceiptText,exchange:Store,hypernet:Dice5,plex:Gem,bounty_analytics:BadgeDollarSign,
-  notes:NotebookPen,ship_reports:Ship,inventory_reports:ClipboardList,industry_reports:Workflow,
+  notes:NotebookPen,ship_reports:ClipboardList,inventory_reports:ClipboardList,industry_reports:Workflow,
   quartermaster:PackageCheck,manufacturing:Factory,research_projects:FlaskConical,mining:Pickaxe,
   planetary_industry:Globe2,structures:Castle,corporations:Building2,ownership:Network,assets:Boxes,
   industry:Cpu,contracts:ScrollText,analytics:ChartNoAxesCombined,fleet_assignments:Flag,
@@ -21,7 +21,7 @@ export const moduleIcons: Record<string, LucideIcon> = {
   recruiting:UserRoundPlus,profile:UserRound,settings:Settings2,audit:FileSearch,
 };
 const sectors: Record<string,string[]> = {
-  crew:["characters","skills","jump_clones","roster","recruiting","profile"],
+  crew:["characters","skills","ships","jump_clones","roster","recruiting","profile"],
   intelligence:["local_scan","dscan","matchups","intel_reports","local_threat","killboard","battle_reports","doctrines","srp","fleet_assignments"],
   trade:["market","market_orders","receipts","exchange","hypernet","plex","bounty_analytics","contracts"],
   industry:["ship_reports","inventory_reports","industry_reports","quartermaster","manufacturing","research_projects","mining","planetary_industry","structures","corporations","ownership","assets","industry"],

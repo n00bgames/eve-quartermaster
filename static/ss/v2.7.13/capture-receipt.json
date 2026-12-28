@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-28",
+  "version": "EQM 2.7.13 development previews captured on 2.7.12 with pending changes. Moon mining on Commander 0.1.0-beta.4.",
+  "source": "0ba3fe75e6ed08e5dd7a6f3433ed7ffa913db018 + working tree",
+  "method": "Production frontend build rendered with headless Edge and simulated API responses. Windows preview rendered by the public WPF verification harness.",
+  "provenance": "Synthetic client samples and fictional reports, names, IDs and lookup responses only. No player or machine records. Ships uses fictional pilot inventories and simulated Jita station orders.",
+  "limitations": "No production deployment. Mobile view uses an emulated viewport. Follow mode requires local file access. Import previews use simulated server responses. No live character verification. Ships uses simulated Exchange responses and no external icon requests. No live listing was created.",
+  "files": [
+    {
+      "name": "eqmcom-resources.png",
+      "caption": "EQMCom resources and planning estimates in EQM",
+      "bytes": 302418,
+      "sha256": "3fc2626b3b7db05aabbe8318a0f33e5ae017f49d39ba72daaa89e17745a9ab1a"
+    },
+    {
+      "name": "eqmcom-mobile.png",
+      "caption": "Mobile view with a 12-client estimate",
+      "bytes": 99200,
+      "sha256": "3a79ded07d7f6755ed5d039ac3ff4ffd9019d6ffc9f55715cfb685857613b3e1"
+    },
+    {
+      "name": "commander-resources.png",
+      "caption": "Windows resource monitor with six simulated clients",
+      "bytes": 74882,
+      "sha256": "381dc8b79952745d89c5a4bc340c37cf85999c8f5c378a70fdda8173799be143"
+    },
+    {
+      "name": "database-import.png",
+      "caption": "General database importer with verified observations and a mining summary",
+      "bytes": 300305,
+      "sha256": "ec0bf9a154b1fb8fd3549a14e7492219d0cc1ce4c93a14cd477cd0c600829a64"
+    },
+    {
+      "name": "database-import-mobile.png",
+      "caption": "Mobile review with individual pilot selection",
+      "bytes": 123219,
+      "sha256": "27b9d43a06922b0c3d2d60c5049ae6f91c5d1a082e5a6786bc27265fc96774e5"
+    },
+    {
+      "name": "ships.png",
+      "caption": "Personal Ships inventory and a Corporate Exchange draft at 95% of Jita Split",
+      "bytes": 404736,
+      "sha256": "53840508a969f85a508057f4afdad80f3f89b6e76787cb8727f820c2351f1bf8"
+    },
+    {
+      "name": "ships-mobile.png",
+      "caption": "Mobile Ships pricing, facility groups and quantity selection",
+      "bytes": 172149,
+      "sha256": "dd13201828cc3a9d13ba938c1f32f7becc7d623777f5692042a2cea8efa5fe30"
+    },
+    {
+      "name": "moon-mining.png",
+      "caption": "Windows Moon mining with five laser pilots, one drone pilot and voice alerts",
+      "bytes": 91644,
+      "sha256": "8c3ed9e0e523c2ac852c2e5f93a275b4ce263c84c47a585a8fe3d6d40d9c36a7"
+    }
+  ]
+}

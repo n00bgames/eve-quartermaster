@@ -1,0 +1,66 @@
+<Window x:Class="EQMCom.MoonWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="EQM Commander  •  Moon mining"
+ Width="1100" MinWidth="1000" Height="754" MinHeight="550" WindowStartupLocation="CenterScreen"
+ FontFamily="Segoe UI" FontSize="14" Background="#0B111B" Foreground="#EDF5FC" UseLayoutRounding="True">
+ <Window.Resources>
+  <Style TargetType="TextBlock" x:Key="Hint">
+   <Setter Property="Foreground" Value="#A1B6CC"/>
+   <Setter Property="VerticalAlignment" Value="Center"/>
+   <Setter Property="FontSize" Value="13"/>
+  </Style>
+  <Style TargetType="TextBlock" x:Key="Value">
+   <Setter Property="FontSize" Value="24"/>
+   <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+ </Window.Resources>
+ <ScrollViewer VerticalScrollBarVisibility="Auto">
+  <StackPanel Margin="22,18">
+   <DockPanel>
+    <Button DockPanel.Dock="Right" Content="Minimize" Click="MinimizeTracker" Margin="10,0,0,0" ToolTip="Keep tracking while using other Commander tools"/>
+    <Button x:Name="Start" DockPanel.Dock="Right" Content="Start tracking" Background="#63E1D5" Foreground="#08222B" Click="Toggle" Width="142"/>
+    <Button x:Name="Browse" DockPanel.Dock="Right" Content="Choose logs…" Click="Choose" Margin="0,0,10,0"/>
+    <Button x:Name="Refresh" DockPanel.Dock="Right" Content="Refresh pilots" Click="Scan" Margin="0,0,10,0"/>
+    <StackPanel>
+     <TextBlock Text="Moon mining" FontSize="24" FontWeight="SemiBold"/>
+     <TextBlock Text="Check Drone for drone-only pilots. Unchecked pilots use lasers." Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+    </StackPanel>
+   </DockPanel>
+   <UniformGrid Columns="4" Margin="-4,16,-4,12">
+    <Border Background="#142437" CornerRadius="7" Padding="15,10" Margin="4,0">
+     <StackPanel><TextBlock Text="FLEET UNITS" Style="{StaticResource Hint}"/><TextBlock x:Name="Total" Text="0" Style="{StaticResource Value}" Foreground="#63E1D5"/></StackPanel>
+    </Border>
+    <Border Background="#142437" CornerRadius="7" Padding="15,10" Margin="4,0">
+     <StackPanel><TextBlock Text="LASER UNITS" Style="{StaticResource Hint}"/><TextBlock x:Name="Lasers" Text="0" Style="{StaticResource Value}"/></StackPanel>
+    </Border>
+    <Border Background="#142437" CornerRadius="7" Padding="15,10" Margin="4,0">
+     <StackPanel><TextBlock Text="DRONE UNITS" Style="{StaticResource Hint}"/><TextBlock x:Name="Drones" Text="0" Style="{StaticResource Value}" Foreground="#A8C8FF"/></StackPanel>
+    </Border>
+    <Border Background="#142437" CornerRadius="7" Padding="15,10" Margin="4,0">
+     <StackPanel><TextBlock Text="ACTIVE MINING  /  EST." Style="{StaticResource Hint}"/><TextBlock x:Name="Active" Text="—" Style="{StaticResource Value}"/></StackPanel>
+    </Border>
+   </UniformGrid>
+   <DockPanel Margin="0,2,0,8">
+    <CheckBox x:Name="Earlier" DockPanel.Dock="Right" Foreground="#D1E1F3" VerticalAlignment="Center" Content="Include earlier yields in selected logs"/>
+    <TextBlock x:Name="Status" Foreground="#63E1D5" FontWeight="SemiBold" VerticalAlignment="Center" Text="Choose the current log for each pilot."/>
+   </DockPanel>
+   <CheckBox x:Name="Resume" Visibility="Collapsed" Foreground="#A8C8FF" Margin="0,0,0,8" ToolTip="Rebuild from these six logs into a new report, including yields during the restart."/>
+   <StackPanel x:Name="Table"/>
+   <CheckBox x:Name="LaserVoice" Margin="0,9,0,0" Foreground="#D1E1F3" IsChecked="True"
+    Content="Voice alert for a laser over 5s late · silent when multiple pilots are late"
+    ToolTip="Uses Commander voice and mute settings. Auto waits for a learned cycle. One call per pilot until both lasers resume."/>
+   <TextBlock Margin="0,9,0,2" Style="{StaticResource Hint}" TextWrapping="Wrap"
+    Text="Cycle in seconds per laser. Leave Auto to learn from paired yields. Recent shows normal yields in the last cycle, capped at two."/>
+   <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap"
+    Text="Up and down are estimated time summed across both lasers. Shared breaks are excluded. Hover over a pilot’s totals for ore and all-off time."/>
+   <TextBlock Margin="0,15,0,6" Text="ORE BREAKDOWN   /   UNITS INCLUDING CRITICAL BONUSES" Style="{StaticResource Hint}"/>
+   <Border Background="#111C2B" Padding="12,9" CornerRadius="6">
+    <TextBlock x:Name="Ore" Text="Waiting for mining yields" TextWrapping="Wrap" LineHeight="22"/>
+   </Border>
+   <DockPanel Margin="0,12,0,0">
+    <Button Content="Open reports" Click="OpenReports" DockPanel.Dock="Right" Padding="12,7"/>
+    <TextBlock x:Name="Info" Margin="0,0,10,0" Style="{StaticResource Hint}" TextWrapping="Wrap"
+      Text="Changing Drone recalculates that pilot’s role for the entire session."/>
+   </DockPanel>
+  </StackPanel>
+ </ScrollViewer>
+</Window>

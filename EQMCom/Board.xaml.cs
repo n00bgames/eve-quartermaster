@@ -16,7 +16,9 @@ partial class Board : Window
     [STAThread]
     public static int Main(string[] args)
     {
+        if (args.FirstOrDefault() == "--resource-probe") return ResourceProbe.Capture(args.Skip(1).ToArray());
         var app = new Application();
+        if (args.FirstOrDefault() == "--verify-moon") return Verification.VerifyMoon(args.Skip(1).ToArray());
         if (args.FirstOrDefault() == "--verify") return Verification.Run(args.Skip(1).ToArray());
         return app.Run(new Board());
     }
@@ -52,10 +54,17 @@ partial class Board : Window
             tray.DoubleClick += (_, _) => Restore();
             tray.ContextMenuStrip = new Forms.ContextMenuStrip();
             tray.ContextMenuStrip.Items.Add("Show Commander", null, (_, _) => Restore());
+            tray.ContextMenuStrip.Items.Add("Moon mining", null, (_, _) => { Restore(); OpenMoon(this, new()); });
             tray.ContextMenuStrip.Items.Add("Toggle voice mute", null, (_, _) => ToggleMute(this, new()));
             tray.ContextMenuStrip.Items.Add("Exit", null, (_, _) => Close());
             StateChanged += (_, _) => { if (WindowState == WindowState.Minimized) Hide(); };
         }
+        Closing += (_, e) =>
+        {
+            if (moon?.Running != true) return;
+            e.Cancel = true;
+            Dispatcher.InvokeAsync(() => { Restore(); OpenMoon(this, new()); });
+        };
         Closed += (_, _) =>
         {
             timer.Stop();
@@ -92,6 +101,7 @@ partial class Board : Window
             Names.Apply(replay);
             rendered = eventCount = -1;
             Draw();
+            moon?.RefreshBoard();
         }
     }
 
@@ -100,6 +110,12 @@ partial class Board : Window
         Show();
         WindowState = WindowState.Normal;
         Activate();
+    }
+
+    private void ShowMiningHeader(bool mining)
+    {
+        Title = mining ? "EQM Commander  •  Moon mining" : "EQM Commander  •  Offline replay";
+        BoardMode.Text = mining ? "Moon mining  /  Selected game logs" : "Simulated pilots  /  No client connected";
     }
 
     private void OpenMining(object sender, RoutedEventArgs e)
@@ -246,7 +262,7 @@ partial class Board : Window
         AudioStatus.Text = !speaker.Available ? "Visual only" : !speaker.Routed ? "Choose output" : speaker.Muted || Volume.Value < 1 ? "Silent" : "Windows audio";
     }
 
-    private static Brush ColorOf(string hex) => (Brush)new BrushConverter().ConvertFromString(hex)!;
+    internal static Brush ColorOf(string hex) => (Brush)new BrushConverter().ConvertFromString(hex)!;
     private static readonly Brush MutedText = ColorOf("#9AAFC6");
     private static readonly Brush[] ColorsByState = { ColorOf("#64E1BB"), ColorOf("#FFC064"), ColorOf("#FF788A"), ColorOf("#ADBBCD") };
     private static readonly Brush[] Backgrounds = { ColorOf("#122432"), ColorOf("#30281F"), ColorOf("#321F2C"), ColorOf("#202837") };

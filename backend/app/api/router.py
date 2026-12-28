@@ -8,6 +8,7 @@ from app.api.integration_esi_public import router as integration_esi_public_rout
 from app.api.eqmbot import router as eqmbot_router
 from app.api.eqmbot_interactions import router as eqmbot_interactions_router
 from app.api.ship_reports import router as ship_reports_router
+from app.api.ships import router as ships_router
 from app.api.account_sso import router as account_sso_router
 from app.api.asset_downloads import router as asset_downloads_router
 from app.api.password_recovery import router as password_recovery_router
@@ -83,6 +84,7 @@ api_router.include_router(eqmbot_interactions_router)
 api_router.include_router(client_links_router)
 api_router.include_router(account_sso_router)
 api_router.include_router(ship_reports_router)
+api_router.include_router(ships_router)
 api_router.include_router(ship_analytics_router)
 api_router.include_router(industry_reports_router)
 api_router.include_router(inventory_reports_router)

@@ -14,6 +14,7 @@ function formatApiError(detail: unknown): string {
 }
 
 function requestTimeoutMs(path: string): number {
+  if (path === "/commander/imports") return 60000;
   if (path === "/planetary-industry/resources/refresh") return 60000;
   if (path.startsWith("/intel-reports/")) return 90000;
   if (/^\/esi\/sync\/(?:characters\/all|character-skills\/all)\/[^/?]+/.test(path)) return 15000;

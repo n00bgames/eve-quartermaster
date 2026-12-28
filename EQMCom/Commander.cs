@@ -5,7 +5,7 @@ using Microsoft.Win32;
 
 namespace EQMCom;
 
-// Only prewritten templates and the scenario's fixed callsigns reach SAPI.
+// Speak pilot names as plain text in fixed templates.
 sealed class Commander : IDisposable
 {
     private dynamic? voice;
@@ -128,6 +128,11 @@ sealed class Commander : IDisposable
         current = null;
         if (Available) Try(() => voice!.Speak("", 3));
     }
+    internal void WarnLaser(string name)
+    {
+        if (Available && Routed && !Muted && Finished())
+            Try(() => voice!.Speak($"{name}, check your lasers.", 17));
+    }
     public void Preview(string callsign)
     {
         if (Available && Routed && !Muted && (current == null || Finished()))
@@ -146,13 +151,13 @@ sealed class Commander : IDisposable
         Try(() => done = voice!.WaitUntilDone(0));
         return done;
     }
-    internal int TestToMemory(Alert item)
+    internal int TestToMemory(Alert? item)
     {
         if (!Available) return 0;
         dynamic memory = Activator.CreateInstance(Type.GetTypeFromProgID("SAPI.SpMemoryStream", true)!)!;
         voice!.AudioOutputStream = memory;
-        Enqueue(item);
-        Pump(item.Second);
+        if (item == null) WarnLaser("Test Miner");
+        else { Enqueue(item); Pump(item.Second); }
         if (!Available || !voice!.WaitUntilDone(10000)) return 0;
         return memory.GetData().Length;
     }

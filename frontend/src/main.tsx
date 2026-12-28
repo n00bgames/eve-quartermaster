@@ -45,6 +45,8 @@ import { MarketOrdersPage } from "./features/market-orders/MarketOrdersPage";
 import { MarketAppraisalPage } from "./features/market/MarketAppraisalPage";
 import {ReceiptsPage} from "./features/receipts/ReceiptsPage";
 import {PublicReceiptPage} from "./features/receipts/ReceiptResults";
+import {ShipsPage} from "./features/ships/ShipsPage";
+import {Ship as ShipIcon} from "lucide-react";
 import { CorporateExchangePage } from "./features/exchange/CorporateExchangePage";
 import { PublicExchangeListingPage } from "./features/exchange/PublicExchangeListingPage";
 import { HyperNetTrackerPage } from "./features/hypernet/HyperNetTrackerPage";
@@ -89,6 +91,7 @@ import { UpcomingEventsWidget } from "./features/events/UpcomingEventsWidget";
 import { IndustrialSystemThreatWidget, LocalThreatWidget, PvpIntelWidget } from "./features/navigation/ThreatIntelWidgets";
 import { SystemDistanceCalculator } from "./features/navigation/SystemDistanceCalculator";
 import { RouteChecker } from "./features/navigation/RouteChecker";
+import {CommanderPanel} from "./features/commander/CommanderPanel";
 import {JourneyPanel} from "./features/journey/JourneyPanel";
 import { NavigationAtlas } from "./features/navigation/NavigationAtlas";
 import type { RouteRequest } from "./features/navigation/atlasTypes";
@@ -442,7 +445,7 @@ function App() {
 
     if (role === "quartermaster" || quartermasterOnly.current) {
       setData(emptyData);
-      if (!["#navigation", "#local-threat", "#industry-reports", "#receipts"].includes(window.location.hash)) setActiveTab("quartermaster");
+      if (!["#navigation", "#ships", "#eqmcom", "#local-threat", "#industry-reports", "#receipts"].includes(window.location.hash)) setActiveTab("quartermaster");
       return;
     }
 
@@ -563,9 +566,11 @@ function App() {
     const esiError = params.get("esi_error");
     if (window.location.hash.startsWith("#journey-view/") || window.location.hash.startsWith("#intel-report/") || window.location.hash.startsWith("#receipt/") || window.location.hash.startsWith("#local-scan/") || window.location.hash.startsWith("#d-scan/") || window.location.hash.startsWith("#industry-report/")) { setAuthReady(true); return; }
 
-    if (window.location.hash === "#navigation") setActiveTab("navigation");
+    if (window.location.hash === "#eqmcom") setActiveTab("eqmcom");
+    else if (window.location.hash === "#navigation") setActiveTab("navigation");
     else if (window.location.hash === "#structures") setActiveTab("structures");
     else if (window.location.hash === "#receipts") setActiveTab("receipts");
+    else if (window.location.hash === "#ships") setActiveTab("ships");
     else if (window.location.hash === "#ship-reports") setActiveTab("ship_reports");
     else if (window.location.hash === "#inventory-reports") setActiveTab("inventory_reports");
     else if (window.location.hash === "#industry-reports") setActiveTab("industry_reports");
@@ -631,6 +636,7 @@ function App() {
 
   useEffect(() => {
     if (locationHash.startsWith("#events")) setActiveTab("calendar_events");
+    else if (locationHash === "#ships") setActiveTab("ships");
     else if (locationHash.startsWith("#exchange")) setActiveTab("exchange");
     else if (locationHash.startsWith("#hypernet")) setActiveTab("hypernet");
     else if (locationHash.startsWith("#market-orders")) setActiveTab("market_orders");
@@ -775,6 +781,7 @@ function App() {
 
         <CommandNavigation><CustomNavigation entries={{
           overview: canView("overview") && <button className={activeTab === "overview" ? "active" : ""} onClick={() => setActiveTab("overview")}><Database size={18} /> Overview</button>,
+          eqmcom: canView("navigation") && <button className={activeTab === "eqmcom" ? "active" : ""} onClick={() => setActiveTab("eqmcom")}><Activity size={18} /> EQMCom</button>,
           navigation: canView("navigation") && <button className={activeTab === "navigation" ? "active" : ""} onClick={() => setActiveTab("navigation")}><MapIcon size={18} /> Navigation</button>,
           characters: canView("characters") && <button className={activeTab === "characters" ? "active" : ""} onClick={() => setActiveTab("characters")}><UserRoundCheck size={18} /> Characters</button>,
           skills: canView("skills") && <button className={activeTab === "skills" ? "active" : ""} onClick={() => { setSkillPlanFocusId(null); window.location.hash="skills"; setActiveTab("skills"); }}><GraduationCap size={18} /> Skills</button>,
@@ -795,6 +802,7 @@ function App() {
           plex: canView("plex") && <button className={activeTab === "plex" ? "active" : ""} onClick={() => { window.location.hash = "plex"; setActiveTab("plex"); }}><Coins size={18} /> PLEX Tracker</button>,
           bounty_analytics: canView("bounty_analytics") && <button className={activeTab === "bounty_analytics" ? "active" : ""} onClick={() => { window.location.hash = "bounties"; setActiveTab("bounty_analytics"); }}><TrendingUp size={18} /> Bounty Analytics</button>,
           notes: canView("notes") && <button className={activeTab === "notes" ? "active" : ""} onClick={() => setActiveTab("notes")}><NotebookTabs size={18} /> Notes & Lists</button>,
+          ships: canView("assets") && <button className={activeTab === "ships" ? "active" : ""} onClick={()=>{window.location.hash="ships";setActiveTab("ships");}}><ShipIcon size={18}/> Ships</button>,
           ship_reports: canView("ship_reports") && shipReportsAvailable && <button className={activeTab === "ship_reports" ? "active" : ""} onClick={()=>{window.location.hash="ship-reports";setActiveTab("ship_reports");}}><Boxes size={18}/> Ship Reports</button>,
           inventory_reports: canView("inventory_reports") && canView("assets") && <button className={activeTab === "inventory_reports" ? "active" : ""} onClick={()=>{window.location.hash="inventory-reports";setActiveTab("inventory_reports");}}><Boxes size={18}/> Inventory Report</button>,
           industry_reports: canView("industry_reports") && <button className={activeTab === "industry_reports" ? "active" : ""} onClick={()=>{window.location.hash="industry-reports";setActiveTab("industry_reports");}}><ClipboardList size={18}/> Industry Report</button>,
@@ -892,6 +900,7 @@ function App() {
 
         {activeTab === "roster" && canView("roster") && <Roster api={api} EveEntityIcon={EveEntityIcon} CharacterHoverName={CharacterHoverName} />}
 
+        {activeTab === "eqmcom" && canView("navigation") && <CommanderPanel key={user.id} userId={user.id} />}
         {activeTab === "navigation" && canView("navigation") && <NavigationPlanner currentUser={user} />}
 
         {activeTab === "receipts" && canView("market") && <ReceiptsPage api={api}/>}
@@ -964,6 +973,7 @@ function App() {
 
         {activeTab === "esi" && canView("esi") && <EsiSyncPage load={load} currentUser={user} api={api} ManagedForm={ManagedForm} Metric={Metric} CharacterHoverName={CharacterHoverName} />}
 
+        {activeTab === "ships" && canView("assets") && <ShipsPage key={user.id} />}
         {activeTab === "ship_reports" && canView("ship_reports") && shipReportsAvailable && <InventoryReportPage api={api} ships/>}
         {activeTab === "inventory_reports" && canView("inventory_reports") && canView("assets") && <InventoryReportPage api={api}/>}
         {activeTab === "industry_reports" && canView("industry_reports") && <IndustryReportPage api={api}/>}
@@ -2291,6 +2301,8 @@ function ManagedForm({ children, onSubmit, submitLabel = "Save" }: { children: R
 
 
 function titleFor(tab: string) {
+  if (tab === "eqmcom") return "EQMCom";
+  if(tab==="ships") return "Ships";
   if(tab==="ship_reports") return "Ship Reports";
   if(tab==="inventory_reports") return "Inventory Report";
   if(tab==="industry_reports") return "Industry Report";
@@ -2310,6 +2322,8 @@ function titleFor(tab: string) {
 
 
 function subtitleFor(tab: string) {
+  if (tab === "eqmcom") return "Client resources, flight reports and Commander settings.";
+  if(tab==="ships") return "Browse your hangars and price hulls for Corporate Exchange.";
   if(tab==="ship_reports") return "Private ship counts by hull type, character/corporation and location, with CSV and PDF exports.";
   if(tab==="inventory_reports") return "Private ship, module and full asset totals with owner detail and exports.";
   if(tab==="industry_reports") return "Industry materials, selected stock, blueprints, jobs and PI. Public views hide character identities.";

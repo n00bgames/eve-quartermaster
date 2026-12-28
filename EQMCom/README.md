@@ -1,6 +1,30 @@
-# EQM Commander 0.1.0-beta.3
+# EQM Commander 0.1.0-beta.4
 
 **Untested beta software.** Windows x64, .NET 10 Desktop Runtime. Local recording is available without an EQM account. Only use with English EVE Online game logs. The companion does not control game clients.
+
+## Moon mining
+
+Open **Moon mining** and check that all six pilot logs are current. Mark each drone-only pilot with **Drone**. Unchecked rows estimate two lasers from paired yields. Leave the cycle on Auto or enter seconds before starting. Changing a role recalculates the entire session. Choose **Start tracking** and minimize to keep recording. **Stop and save** writes a final JSON report. Resume with matching pilots and log start times to rebuild a new report from the original cutoff. Do not add overlapping reports together.
+
+**Voice alert** is on by default. Commander calls the pilot by name when a laser yield is more than five seconds overdue. It stays quiet when multiple pilots are late and waits for both lasers to resume before calling that pilot again. Auto waits for a learned cycle. Manual cycles still require two normal yields after starting. Critical bonuses and drones do not count. The two-second poll checks for continued mining by other pilots, so a call can take longer. The alert respects your voice settings and skips busy audio.
+
+Mining results are estimates from English logs. The roster and recordings contain pilot names. Keep them private. Open **EQMCom → Import** in EQM to save a finished session summary in the browser.
+
+## Client resources
+
+Open **Resources** in Commander. Windows counters refresh every two seconds until you close the window. Focus and background means cover the latest 15 minutes. The numbered clients are anonymous within the window session. Recording is optional. **Record session** writes JSONL in the application's Recordings/Resources folder. Use **Stop recording** and **Open reports** to review the file. No process names, window titles, pilot identities or game input are recorded.
+
+In EQM open **EQMCom → Resources → Open report**. In browsers with local file access, **Follow file** refreshes the chosen recording every five seconds while the page is visible. Files stay on the device. Reopen a file after leaving the module. **Reports** also provides the existing combat and hauling links. **Statistics** compares each client's working set by window state. **Settings** selects the planning target on this browser.
+
+### Repeatable comparison
+
+1. Keep graphics, resolution, scene, account count, other applications and monitor layout fixed. Wait for the clients to warm up. Record a five-minute baseline with another application in front.
+2. Manually focus one client for 60 seconds, focus another for 60 seconds and return to the first for 60 seconds. Repeat at least three times. Separately test minimized windows. Note any delays or stutter when returning. Two-second samples cannot measure frame or focus latency.
+3. Repeat the same route with one graphics or background frame-rate change at a time. Compare like-for-like samples of the same client, including CPU, private committed memory, resident RAM, GPU memory and paging. Separate quiet mining from high-effect combat.
+4. Before adding clients, check the worst available RAM, system commit margin and adapter memory. Add one client at a time. Pause if paging persists, responsiveness falls or memory approaches its limit. Projections use the last background average and assume other loads remain constant. Shared resources mean process totals are approximate.
+
+Counters use MiB for memory and host CPU percentages. GPU memory includes all Windows adapters. A missing counter is unavailable. Private bytes measure committed allocation. A working set includes shared pages. Page faults include soft faults. System page traffic includes file reads and writes. No automatic memory trimming, priority changes, client suspension or pagefile changes are performed.
+
 
 ## Getting started
 

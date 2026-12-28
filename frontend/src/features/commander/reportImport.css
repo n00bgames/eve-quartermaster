@@ -1,0 +1,30 @@
+.eqmc-import{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.eqmc-import h3{display:flex;align-items:center;gap:9px;margin:0}
+.eqmc-import .eqmc-actions{margin:8px 0;overflow-wrap:anywhere}
+.eqmc-import input[hidden]{display:none}
+.eqmc-import .eqmc-actions button.eqmc-open{background:var(--eqm-accent,#e8b84d);color:var(--eqm-accent-text,#101215)}
+.eqmc-import .eqmc-actions button:disabled{opacity:.45;cursor:default}
+.eqmc-import .ok,.eqmc-import h3 svg{color:var(--eqm-accent,#e8b84d)}
+.eqmc-import .destinations{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.eqmc-import .destinations div{padding:12px;border:1px solid var(--eqm-border,#3b4654);border-radius:8px;color:var(--eqm-muted,#aab4c2);font-size:13px;line-height:1.5}
+.eqmc-import .destinations strong{display:block;margin-bottom:5px;color:var(--eqm-text,#e9edf3);font-size:14px}
+.eqmc-import .table-wrap{max-height:420px;overflow:auto}
+.eqmc-import input[type=checkbox]{accent-color:var(--eqm-accent,#e8b84d);margin:0 8px 0 0;vertical-align:middle;width:15px;height:15px}
+@media(max-width:750px){
+ .eqmc-import .table-wrap{max-height:490px}
+ .eqmc-import .table-wrap table,.eqmc-import tbody{display:block;width:100%;min-width:0}
+ .eqmc-import .table-wrap thead{display:none}
+ .eqmc-import .table-wrap tr{display:grid;grid-template-columns:1fr auto;padding:7px;border-bottom:1px solid var(--eqm-border,#3b4654)}
+ .eqmc-hub .eqmc-import .table-wrap td{padding:2px 4px;border:0;text-align:left;white-space:normal;overflow-wrap:anywhere;font-size:12px}
+ .eqmc-hub .eqmc-import .table-wrap td:nth-child(even){text-align:right}
+ .eqmc-import .table-wrap td:first-child{font-weight:700}
+ .eqmc-import td:nth-child(3):after{content:' UTC'}
+ .eqmc-import td:nth-child(5):before{content:'ID '}
+ .eqmc-import .table-wrap td:nth-child(n+3){color:var(--eqm-muted,#aab4c2)}
+ .eqmc-import .table-wrap td.ok{color:var(--eqm-accent,#e8b84d)}
+}
+.eqmc-import .panel [role=alert]{color:#f4a78d;overflow-wrap:anywhere}
+.eqmc-import summary{cursor:pointer;overflow-wrap:anywhere}
+.eqmc-import details p{font-size:14px}
+@media(max-width:1000px){.eqmc-import .destinations{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.eqmc-import .destinations div{padding:8px}.eqmc-import h3{font-size:17px}.eqmc-import .eqmc-tabs{grid-template-columns:1fr 1fr}}

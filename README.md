@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/n00bgames/eve-quartermaster"><img alt="Project" src="https://img.shields.io/badge/project-eve--quartermaster-e8b84d?style=for-the-badge"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.7.12-4fb3c7?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.7.13-4fb3c7?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-70c894?style=for-the-badge">
 </p>
 
@@ -29,7 +29,31 @@
 
 EVE Quartermaster is a containerized, database-first EVE Online quartermaster and alliance operations tool. It tracks characters, corporations, assets, blueprints, recipes, skills, standings/contact sync, wallet snapshots, permissions, audit events, and long-term analytics from EVE ESI plus imported SDE data.
 
-The current version is **v2.7.12**. [Release notes](docs/releases/v2.7.12.md) · [Changelog](CHANGELOG.md) · [Android APK 2.7.12 / build 65](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.7.12/EQM.apk). Schema 0122 adds saved Commander recordings and hauling details. The fitting module remains in development.
+The current version is **v2.7.13**. [Release notes](docs/releases/v2.7.13.md) · [Changelog](CHANGELOG.md) · [Android APK 2.7.13 / build 66](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.7.13/EQM.apk). Schema 0122 is unchanged. The fitting module remains in development.
+
+### Ships
+
+Select a linked pilot and browse hulls by facility. Adjust the percentage of Jita Sell, Split or Buy and prepare a Corporate Exchange draft with the seller, location and quantities filled in. [Ships guide](docs/ships.md)
+
+![Ships and Exchange draft with synthetic prices](static/ss/v2.7.13/ships.png)
+
+### General database importer
+
+Open **EQMCom → Import** to preview observation files, combat and hauling recordings, mining summaries and client resources. Verify pilot IDs before saving private sightings. [Supported formats and destinations](docs/report-import.md)
+
+![General database importer with fictional reports](static/ss/v2.7.13/database-import.png)
+
+### EQMCom · Client resources
+
+Compare EVE client memory across focus changes. Open a local Commander recording or follow it in a compatible desktop browser. [Sampling guide](EQMCom/README.md#client-resources)
+
+![EQMCom resource dashboard with simulated readings](static/ss/v2.7.13/eqmcom-resources.png)
+
+### Moon mining in Windows Commander
+
+Commander calls the pilot by name when a laser yield is more than five seconds overdue. It stays quiet when multiple pilots are late and waits for both lasers to resume before calling that pilot again.
+
+![Moon mining and voice alerts with six synthetic pilots](static/ss/v2.7.13/moon-mining.png)
 
 ### Manufacturing · Market purchases and job PDFs
 
@@ -43,7 +67,7 @@ Search the local SDE and choose up to five stations, personal hangars, corporati
 
 ![Blueprint calculator using synthetic inventory](static/ss/v2.7.11/planner/planner.png)
 
-[EQM Commander for Windows](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.7.12/EQMCom-0.1.0-beta.3-win-x64.zip) is **untested beta software**. Open **Pilot names** to choose local callsigns and preview pronunciations. EQM still pairs with the original character name. [Setup, privacy and build instructions](EQMCom/README.md) · [More screenshots](docs/screenshots.md)
+[EQM Commander for Windows](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.7.13/EQMCom-0.1.0-beta.4-win-x64.zip) is **untested beta software**. Open **Pilot names** to choose local callsigns and preview pronunciations. EQM still pairs with the original character name. [Setup, privacy and build instructions](EQMCom/README.md) · [More screenshots](docs/screenshots.md)
 
 ![Commander pilot names](static/ss/v2.7.10/pilot-names.png)
 

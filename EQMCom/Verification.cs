@@ -7,7 +7,7 @@ using System.Windows.Media.Imaging;
 
 namespace EQMCom;
 
-static class Verification
+static partial class Verification
 {
     public static int Run(string[] files)
     {
@@ -114,6 +114,8 @@ static class Verification
             Check(new Replay(3).Timeline.Count == 0, "clean restart");
             Console.WriteLine("Replay and voice queue checks passed.");
             var board = new Board(true);
+            TestMoon(board);
+            ResourceWindow.Verify(board, Render);
             Check(board.Icon != null, "app icon");
             using (var trayIcon = Board.CreateTrayIcon())
                 Check(trayIcon.Width >= 16 && trayIcon.Height >= 16, "tray icon");
