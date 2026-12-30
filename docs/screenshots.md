@@ -1,5 +1,17 @@
 # EQM screenshot gallery
 
+## Shared Inventory · 2.8.1
+
+Captured during development of 2.8.1. The accounts, pilot, facility, prices and stock are fictional. [Capture receipt](../static/ss/v2.8.1/capture-receipt.json) · [Release notes](releases/v2.8.1.md)
+
+![Owner selecting five personal cans and excluding two ship classes](../static/ss/v2.8.1/configure.png)
+
+![Owner checking the recipient and eligible hulls before granting access](../static/ss/v2.8.1/ships.png)
+
+![Recipient browsing a read-only ammunition tab](../static/ss/v2.8.1/inventory.png)
+
+![Mobile search with filtered quantities, cubic metres and estimated ISK](../static/ss/v2.8.1/mobile.png)
+
 ## Fleet intelligence · 2.8.0 development previews
 
 Actual report views from a synthetic alliance with 544 generated killmails. [Capture details](../static/ss/v2.8.0/capture-receipt.json) · [Release notes](releases/v2.8.0.md)

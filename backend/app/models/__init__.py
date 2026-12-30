@@ -198,6 +198,7 @@ from app.models.combat_history import CombatRecording
 from app.models.intel_membership import IntelMembershipMonitor, IntelMembershipSnapshot
 
 from app.models.manual_pos import ManualPos
+from app.models.shared_inventory import InventoryShare
 
 from app.models.intel_activity import IntelActivitySample
 from app.models.structure_timer import StructureTimerConfig, StructureTimer, StructureTimerDelivery

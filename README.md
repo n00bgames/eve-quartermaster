@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/n00bgames/eve-quartermaster"><img alt="Project" src="https://img.shields.io/badge/project-eve--quartermaster-e8b84d?style=for-the-badge"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.8.0-4fb3c7?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.8.1-4fb3c7?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-70c894?style=for-the-badge">
 </p>
 
@@ -18,6 +18,14 @@
 </p>
 
 # EVE Quartermaster
+
+## Shared Inventory · 2.8.1
+
+Under **Inventory & Industry → Shared Inventory**, give another EQM account read-only access to up to ten personal hangar cans and an optional Ships tab. Choose the ship classes to hide, preview the result and revoke access at any time. Stock follows the pilot’s normal asset sync.
+
+[Setup and sharing guide](docs/shared-inventory.md) · [All previews](docs/screenshots.md#shared-inventory--281)
+
+![Shared Inventory with fictional accounts and stock](static/ss/v2.8.1/inventory.png)
 
 **Intel organization names (2.7):** repair missing corporation/alliance names in dossiers, history, associations and API/EQMBot/PDF reports; names lead identity cards while IDs remain available. [Coverage and behavior](docs/releases/v2.7.0.md). Included in 2.7.0.
 
@@ -37,7 +45,7 @@ Run a corporation or alliance Intel Report to compare 180, 90, 60 and 30 days of
 
 ![Recurring ship combinations in synthetic engagements](static/ss/v2.8.0/compositions.png)
 
-The current version is **v2.8.0**. [Release notes](docs/releases/v2.8.0.md) · [Changelog](CHANGELOG.md) · [Android APK 2.8.0 / build 67](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.8.0/EQM.apk). Schema 0122 is unchanged. The fitting module remains in development.
+The current version is **v2.8.1**. [Release notes](docs/releases/v2.8.1.md) · [Changelog](CHANGELOG.md) · [Android APK 2.8.1 / build 68](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.8.1/EQM.apk). Shared Inventory adds migration 0124 after 0122. The fitting module remains in development.
 
 ### Ships
 

@@ -45,6 +45,7 @@ import { MarketOrdersPage } from "./features/market-orders/MarketOrdersPage";
 import { MarketAppraisalPage } from "./features/market/MarketAppraisalPage";
 import {ReceiptsPage} from "./features/receipts/ReceiptsPage";
 import {PublicReceiptPage} from "./features/receipts/ReceiptResults";
+import {SharedInventory} from "./features/sharedInventory/SharedInventory";
 import {ShipsPage} from "./features/ships/ShipsPage";
 import {Ship as ShipIcon} from "lucide-react";
 import { CorporateExchangePage } from "./features/exchange/CorporateExchangePage";
@@ -445,7 +446,7 @@ function App() {
 
     if (role === "quartermaster" || quartermasterOnly.current) {
       setData(emptyData);
-      if (!["#navigation", "#ships", "#eqmcom", "#local-threat", "#industry-reports", "#receipts"].includes(window.location.hash)) setActiveTab("quartermaster");
+      if (!["#navigation", "#shared-inventory", "#ships", "#eqmcom", "#local-threat", "#industry-reports", "#receipts"].includes(window.location.hash)) setActiveTab("quartermaster");
       return;
     }
 
@@ -570,6 +571,7 @@ function App() {
     else if (window.location.hash === "#navigation") setActiveTab("navigation");
     else if (window.location.hash === "#structures") setActiveTab("structures");
     else if (window.location.hash === "#receipts") setActiveTab("receipts");
+    else if (window.location.hash === "#shared-inventory") setActiveTab("shared_inventory");
     else if (window.location.hash === "#ships") setActiveTab("ships");
     else if (window.location.hash === "#ship-reports") setActiveTab("ship_reports");
     else if (window.location.hash === "#inventory-reports") setActiveTab("inventory_reports");
@@ -636,6 +638,7 @@ function App() {
 
   useEffect(() => {
     if (locationHash.startsWith("#events")) setActiveTab("calendar_events");
+    else if (locationHash === "#shared-inventory") setActiveTab("shared_inventory");
     else if (locationHash === "#ships") setActiveTab("ships");
     else if (locationHash.startsWith("#exchange")) setActiveTab("exchange");
     else if (locationHash.startsWith("#hypernet")) setActiveTab("hypernet");
@@ -802,6 +805,7 @@ function App() {
           plex: canView("plex") && <button className={activeTab === "plex" ? "active" : ""} onClick={() => { window.location.hash = "plex"; setActiveTab("plex"); }}><Coins size={18} /> PLEX Tracker</button>,
           bounty_analytics: canView("bounty_analytics") && <button className={activeTab === "bounty_analytics" ? "active" : ""} onClick={() => { window.location.hash = "bounties"; setActiveTab("bounty_analytics"); }}><TrendingUp size={18} /> Bounty Analytics</button>,
           notes: canView("notes") && <button className={activeTab === "notes" ? "active" : ""} onClick={() => setActiveTab("notes")}><NotebookTabs size={18} /> Notes & Lists</button>,
+          shared_inventory: canView("assets") && <button className={activeTab === "shared_inventory" ? "active" : ""} onClick={()=>{window.location.hash="shared-inventory";setActiveTab("shared_inventory");}}><Boxes size={18}/> Shared Inventory</button>,
           ships: canView("assets") && <button className={activeTab === "ships" ? "active" : ""} onClick={()=>{window.location.hash="ships";setActiveTab("ships");}}><ShipIcon size={18}/> Ships</button>,
           ship_reports: canView("ship_reports") && shipReportsAvailable && <button className={activeTab === "ship_reports" ? "active" : ""} onClick={()=>{window.location.hash="ship-reports";setActiveTab("ship_reports");}}><Boxes size={18}/> Ship Reports</button>,
           inventory_reports: canView("inventory_reports") && canView("assets") && <button className={activeTab === "inventory_reports" ? "active" : ""} onClick={()=>{window.location.hash="inventory-reports";setActiveTab("inventory_reports");}}><Boxes size={18}/> Inventory Report</button>,
@@ -973,6 +977,7 @@ function App() {
 
         {activeTab === "esi" && canView("esi") && <EsiSyncPage load={load} currentUser={user} api={api} ManagedForm={ManagedForm} Metric={Metric} CharacterHoverName={CharacterHoverName} />}
 
+        {activeTab === "shared_inventory" && canView("assets") && <SharedInventory key={user.id} />}
         {activeTab === "ships" && canView("assets") && <ShipsPage key={user.id} />}
         {activeTab === "ship_reports" && canView("ship_reports") && shipReportsAvailable && <InventoryReportPage api={api} ships/>}
         {activeTab === "inventory_reports" && canView("inventory_reports") && canView("assets") && <InventoryReportPage api={api}/>}
@@ -2302,6 +2307,7 @@ function ManagedForm({ children, onSubmit, submitLabel = "Save" }: { children: R
 
 function titleFor(tab: string) {
   if (tab === "eqmcom") return "EQMCom";
+  if(tab==="shared_inventory") return "Shared Inventory";
   if(tab==="ships") return "Ships";
   if(tab==="ship_reports") return "Ship Reports";
   if(tab==="inventory_reports") return "Inventory Report";
@@ -2323,6 +2329,7 @@ function titleFor(tab: string) {
 
 function subtitleFor(tab: string) {
   if (tab === "eqmcom") return "Client resources, flight reports and Commander settings.";
+  if(tab==="shared_inventory") return "Share selected cans and ship hulls with another EQM account.";
   if(tab==="ships") return "Browse your hangars and price hulls for Corporate Exchange.";
   if(tab==="ship_reports") return "Private ship counts by hull type, character/corporation and location, with CSV and PDF exports.";
   if(tab==="inventory_reports") return "Private ship, module and full asset totals with owner detail and exports.";

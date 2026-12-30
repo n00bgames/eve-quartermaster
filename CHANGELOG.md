@@ -4,6 +4,12 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.8.1] - 2026-12-30
+
+- Share up to ten personal hangar cans and an optional Ships tab with another EQM account. Exclude hull classes, preview the recipient's view, edit or revoke access.
+- Browse searchable, sortable stock after each asset sync with combined quantities, sizes, volumes and estimated ISK where available. [Guide](docs/shared-inventory.md) · [Screenshots and release notes](docs/releases/v2.8.1.md)
+- Android build 68. Apply 0124_shared_inventory directly after 0122_commander_hauling. No new ESI scopes.
+
 ## [2.8.0] - 2026-12-30
 
 - Fleet Intelligence is in development. Treat reconstructed fights as intelligence signals only. Verify with killmails and current scouting.

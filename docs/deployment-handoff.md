@@ -1,5 +1,9 @@
 # EQM deployment handoff
 
+## Shared Inventory · 2.8.1
+
+Back up PostgreSQL and deploy the API, frontend and workers together. Startup applies `0124_shared_inventory` directly after `0122_commander_hauling`. The new table stores per-account grants and filters. No new ESI scope is needed. Verify the schema head, authenticated Assets permission, an anonymous 401 on `/api/shared-inventory`, and the matching web bundle. [Sharing guide](shared-inventory.md)
+
 **Current target:** consult the operator’s current private operating context before deployment. The SSH/remote examples below are historical and do not identify every installation’s current live host. Preserve the active Compose project, file overlays and data volumes when hosting moves.
 
 Updated: 2026-09-11. Connection and checkout verified with read-only SSH commands.

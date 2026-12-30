@@ -1,0 +1,40 @@
+{
+  "application_version": "2.8.0",
+  "status": "Shared Inventory development captures for release 2.8.1.",
+  "captured_at": "2026-12-30T22:09:12.5797757Z",
+  "source_commit": "9ebd2fbc7d8a2b8925f10542b2f9b6bf9c06d1a7",
+  "working_tree": "Shared Inventory local working tree on 2.8.0 before release. No version bump.",
+  "method": "Production Vite build loaded in headless Edge. Actual #shared-inventory module captured by frontend/tests/sharedInventory.browser.test.mjs. Desktop 1500x1660. Mobile checks at 390x860, full component capture at 390x1700.",
+  "provenance": "Playwright intercepted all HTTP requests. Synthetic owner and recipient, pilot, station, stock, prices and permissions. No user files, accounts, real hangar data or live services.",
+  "limitations": "Browser viewport simulation. Asset and pricing API responses are fictional fixtures. Backend sharing and authorization verified separately in isolated tests.",
+  "files": [
+    {
+      "filename": "configure.png",
+      "bytes": 130878,
+      "width": 1172,
+      "height": 1374,
+      "sha256": "9ae38d50b70af7fd2eae99955feccf9853f3fd78b4365b5a11e3b3d1ae370bb1"
+    },
+    {
+      "filename": "inventory.png",
+      "bytes": 182286,
+      "width": 1172,
+      "height": 1178,
+      "sha256": "27fe6779155a0e87c809fc001f02fbed3e0689a317acac632fe5e353eedf73be"
+    },
+    {
+      "filename": "mobile.png",
+      "bytes": 94457,
+      "width": 366,
+      "height": 1235,
+      "sha256": "fce6edda2499042d4830c415adaa0b84dccf7c93d3daff296a02b29c0f2af367"
+    },
+    {
+      "filename": "ships.png",
+      "bytes": 75813,
+      "width": 1172,
+      "height": 723,
+      "sha256": "8f411be7fcb0be33e2e02e1bd80c543b4d4e1faa187d3526daee80b138ed17ee"
+    }
+  ]
+}
