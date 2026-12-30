@@ -4,6 +4,17 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.8.0] - 2026-12-30
+
+- Fleet Intelligence is in development. Treat reconstructed fights as intelligence signals only. Verify with killmails and current scouting.
+- EQMBot adds fleet coverage and recent activity to corporation and alliance Intel replies with PDF and JSON attachments.
+
+- Compare 180, 90, 60 and 30 days of corporation or alliance combat, with six separate periods for detecting changes in fleet composition.
+- Group public killmails into estimated engagements. Review recurring hull combinations, observed group sizes, structure kills, capital timing, opponents, co-attackers and a system-by-hour heatmap.
+- See cached results while the Intel worker collects missing months. Coverage and sample limits remain visible.
+- Save frozen fleet assessments and export JSON, PDF or dossier Markdown. Scoped reports prefer current organization profiles with a ticker when cached names disagree.
+- Android source build 67. Fleet intelligence needs no additional database migration or ESI scope. [Screenshots and release notes](docs/releases/v2.8.0.md).
+
 ## [2.7.13] - 2026-12-28
 
 - Browse your linked pilots’ ships by facility, view empty hulls first and price Corporate Exchange drafts as a percentage of Jita Sell, Split or Buy.

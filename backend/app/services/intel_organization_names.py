@@ -59,6 +59,8 @@ def references(report,profile=None):
         for kind in KINDS:add(kind,p.get(kind+'_id'))
         add('corporation',p.get('executor_corporation_id'))
     for row in [*report.get('associates',[]),*(report.get('summary') or {}).get('associates',[])]:add(row.get('kind'),row.get('id'))
+    for key_name in ("partners","enemies","support","structure_targets"):
+        for row in report.get("fleet",{}).get(key_name,[]):add(row["kind"],row["id"])
     for row in report.get('affiliations',[]):add(row.get('kind'),row.get('eve_id'))
     for p in profiles:
         for row in p.get('history',[])[:500]:
@@ -75,6 +77,9 @@ def decorate(report,profiles,names):
         if identity and (name:=names.get((identity.get('kind'),identity.get('eve_id')))):identity['name']=name
     for row in [*report.get('associates',[]),*(report.get('summary') or {}).get('associates',[])]:
         if name:=names.get((row.get('kind'),row.get('id'))):row['name']=name
+    for key_name in ("partners","enemies","support","structure_targets"):
+        for row in report.get("fleet",{}).get(key_name,[]):
+            if name:=names.get((row["kind"],row["id"])):row["name"]=name
     for row in report.get('affiliations',[]):
         if name:=names.get((row.get('kind'),row.get('eve_id'))):row['name']=name
     for p in profiles:

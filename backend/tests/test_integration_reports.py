@@ -236,3 +236,52 @@ def test_worker_attaches_pdf_and_rechecks_after_render(bot,monkeypatch,revoked):
     assert job.status==('error' if revoked else 'completed')
     if revoked:assert 'synthetic attachment' not in str(FakeDiscord.outputs)
     else:assert FakeDiscord.outputs[-1][1][0][2]=='application/pdf' and FakeDiscord.outputs[-1][1][1][2]=='application/json'
+
+
+@pytest.mark.parametrize("kind",["corporation","alliance"])
+def test_discord_fleet_pdf_and_json_are_same_public_projection(bot,fresh,monkeypatch,kind):
+    (db,_,_),_=bot
+    public_key(bot)
+    FakeDiscord.outputs=[]
+    monkeypatch.setattr(worker,"Discord",FakeDiscord)
+    data=request(fresh,create(fresh,["intel:read","intel:refresh"]),fleet_history=True).json()
+    assert data["refresh_policy"]["fleet_status"]=="pending"
+    data["report"]["target"]["kind"]=kind
+    class Client:
+        def __init__(self,token):pass
+        async def close(self):pass
+        async def request(self,method,path,body=None,params=None):
+            if path=="intel/resolve":
+                return {"rows":[data["report"]["target"]]}
+            assert path=="intel/report" and params["kind"]==kind and params["fleet_history"]
+            return data
+    monkeypatch.setattr(worker,"EQMClient",Client)
+    assert signed(bot,payload("intel",{"name":"Synthetic","kind":kind})).json()["type"]==5
+    worker.run_command("777777777777777777")
+    db.expire_all()
+    job=db.get(EQMBotJob,"777777777777777777")
+    assert job.status=="completed" and job.ephemeral
+    text,files=FakeDiscord.outputs[-1]
+    assert "intelligence signal only" in text and "Collection in progress" in text
+    assert "Partial evidence" in text and "eqm-intel-report.pdf" in text and len(text)<=1850
+    assert files[0][0]=="eqm-intel-report.pdf" and files[0][2]=="application/pdf"
+    readable=pdf_text(files[0][1])
+    assert "Fleet intelligence" in readable and "intelligence signal only" in readable
+    assert "MUST NOT EXPORT" not in readable and b"MUST NOT EXPORT" not in files[1][1]
+    assert json.loads(files[1][1])["report"]["fleet"]==data["report"]["fleet"]
+
+
+def test_discord_monthly_backfill_honors_refresh_scope_and_cooldowns(fresh):
+    from app.models.intel import IntelCollection
+    db,_,_=fresh
+    read=create(fresh,["intel:read"])
+    write=create(fresh,["intel:read","intel:refresh"])
+    assert request(fresh,read,fleet_history=True).status_code==200
+    assert request(fresh,write,refresh_mode="never",fleet_history=True).status_code==200
+    assert not db.scalar(select(IntelCollection.id))
+    for _ in range(2):
+        data=request(fresh,write,fleet_history=True).json()
+        assert data["refresh_policy"]["fleet_status"]=="pending"
+    assert db.scalar(select(func.count()).select_from(IntelCollection))==1
+    assert db.get(IntegrationKey,write["key"]["id"]).refresh_count==1
+    assert db.scalar(select(IntelCollection.id)) not in json.dumps(data)

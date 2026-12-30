@@ -90,9 +90,12 @@ async def resolve(body: ResolveName, principal=Depends(scoped('intel:resolve')),
 
 
 @router.get('/intel/report')
-async def report(kind: Kind, eve_id: int = Query(gt=0, le=2147483647), days: int = Query(30, ge=1, le=90),
+async def report(kind: Kind, eve_id: int = Query(gt=0, le=2147483647), days: int = Query(30, ge=1, le=180),
     refresh_mode: Literal['auto','never','always'] = 'auto', format: Literal['json','discord','pdf'] = 'json',
+    fleet_history: bool = False,
     principal=Depends(scoped('intel:read')), db: Session = Depends(get_db)):
+    if days>90 and kind not in ("corporation","alliance"):
+        raise HTTPException(422, "Only corporation and alliance reports support more than 90 days")
     identity = target(db, kind, eve_id)
     row, user = keys.checked(db, principal, 'intel:read')
     can_refresh = 'intel:refresh' in row.scopes and 'intel:refresh' in keys.available_scopes(db, user)
@@ -115,7 +118,7 @@ async def report(kind: Kind, eve_id: int = Query(gt=0, le=2147483647), days: int
     if profile.get('data',{}).get('name'):
         identity = {**identity, 'name':profile['data']['name']}
     end = keys.now()
-    start, end = window(end-timedelta(days=days), end)
+    start, end = window(end-timedelta(days=days), end, kind)
     # Explicit public projection only: never return the staff /intel-reports/report envelope.
     result = builder.build_public(db, identity, start, end)
     from app.services.intel_organization_names import hydrate
@@ -123,7 +126,37 @@ async def report(kind: Kind, eve_id: int = Query(gt=0, le=2147483647), days: int
     profile_data=dict(profile['data']) if isinstance(profile.get('data'),dict) else None
     if profile_data is not None:profile['data']=profile_data
     result=await hydrate(db,result,lambda:keys.checked(db,principal,'intel:read'),profile=profile_data,source_factory=PublicSource)
+    # A current organization profile with a ticker takes precedence over an older combat-name cache.
+    from app.services.intel_organization_names import valid_name
+    if (kind in ("corporation","alliance") and profile_data and not profile.get("stale")
+            and profile_data.get("ticker") and valid_name(profile_data.get("name"),kind,eve_id)):
+        result["target"]["name"]=profile_data["name"]
     keys.checked(db, principal, 'intel:read')
+    # An interactive bot request may opt into monthly collection. Watches and
+    # read-only reports only consume retained fleet evidence.
+    if fleet_history and result.get("fleet") and refresh_mode != "never" and can_refresh:
+        from app.services import fleet_history as history
+        from app.models.intel import IntelCollection, IntelSubject
+        needs_history = any(m["status"] in ("unknown","stale") for m in result["fleet"]["coverage"])
+        if needs_history and not attempt.get("blocked_status"):
+            try:
+                active = db.scalar(select(IntelCollection.id).join(IntelSubject).where(
+                    IntelSubject.kind==kind, IntelSubject.eve_id==eve_id,
+                    IntelCollection.status.in_(["queued","running"])))
+                if active:
+                    attempt["fleet_status"]="pending"
+                else:
+                    if not attempt["attempted"]:
+                        keys.charge_refresh(db, principal)
+                    _, owner = keys.checked(db, principal, "intel:refresh")
+                    queued = history.enqueue(db, owner, result["target"], end)
+                    attempt["fleet_status"]="cached" if queued["status"]=="cached" else "pending"
+            except HTTPException as exc:
+                if exc.status_code not in (409,429):
+                    raise
+                db.rollback()
+                attempt["fleet_status"]="unavailable"
+            keys.checked(db,principal,"intel:read")
     state = refresh.status(db, kind, eve_id)
     attempt['required'] = not state.get('finished_at') or state.get('status') != 'completed'
     observed = result['summary']['pvp_killmails'] > 0

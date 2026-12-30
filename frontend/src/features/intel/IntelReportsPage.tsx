@@ -13,6 +13,7 @@ import {AllianceCorporations} from "./AllianceCorporations";
 import {IntelSubjectBrowser} from "./IntelSubjectBrowser";
 import {IntelAssociates} from "./IntelAssociates";
 import {IntelEvidenceNotice} from "./IntelEvidenceNotice";
+import {FleetIntel} from "../intelReports/FleetIntel";
 import {downloadCombatDossier} from "./combatDossier";
 import "./intel.css";
 const base="/intel";
@@ -133,6 +134,7 @@ export function IntelReportsPage({api}:{api:ApiClient}) {
    {loading&&<p role="status" className="muted">Updating retained evidence…</p>}
    {tab==="Timeline"&&<IntelSightingTimeline report={report}/>}
    {tab==="Overview"&&summary&&<>
+    {report.fleet&&<FleetIntel key={report.subject.id} fleet={report.fleet} target={report.subject}/>}
     {report.subject.kind!=="character"&&<IntelMembership key={selectedId} api={api} subjectId={selectedId} kind={report.subject.kind} fromAt={report.window.from_at} toAt={report.window.to_at}/>}
     {report.subject.kind==="alliance"&&<AllianceCorporations key={`corps-${selectedId}`} api={api} subjectId={selectedId} revision={report.latest_collection?.updated_at} onOpen={candidate=>void track(candidate)}/>}
     <section className="panel intel-sighting-summary"><strong>{summary.sightings} reported sightings</strong><p className="muted">Separate from killmail evidence; each sighting adds 0 kills and 0 losses.</p><button onClick={()=>setTab("Timeline")}>View sighting timeline</button></section>

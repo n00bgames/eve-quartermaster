@@ -25,3 +25,16 @@ test("empty and NPC-only evidence are explicit without copying private fields",(
  r.summary.evidence=[{id:124,time:"2026-11-17T03:00:00Z",side:"victim",system_id:30000001,npc_only:true}];
  assert.match(combatDossierMarkdown(r),/victim; NPC-only/);
 });
+
+
+test("fleet Markdown includes public measurements and excludes unrelated records",()=>{
+ const r=report();
+ r.fleet={start:r.window.from_at,end:r.window.to_at,coverage:[{status:"checked"}],confidence:"Low",
+   summary:["Repeated hulls"],notice:"Incomplete evidence",limited:true,
+   windows:[{days:180,kills:9,losses:3,destroyed:500,lost:125,missing:0,engagements:8,capitals:2,structures:1}],
+   compositions:[{name:"A | B",counts:[8,5,3,1],trend:"Steady",ships:[{name:"Cerberus",typical:3}]}],
+   privateNote:"PRIVATE",battles:[{notes:"PRIVATE"}]} as unknown as IntelReport["fleet"];
+ const text=combatDossierMarkdown(r);
+ for(const s of ["Fleet intelligence","1/1 months checked","analysis limited","180 | 9 | 3 | 500","3 × Cerberus","8 / 5 / 3 / 1"])assert(text.includes(s));
+ assert(!text.includes("PRIVATE"));
+});

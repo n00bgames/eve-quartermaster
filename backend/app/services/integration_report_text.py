@@ -26,6 +26,30 @@ def _count(value):
     return f"{value:,}" if isinstance(value, int) else "unknown"
 
 
+def fleet_lines(payload):
+    """Bounded organization summary. Never include a private collection identifier."""
+    fleet = payload["report"]["fleet"]
+    coverage = fleet["coverage"]
+    checked = sum(row["status"]=="checked" for row in coverage)
+    lines = ["**Fleet intelligence · in development** — Use as an intelligence signal only.",
+             f"180 days · {checked}/{len(coverage)} months checked"]
+    if checked<len(coverage) or fleet["limited"]:
+        lines.append("Partial evidence. Missing records can hide activity.")
+    status = payload.get("refresh_policy",{}).get("fleet_status")
+    if status=="pending":
+        lines.append("Collection in progress. Run again later for updated figures.")
+    elif status=="unavailable":
+        lines.append("Collection unavailable. Showing cached evidence.")
+    recent = fleet["windows"][-1]
+    if recent["kills"] or recent["losses"]:
+        lines.append(f'Last 30 days · {recent["kills"]:,} kills · {recent["losses"]:,} losses · {recent["engagements"]:,} estimated fights')
+    lead = [c for c in fleet["compositions"] if c["counts"][-1]>=2 and c["name"] not in ("Mixed hulls","Unidentified")]
+    if lead:
+        lead.sort(key=lambda c:-c["counts"][-1])
+        lines.append("Recent lead hulls · "+", ".join(clean(c["name"])[:50] for c in lead[:3]))
+    return lines
+
+
 def render(payload: dict, *, pdf_url: str | None = None) -> str:
     """Render a bounded summary without returning the underlying JSON payload."""
     report = payload.get("report") or {}
@@ -43,6 +67,8 @@ def render(payload: dict, *, pdf_url: str | None = None) -> str:
         f"Evidence: {clean(payload.get('evidence_status') or 'unknown')}",
     ]
 
+    if report.get("fleet"):
+        lines.extend(fleet_lines(payload))
     if payload.get("evidence_status") == "uncollected":
         lines.append("Combat data has not been collected. Missing evidence is unknown, not zero activity.")
     else:

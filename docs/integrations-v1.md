@@ -1,10 +1,10 @@
-# Scoped integration API v1 — EQM 2.7.13
+# Scoped integration API v1 — EQM 2.8.0
 
-**2.7.4 extension:** detailed planet rankings, security filters, Discord-ready Intel summaries and separate public community-only access are documented below. The current application hotfix is 2.7.13; integration routes remain unchanged.
+**2.7.4 extension:** detailed planet rankings, security filters, Discord-ready Intel summaries and separate public community-only access are documented below. Version 2.8.0 adds 180-day fleet summaries to corporation and alliance JSON and PDF reports. These routes use retained evidence. Queue monthly collection from Intel Reports or pass `fleet_history=true` for an interactive report. This requires refresh permission and quota to queue work. Cached-only requests never start jobs. A pending result can be requested again later.
 
 **Organization-name repair (2.7):** report reads may now make a bounded public ESI lookup for missing corporation/alliance names. Existing public names are reused, failures retain IDs with a notice, and old snapshots remain frozen. This is separate from combat/character collection; existing permissions/scopes suffice. [Behavior and limits](releases/v2.7.0.md).
 
-Released in EQM 2.6.1. Apply migrations **0117_integration_keys → 0118_eqmbot** after 0116 with matching backend/frontend when a release is authorized. Current Android release: 2.7.13/build66; current schema: 0122_commander_hauling (after 0121_combat_history). No new ESI scope is required.
+Released in EQM 2.6.1. Apply migrations **0117_integration_keys → 0118_eqmbot** after 0116 with matching backend/frontend when a release is authorized. Android source targets 2.8.0/build67. Fleet intelligence reuses the existing Intel tables. No new ESI scope is required.
 
 ## Connection and OpenAPI specification
 
@@ -33,7 +33,7 @@ All paths below are relative to `/api/integrations/v1`. Every response is JSON, 
 | Scope | Current EQM authorization | Operations |
 | --- | --- | --- |
 | `intel:resolve` | Intel Reports section + existing Intel Analyst/Officer/Recruiter requirement | `POST /intel/resolve` — exact public EVE identity resolution; `kind` any/character/corporation/alliance/system |
-| `intel:read` | Same Intel Reports authorization | `GET /intel/report?kind=…&eve_id=…&days=30` — retained public combat projection, 1–90 days |
+| `intel:read` | Same Intel Reports authorization | `GET /intel/report?kind=…&eve_id=…&days=30` — retained public combat projection, 1–90 days for systems and characters, 1–180 for corporations and alliances |
 | `intel:refresh` | Same + normal write eligibility | `POST /intel/refresh` — bounded public zKill/ESI pull, normal shared target cooldowns |
 | `market:read` | Market section | `GET /market/items?q=…`; `POST /market/prices` — up to 20 pasted item lines and 3 of jita/amarr/hek/dodixie/rens |
 | `navigation:route` | Navigation section | `GET /navigation/systems?q=…`; `POST /navigation/route` — gate routing with safer/highsec settings, avoidance and map context |

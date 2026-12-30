@@ -257,7 +257,7 @@ async def metadata_stage(job_id: str,token: str,source,factory):
         row.coverage=data
         capped=any(data.get(feed,{}).get("status")=="page_cap" for feed in ("kills","losses"))
         row.status="partial" if capped or data.get("membership",{}).get("status") in {"partial","unavailable"} else "completed";row.stage="finished";row.finished_at=now();row.lease_token=None;row.lease_until=None
-        db.execute(delete(IntelSourceCache).where(IntelSourceCache.key.like("page:%"),IntelSourceCache.expires_at<now()-timedelta(days=1)))
+        db.execute(delete(IntelSourceCache).where(or_(IntelSourceCache.key.like("page:%"),IntelSourceCache.key.like("fleet-v1:%")),IntelSourceCache.expires_at<now()-timedelta(days=1)))
         db.commit()
 
 
@@ -272,6 +272,10 @@ async def run_collection(job_id: str,source=None,factory=SessionLocal):
                 row=owned_job(db,job_id,token)
                 if row is None:return
                 stage=row.stage;db.commit()
+            if stage=="fleet":
+                from app.services.fleet_history import fleet_page
+                await fleet_page(job_id,token,source,factory)
+                return
             if stage=="profile":await profile_stage(job_id,token,source,factory)
             elif stage=="membership":await membership_stage(job_id,token,source,factory)
             elif stage in {"kills","losses"}:await page_stage(job_id,token,source,factory)

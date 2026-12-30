@@ -74,9 +74,9 @@ def evidence_facts(db: Session, subject: IntelSubject, from_at: datetime, to_at:
         victim_column=getattr(Killmail,f"victim_{subject.kind}_id")
         attacker_column=getattr(KillmailAttacker,f"{subject.kind}_id")
         relevant=or_(victim_column==subject.eve_id,exists().where(KillmailAttacker.killmail_id==Killmail.killmail_id,attacker_column==subject.eve_id))
-    query=select(Killmail.killmail_id,Killmail.killmail_time,Killmail.solar_system_id,Killmail.victim_character_id,Killmail.victim_corporation_id,Killmail.victim_alliance_id,Killmail.victim_ship_type_id,ZkillEnrichment.npc,ZkillEnrichment.solo).outerjoin(ZkillEnrichment,ZkillEnrichment.killmail_id==Killmail.killmail_id).where(relevant,Killmail.killmail_time>=from_at,Killmail.killmail_time<to_at).order_by(Killmail.killmail_time.desc(),Killmail.killmail_id.desc()).limit(FACT_LIMIT+1)
+    query=select(Killmail.killmail_id,Killmail.killmail_time,Killmail.solar_system_id,Killmail.victim_character_id,Killmail.victim_corporation_id,Killmail.victim_alliance_id,Killmail.victim_ship_type_id,ZkillEnrichment.npc,ZkillEnrichment.solo,ZkillEnrichment.estimated_total_value).outerjoin(ZkillEnrichment,ZkillEnrichment.killmail_id==Killmail.killmail_id).where(relevant,Killmail.killmail_time>=from_at,Killmail.killmail_time<to_at).order_by(Killmail.killmail_time.desc(),Killmail.killmail_id.desc()).limit(FACT_LIMIT+1)
     rows=db.execute(query).all(); limited=len(rows)>FACT_LIMIT; rows=rows[:FACT_LIMIT]
-    facts={row.killmail_id:{"id":row.killmail_id,"time":utc(row.killmail_time),"system_id":row.solar_system_id,"npc_only":row.npc is True,"solo":row.solo is True,
+    facts={row.killmail_id:{"id":row.killmail_id,"time":utc(row.killmail_time),"system_id":row.solar_system_id,"npc_only":row.npc is True,"solo":row.solo is True,"isk":float(row.estimated_total_value) if row.estimated_total_value is not None else None,
         "victim":{"character_id":row.victim_character_id,"corporation_id":row.victim_corporation_id,"alliance_id":row.victim_alliance_id,"ship_type_id":row.victim_ship_type_id},"attackers":[]} for row in rows}
     participants=0; missing_kills=set()
     for offset in range(0,len(rows),800):
@@ -96,11 +96,11 @@ def evidence_facts(db: Session, subject: IntelSubject, from_at: datetime, to_at:
         for row in db.scalars(select(EveType).where(EveType.type_id.in_(list(type_ids)[offset:offset+800]))).all():types[row.type_id]={"id":row.type_id,"name":row.name,"group_id":row.group_id}
     system_ids={f["system_id"] for f in facts.values()}; systems=read_metadata(db,"system",system_ids)
     for offset in range(0,len(system_ids),800):
-        srows=db.execute(select(EveSystem.system_id,EveSystem.name,EveRegion.region_id,EveRegion.name.label("region_name")).outerjoin(EveConstellation,EveConstellation.constellation_id==EveSystem.constellation_id).outerjoin(EveRegion,EveRegion.region_id==EveConstellation.region_id).where(EveSystem.system_id.in_(list(system_ids)[offset:offset+800]))).all()
-        systems.update({row.system_id:{"name":row.name,"region_id":row.region_id,"region_name":row.region_name} for row in srows})
+        srows=db.execute(select(EveSystem.system_id,EveSystem.name,EveRegion.region_id,EveSystem.security_status,EveRegion.name.label("region_name")).outerjoin(EveConstellation,EveConstellation.constellation_id==EveSystem.constellation_id).outerjoin(EveRegion,EveRegion.region_id==EveConstellation.region_id).where(EveSystem.system_id.in_(list(system_ids)[offset:offset+800]))).all()
+        systems.update({row.system_id:{"name":row.name,"region_id":row.region_id,"security":row.security_status,"region_name":row.region_name} for row in srows})
     for fact in facts.values():
         meta=systems.get(fact["system_id"],{})
-        fact.update(system_name=meta.get("name") or f"System {fact['system_id']}",region_id=meta.get("region_id"),region_name=meta.get("region_name"))
+        fact.update(security=meta.get("security"),system_name=meta.get("name") or f"System {fact['system_id']}",region_id=meta.get("region_id"),region_name=meta.get("region_name"))
         if fact["attackers"] and not any(p.get("character_id") for p in fact["attackers"]):fact["npc_only"]=True
         for attacker in fact["attackers"]:
             weapon=types.get(attacker.get("weapon_type_id"),{})
@@ -152,6 +152,12 @@ def build_report(db: Session, subject: IntelSubject, from_at: datetime, to_at: d
         profile["corporations"]=[{"id":eid,"name":corporations.get(eid,f"Corporation {eid}")} for eid in profile["corporation_ids"]]
     from app.services.intel_affiliations import read as affiliations
     from app.services.intel_membership_report import read as membership_report
-    return {"association_filters":{"max_attackers":association_max_attackers,"min_days":association_min_days,"sort":association_sort},"membership":membership_report(db,subject,from_at,to_at),"affiliations":affiliations(db,subject),"schema_version":SCHEMA_VERSION,"subject":subject_info,"window":{"from_at":from_at,"to_at":to_at},"summary":summary,"sightings":sightings,"coverage":coverage,"total_associates":total_associates,
+    fleet_data = {}
+    if subject.kind in ("corporation","alliance") and not subject.archived:
+        from app.services.fleet_intel import assess
+        end=min(utc(to_at),datetime.now(timezone.utc))
+        if end.year>=2003:
+            fleet_data["fleet"]=assess(db,subject,end,utc(from_at),facts,types,limited)
+    return {**fleet_data,"association_filters":{"max_attackers":association_max_attackers,"min_days":association_min_days,"sort":association_sort},"membership":membership_report(db,subject,from_at,to_at),"affiliations":affiliations(db,subject),"schema_version":SCHEMA_VERSION,"subject":subject_info,"window":{"from_at":from_at,"to_at":to_at},"summary":summary,"sightings":sightings,"coverage":coverage,"total_associates":total_associates,
             "latest_collection":collection_payload(latest) if latest else None,"observations":[{"source":row.source,"observed_at":row.observed_at,"payload":row.payload} for row in history],
             "definitions":{"associates":"Shared attacker appearances; not proof of same fleet or intent. Engagements use same-system gaps of at most 30 minutes.","smartbomb":"Subject's own attacker weapon is a smartbomb (SDE group 72). Confirmed share uses all observed PvP kills; missing weapon metadata remains unknown. Frequent means at least five confirmed kills and at least 20% of observed kills.","badges":"Upstream badges keep their own rolling windows and are not recalculated for the selected report dates.","evidence":"Up to 200 recent records; ranking evidence links are samples (up to 10 per row)."}}

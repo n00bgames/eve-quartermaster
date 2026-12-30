@@ -48,10 +48,11 @@ class SaveInput(TargetInput):
     anonymous:StrictBool=True
     retention:Literal['30m','1h','2h','12h','24h','3days','7days','30days','permanent']='24h'
 
-def window(start,end):
+def window(start,end,kind=None):
+    limit=180 if kind in ("corporation","alliance") else 90
     if start.tzinfo is None or end.tzinfo is None:raise HTTPException(422,'Use timezone-aware UTC report dates')
     start,end=utc(start),utc(end)
-    if start>=end or end-start>timedelta(days=90) or start>=now():raise HTTPException(422,'Choose a past-start report window of at most 90 days')
+    if end.year < 2003 or start>=end or end-start>timedelta(days=limit) or start>=now():raise HTTPException(422,f'Choose a past-start report window of at most {limit} days')
     return start,min(end,now())
 def target(db,kind,eid):
     if kind=='system':
@@ -107,11 +108,48 @@ async def resolve(payload:ResolveInput,user:User=Depends(get_current_user),db:Se
 
 @router.get('/report')
 async def report(kind:Kind,eve_id:int=Query(gt=0,le=2147483647),from_at:datetime=Query(),to_at:datetime=Query(),user:User=Depends(get_current_user),db:Session=Depends(get_db)):
-    start,end=window(from_at,to_at);identity=target(db,kind,eve_id)
+    start,end=window(from_at,to_at,kind);identity=target(db,kind,eve_id)
     public=builder.build_public(db,identity,start,end)
     uid=user.id
     public=await hydrate(db,public,lambda:revalidate(db,uid),source_factory=source_factory)
     return {'public_report':public,'internal_sightings':builder.internal_sightings(db,eve_id,start,end,user.id) if kind=='system' else None,'refresh':refresh.status(db,kind,eve_id)}
+
+class FleetInput(TargetInput):
+    to_at: datetime
+
+
+@router.post('/fleet-history', status_code=202)
+def fleet_history(payload:FleetInput, user:User=Depends(get_current_user), db:Session=Depends(get_db)):
+    from app.services.fleet_history import enqueue
+    writable(db,user)
+    if payload.to_at.tzinfo is None or not (datetime(2003,11,1,tzinfo=timezone.utc) <= utc(payload.to_at) <= now()+timedelta(days=1)):
+        raise HTTPException(422,"Choose a valid UTC report end")
+    return enqueue(db,user,target(db,payload.kind,payload.eve_id),min(now(),utc(payload.to_at)))
+
+
+class PdfInput(TargetInput):
+    from_at: datetime
+    to_at: datetime
+
+
+@router.post('/pdf')
+async def report_pdf(payload:PdfInput, user:User=Depends(get_current_user), db:Session=Depends(get_db)):
+    from app.services.integration_report_pdf import pdf_response
+    start,end=window(payload.from_at,payload.to_at,payload.kind)
+    identity=target(db,payload.kind,payload.eve_id)
+    uid=user.id
+    public=builder.build_public(db,identity,start,end)
+    public=await hydrate(db,public,lambda:revalidate(db,uid),source_factory=source_factory)
+    return pdf_response('intel',dict(report=public,refresh=refresh.status(db,payload.kind,payload.eve_id),
+                                      evidence_status="retained public evidence"))
+
+
+@router.get('/snapshots/{token}/pdf')
+def snapshot_pdf(token:str,user:User=Depends(get_current_user),db:Session=Depends(get_db)):
+    from app.services.integration_report_pdf import pdf_response
+    row=owned(db,token,user)
+    return pdf_response('intel',dict(report=row.payload,evidence_status="frozen snapshot"))
+
 
 @router.post('/refresh')
 async def pull(payload:TargetInput,user:User=Depends(get_current_user),db:Session=Depends(get_db)):
@@ -148,7 +186,7 @@ def metadata(row):
 
 @router.post('/snapshots',status_code=201)
 async def save(payload:SaveInput,request:Request,user:User=Depends(get_current_user),db:Session=Depends(get_db)):
-    writable(db,user);start,end=window(payload.from_at,payload.to_at);identity=target(db,payload.kind,payload.eve_id)
+    writable(db,user);start,end=window(payload.from_at,payload.to_at,payload.kind);identity=target(db,payload.kind,payload.eve_id)
     count=db.scalar(select(func.count()).select_from(LocalScanReport).where(LocalScanReport.report_kind=='intel',LocalScanReport.created_by_user_id==user.id,LocalScanReport.created_at>now()-timedelta(minutes=1))) or 0
     if count>=10:raise HTTPException(429,'Save at most 10 Intel snapshots per minute')
     # Only this public projection is stored. No staff response/request object is

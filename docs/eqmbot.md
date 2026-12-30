@@ -92,6 +92,12 @@ Successful creates/updates reset all fields, selected item/search results and ed
 
 [Synthetic previews](screenshots.md#eqmbot-watch-management--eqm-262). Released in 2.6.2.
 
+## Fleet intelligence · EQM 2.8.0
+
+Use `/eqm intel name:Example Alliance kind:alliance` or `/eqm intel name:Example Corporation kind:corporation`. The PDF and JSON include the trailing 180-day assessment even when the main report covers fewer days. Use `public:true` only for an intended channel where public replies are allowed. Replies otherwise remain ephemeral.
+
+The feature is in development. Treat fleet patterns only as intelligence signals. Check individual killmails and current scouting. With refresh permission and sufficient quota, interactive commands can queue missing public history. Run the command again after collection for updated coverage. Read-only keys and `refresh:false` use retained combat data. Scheduled watches do not request historical collection. Existing slash registration is sufficient.
+
 ## Intel and scan attachments — EQM 2.6.2
 
 In 2.6.2, `/eqm intel`, `/eqm dscan` and `/eqm local` attach a readable PDF alongside their detailed JSON. Ambiguous name matches return choices in JSON instead of inventing a report. Existing private-by-default responses and current role/channel/key authorization checks still apply to every attachment, including a final check after rendering. Scan PDFs reuse the website layouts without private markings or extra image-source requests.

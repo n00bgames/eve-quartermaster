@@ -62,6 +62,7 @@ async def execute(client,command,options):
         if len(resolved['rows'])!=1:return resolved
         target=resolved['rows'][0]
         return await client.request('GET','intel/report',params={'kind':target['kind'],'eve_id':target['eve_id'],'days':options.get('days',30),
+            'fleet_history':target['kind'] in ('corporation','alliance') and options.get('refresh') is not False,
             'refresh_mode':'always' if options.get('refresh') else 'never' if options.get('refresh') is False else 'auto'})
     if command=='price':return await client.request('POST','market/prices',{'text':options['item']+' '+str(options.get('quantity',1)),'hubs':[options.get('hub','jita')]})
     if command=='route':return await client.request('POST','navigation/route',{'origin':options['origin'],'destination':options['destination'],
@@ -279,6 +280,11 @@ def render(command,result):
     if isinstance(data,dict):
         if 'report' in data:
             report=data['report'];summary=report.get('summary',{});lines.append(clean(report.get('target',{}).get('name')))
+            if command=='intel' and report.get('fleet'):
+                from app.services.integration_report_text import fleet_lines
+                lines.extend(fleet_lines(data))
+                lines.append("Fleet assessment attached in eqm-intel-report.pdf.")
+                lines.append(f"Selected window · {data.get('days',30)} days")
             lines.append('Evidence: '+clean(data.get('evidence_status','unknown')))
             if data.get('evidence_status') == 'uncollected':lines.append('Combat data has not been collected. Missing evidence is unknown, not zero activity.')
             else:lines.append(f"Observed kills: {summary.get('kills',0):,} · losses: {summary.get('losses',0):,} · combat pilots: {summary.get('combat_pilots',0):,}")

@@ -301,3 +301,7 @@ Back up the database before updating. Apply 0121_combat_history and 0122_command
 ## Ships and EQMCom · v2.7.13
 
 Rebuild the frontend, API and both workers. Keep the existing 0122 schema and volumes. Verify that Ships, draft creation and observation import require a signed-in account. The new features need no additional ESI scopes. Public order lookups and character resolution require ESI connectivity.
+
+## Fleet intelligence · 2.8.0
+
+Fleet reports reuse Intel collections, the source cache and canonical killmail tables. There is no fleet-specific migration. Preserve other pending migrations and queues. Roll out matching API, Intel worker and frontend code together. Drain active fleet jobs before rolling back to a worker without the fleet stage. Confirm public API pacing, worker progress, snapshot expiry and anonymous rejection for collection and private PDFs. Check cache size and response time on a busy alliance. Android source build 67. No new ESI scopes.

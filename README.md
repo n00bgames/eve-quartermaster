@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/n00bgames/eve-quartermaster"><img alt="Project" src="https://img.shields.io/badge/project-eve--quartermaster-e8b84d?style=for-the-badge"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.7.13-4fb3c7?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.8.0-4fb3c7?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-70c894?style=for-the-badge">
 </p>
 
@@ -29,7 +29,15 @@
 
 EVE Quartermaster is a containerized, database-first EVE Online quartermaster and alliance operations tool. It tracks characters, corporations, assets, blueprints, recipes, skills, standings/contact sync, wallet snapshots, permissions, audit events, and long-term analytics from EVE ESI plus imported SDE data.
 
-The current version is **v2.7.13**. [Release notes](docs/releases/v2.7.13.md) · [Changelog](CHANGELOG.md) · [Android APK 2.7.13 / build 66](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.7.13/EQM.apk). Schema 0122 is unchanged. The fitting module remains in development.
+**Fleet Intelligence is in development. Use it only as an intelligence signal.** · [Release notes](docs/releases/v2.8.0.md) · [Fleet intelligence guide](docs/fleet-intelligence.md)
+
+Run a corporation or alliance Intel Report to compare 180, 90, 60 and 30 days of public combat. Review common ship combinations, changes in lead hulls, engagement locations, capital appearances and structure kills. Open individual timelines to inspect the supporting evidence. EQMBot includes the assessment in the PDF and JSON attached to `/eqm intel` replies.
+
+![Fleet intelligence overview with a fictional alliance](static/ss/v2.8.0/overview.png)
+
+![Recurring ship combinations in synthetic engagements](static/ss/v2.8.0/compositions.png)
+
+The current version is **v2.8.0**. [Release notes](docs/releases/v2.8.0.md) · [Changelog](CHANGELOG.md) · [Android APK 2.8.0 / build 67](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.8.0/EQM.apk). Schema 0122 is unchanged. The fitting module remains in development.
 
 ### Ships
 

@@ -1,3 +1,4 @@
+import {FleetIntel} from "./FleetIntel";
 import {useState} from "react";
 import {IntelEvidenceNotice} from "../intel/IntelEvidenceNotice";
 import {AnalyticsPane} from "../../components/AnalyticsPane";
@@ -11,6 +12,7 @@ export function IntelReportView({report,sightings}:{report:PublicReport;sighting
  const target=report.target;
  return <div className="intel-report-results">
   <header className="panel"><span className="eyebrow">Intel Report · {target.kind}</span><h2>{target.name}</h2><p>{utc(report.window.from_at)} — {utc(report.window.to_at)}</p><p className="muted">Generated {utc(report.generated_at)} · <a href={zkill(target.kind,target.eve_id)} target="_blank" rel="noreferrer">Open target on zKillboard</a></p></header>
+  {report.fleet&&<FleetIntel fleet={report.fleet} target={target}/>}
   <IntelEvidenceNotice/>
   {report.name_resolution?.notice&&<p className="notice inline">{report.name_resolution.notice}</p>}
   <p className="notice inline">{report.coverage.notice}{report.coverage.analysis_limited&&` Analysis capped at ${n(report.coverage.killmail_limit)} killmails / the participant budget.`}</p>

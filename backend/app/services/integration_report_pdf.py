@@ -94,6 +94,42 @@ def intel_pdf(payload):
     section('Observed combat in this window')
     table(['Measure','Observed count'],[(k.replace('_',' ').title(),summary.get(k)) for k in ('kills','losses','combat_pilots','systems','pvp_killmails','npc_killmails')],[.65,.35])
     story.append(p(report['coverage']['notice'],note))
+    fleet = report.get("fleet")
+    if fleet:
+        section("Fleet intelligence | 180 days")
+        story.append(p("In development. Use as an intelligence signal only. Check the killmails and confirm with current scouting before committing a fleet."))
+        if payload.get("refresh_policy",{}).get("fleet_status")=="pending":
+            story.append(p("Collection in progress. Run the command again later for updated figures.",note))
+        checked = sum(row["status"]=="checked" for row in fleet["coverage"])
+        story.append(p(f'{stamp(fleet["start"])} to {stamp(fleet["end"])} | {checked}/{len(fleet["coverage"])} months checked | {fleet["confidence"]} confidence',note))
+        if fleet["limited"]:story.append(p("Analysis limit reached. Counts are partial.",note))
+        story.append(p(" ".join(fleet["summary"])))
+        story.append(p(fleet["notice"],note))
+        def isk(value):
+            return f"{value:,.0f}" if value is not None else "Unknown"
+        table(["Days","Kills","Lost","ISK destroyed","ISK lost","Efficiency","Unpriced"],
+            [(r["days"],r["kills"],r["losses"],isk(r["destroyed"]),isk(r["lost"]),
+              str(r["efficiency"])+"%" if r["efficiency"] is not None else "-",r["missing"]) for r in fleet["windows"]],
+            [.09,.09,.09,.23,.21,.15,.14])
+        section("Independent 30-day periods")
+        table(["From UTC","Fights","Median pilots","Capitals¹","Structures²","Leading hull"],
+            [(r["start"][:10],r["engagements"],r["median"],r["capitals"],r["structures"],
+              r["leading"][0]["name"] if r["leading"] else "-") for r in fleet["periods"]],[.18,.1,.15,.13,.16,.28])
+        story.append(p("1. Engagements with observed capitals. 2. Structure kills. Median counts groups of two or more.",note))
+        section("Observed compositions")
+        table(["Lead hull","180 / 90 / 60 / 30 days","Trend","Hulls and typical counts when present"],
+            [(c["name"]," / ".join(map(str,c["counts"])),c["trend"],
+              ", ".join(f'{s["name"]} x {s["typical"]:g}' for s in c["ships"][:6])) for c in fleet["compositions"]],[.19,.19,.21,.41])
+        story.append(p("Each pilot contributes one representative hull per engagement. Trends compare the last two independent periods.",note))
+        for title,key in [("Systems","areas"),("Targets","targets"),("Structure kills","structures"),("Capital classes","capitals"),
+                          ("Co-attackers","partners"),("Opponents","enemies"),("Capital co-attackers","support")]:
+            story.append(p(title+" · "+(", ".join(f'{r["name"]} ({r["count"]})' for r in fleet[key]) or "None observed"),note))
+        section("Recent reconstructed engagements")
+        table(["Start UTC","Systems","Pilots","Lead hull","Kills / losses","Evidence"],
+            [(stamp(b["start"]),", ".join(b["systems"][:4]),b["size"] or "?",b["name"],
+              f'{b["stats"]["kills"]} / {b["stats"]["losses"]}',
+              Paragraph(f'<link href="https://zkillboard.com/kill/{int(b["evidence"][0])}/" color="#176a85">{int(b["evidence"][0])}</link>',base))
+              for b in fleet["battles"][:12]],[.22,.23,.09,.18,.13,.15])
     section('Activity hours (UTC)')
     story.append(p(report['activity_hours']['notice']+f" Sample: {report['activity_hours']['sample_size']} PvP killmails.",note))
     drawing=Drawing(usable,100); values=[r['killmails'] for r in report['utc_hours']]; maximum=max(values,default=0) or 1

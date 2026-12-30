@@ -1,5 +1,19 @@
 # EQM screenshot gallery
 
+## Fleet intelligence · 2.8.0 development previews
+
+Actual report views from a synthetic alliance with 544 generated killmails. [Capture details](../static/ss/v2.8.0/capture-receipt.json) · [Release notes](releases/v2.8.0.md)
+
+![Four rolling windows and six independent periods](../static/ss/v2.8.0/overview.png)
+
+![Lead hull changes and recurring pairs](../static/ss/v2.8.0/compositions.png)
+
+![System heatmap, structure activity and capital involvement](../static/ss/v2.8.0/operations.png)
+
+![Reconstructed engagement with a structure kill](../static/ss/v2.8.0/engagements.png)
+
+![Mobile fleet overview](../static/ss/v2.8.0/mobile.png)
+
 ## Ships · 2.7.13
 
 [Synthetic capture details](../static/ss/v2.7.13/capture-receipt.json) · [Ships guide](ships.md)

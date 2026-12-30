@@ -80,8 +80,8 @@ def test_security_filter_limits_nearby_planets_before_resource_ranking(pi_data):
         EveStargate(stargate_id=300023,system_id=30000021,destination_system_id=30000001),
         EveSystemObject(object_id=40001100,system_id=30000020,name='Demo High I',kind='planet',type_id=13,radius=5000000),
         EveSystemObject(object_id=40001101,system_id=30000021,name='Demo Null I',kind='planet',type_id=13,radius=5000000),
-        PiResourceProvider(planet_id=40001100,densities={'base_metals':90},fetched_at=time.time()),
-        PiResourceProvider(planet_id=40001101,densities={'base_metals':91},fetched_at=time.time()),
+        PiResourceProvider(planet_id=40001100,densities={'base_metals':90},measured={},fetched_at=time.time()),
+        PiResourceProvider(planet_id=40001101,densities={'base_metals':91},measured={},fetched_at=time.time()),
     ])
     db.commit()
     for value,expected in [('high',{'Demo High I'}),('low',{'Demo Center I','Demo Center II','Demo System 2 I','Demo System 2 II','Demo System 3 III','Demo System 3 IV'}),('null',{'Demo Null I'}),('no_null',{'Demo High I','Demo Center I','Demo Center II','Demo System 2 I','Demo System 2 II','Demo System 3 III','Demo System 3 IV'})]:

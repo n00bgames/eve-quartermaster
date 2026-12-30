@@ -84,7 +84,11 @@ def build_public(db, target, start, end):
         activity=dict(available=any(row['jumps'] is not None or row['ship_kills'] is not None for row in series),samples=len(samples),
             latest_reported_at=max((utc(row.observed_at).isoformat() for row in samples),default=None),
             notice='ESI counts cover the hour ending at the upstream Last-Modified time. Missing feed/history stays unknown; ESI has no historical backfill here. Wormhole totals are not published. Counts are sampled when reports run or activity is refreshed.')
-    return dict(schema_version='eqm.intel-report.v1',target=dict(target),window={'from_at':start.isoformat(),'to_at':end.isoformat()},generated_at=now().isoformat(),
+    extra = {}
+    if subject.kind in ("corporation", "alliance"):
+        from app.services.fleet_intel import assess
+        extra["fleet"] = assess(db, subject, end, start, facts, types, limited)
+    return dict(**extra,schema_version='eqm.intel-report.v1',target=dict(target),window={'from_at':start.isoformat(),'to_at':end.isoformat()},generated_at=now().isoformat(),
         summary=dict(killmails=len(facts),pvp_killmails=len(facts)-npc_count,npc_killmails=npc_count,kills=kills,losses=losses,combat_pilots=len(pilots),systems=len(systems)),
         active_systems=top_systems,common_hulls=top_hulls,combat_pilots=ranking[:50],utc_hours=[dict(hour=h,killmails=hours[h]) for h in range(24)],hourly=series,
         recent_killmails=recent,esi_activity=activity,

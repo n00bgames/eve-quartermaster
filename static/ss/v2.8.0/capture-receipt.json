@@ -1,0 +1,47 @@
+{
+  "application_version": "2.8.0",
+  "status": "2.8.0 development preview with synthetic data",
+  "captured_at": "2026-12-30T15:19:13.530468+00:00",
+  "source_commit": "654c6cc1b9255b1d134bea2b176ba73087dd00b7",
+  "working_tree": "2.8.0 working tree before release commit",
+  "method": "Production Vite bundle, actual IntelReportView in public snapshot route. Headless Edge with intercepted public snapshot response. Desktop 1300x2050, mobile 390x860. Engagements cropped to the first expanded structure fight.",
+  "provenance": "backend/tests/test_fleet_intel.py::test_180_day_report_render_and_trends generated 544 fictional public killmails in isolated SQLite, with synthetic coverage markers and an illustrative display name. No real pilots, accounts, fleet logs or live services.",
+  "limitations": "External requests blocked, including EVE ship images. Browser viewport simulation only. Collection and identity responses tested with fixtures.",
+  "files": [
+    {
+      "filename": "compositions.png",
+      "bytes": 411317,
+      "width": 1264,
+      "height": 1114,
+      "sha256": "a9f6d29cc43a7ba46719ab1a279744e53a4766ed746b95abc8de1bc297812493"
+    },
+    {
+      "filename": "engagements.png",
+      "bytes": 257539,
+      "width": 1264,
+      "height": 831,
+      "sha256": "f248a9bcf9c7ece2e02f954f201edd9989815cc736731413b0fc8fcf5a06ffd1"
+    },
+    {
+      "filename": "mobile.png",
+      "bytes": 326707,
+      "width": 370,
+      "height": 1833,
+      "sha256": "41cceb149ed263e20fc9774eecb51ee5b01b8aece45fab3e452135031e78ec4e"
+    },
+    {
+      "filename": "operations.png",
+      "bytes": 563863,
+      "width": 1264,
+      "height": 1442,
+      "sha256": "d4ded00617647c99e9752fbf5c000e39519401df5ccb19ce2b38b7f7d56dd2d4"
+    },
+    {
+      "filename": "overview.png",
+      "bytes": 434525,
+      "width": 1264,
+      "height": 944,
+      "sha256": "00c3789304c7440823e28539ceaad0bca0af492b567e066cfe92eb29ff857a4d"
+    }
+  ]
+}

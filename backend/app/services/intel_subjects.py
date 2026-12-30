@@ -115,6 +115,10 @@ def remove_report(db, subject):
         db.execute(delete(model).where(model.subject_id == subject.id))
     # Scan observations belong to scans, not dossiers, and retain their privacy
     # and expiry-independent lifecycle. Canonical killmails are shared too.
+    from app.models.intel import IntelSourceCache
+    for prefix in ("fleet-history", "fleet-v1"):
+        db.execute(delete(IntelSourceCache).where(
+            IntelSourceCache.key.like(f"{prefix}:{subject.kind}:{subject.eve_id}:%")))
     subject.archived = True
     subject.priority = False
     subject.public_data = {}
