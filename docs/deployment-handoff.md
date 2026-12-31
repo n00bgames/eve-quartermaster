@@ -1,5 +1,9 @@
 # EQM deployment handoff
 
+## Component checklists · 2.8.5
+
+Back up PostgreSQL and update all application services together. Migration `0132_ship_components` follows `0130_ship_job_projects` and adds nullable checklist visibility and completion timestamps. Existing links stay unchanged until the builder shows or checks the list. Verify anonymous denial on the components endpoint, the signed-out tracking page and the frontend bundle. Preserve job records, timestamps and link settings during recovery.
+
 ## Selected Industry jobs · 2.8.4
 
 Back up PostgreSQL, then update all app services together. Migration `0130_ship_job_projects` follows `0128_ship_jobs` and adds a nullable list of selected ESI job IDs to manufacturing_jobs. Existing customer links keep their original visibility until a builder explicitly selects jobs. Check anonymous denial on the picker, invalid token rejection, the signed-out view and the frontend bundle. Preserve all private ledger rows and token values during recovery.

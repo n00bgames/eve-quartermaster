@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, Field, StrictBool, StringConstraints
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, defer
 
@@ -13,7 +13,7 @@ from app.db.session import get_db
 from app.models import EveGroup, EveType, ManufacturingJob, ManufacturingJobItem, ShipDesk, ShipOrder, User
 from app.services import build_planner
 from app.services.quartermaster_access import oversight_scope
-from app.services.ship_job_projects import customer_project, projects
+from app.services.ship_job_projects import customer_project, projects, utc
 from app.services.permissions import can_view_section, quartermaster_read_only
 from app.services.ship_hulls import CAPSULE_GROUP
 
@@ -168,7 +168,7 @@ def linked_job(db, row):
 
 
 def tracked_order(db, token):
-    pair = db.execute(select(ShipOrder, ManufacturingJob.shared_project_ids)
+    pair = db.execute(select(ShipOrder, ManufacturingJob)
         .join(ManufacturingJob, ManufacturingJob.ship_order_id == ShipOrder.id)
         .where(ManufacturingJob.tracking_token == token, ManufacturingJob.created_by_user_id == ShipOrder.owner_id)
         .options(defer(ShipOrder.plan)).execution_options(populate_existing=True)).one_or_none()
@@ -178,18 +178,26 @@ def tracked_order(db, token):
     return pair
 
 
+def component_list(job, *, private_view=False):
+    return [{"name": item.item_name, "quantity": int(item.quantity), "completed_at": utc(item.completed_at),
+             **({"type_id": item.item_type_id} if private_view else {})}
+            for item in sorted(job.items, key=lambda item: item.item_name.casefold())]
+
+
 @router.post("/public/tracking")
 async def track(data: Link, db: Session = Depends(get_db)):
-    row, selected = tracked_order(db, data.token)
+    row, job = tracked_order(db, data.token)
     details = []
-    if selected:
+    if job.shared_project_ids:
         scope = await oversight_scope(db, owner_id=row.owner_id, jobs_only=True)
         # Verification may refresh a corporate grant and commit. Recheck the capability afterwards.
-        row, selected = tracked_order(db, data.token)
-        details = [customer_project(p) for p in projects(db, scope, selected or [])]
+        row, job = tracked_order(db, data.token)
+        details = [customer_project(p) for p in projects(db, scope, job.shared_project_ids or [])]
     response = {key: getattr(row, key) for key in ("reference", "requester", "hull", "quantity", "status")}
     if details:
         response["projects"] = details
+    if job.components_visible:
+        response["components"] = component_list(job)
     return response
 
 
@@ -251,6 +259,49 @@ def planned_order(db, user, order_id, revision=None):
     if not job:
         raise HTTPException(409, "Save the plan before sharing this job.")
     return row, job
+
+
+class CheckComponent(Sharing):
+    type_id: Id
+    complete: StrictBool
+
+
+class ChecklistVisibility(Sharing):
+    visible: StrictBool
+
+
+def checklist(row, job):
+    return {"revision": row.revision, "visible": job.components_visible,
+            "components": component_list(job, private_view=True)}
+
+
+@router.get("/{order_id}/components")
+def components(order_id: int, user=Depends(planner), db: Session = Depends(get_db)):
+    return checklist(*planned_order(db, user, order_id))
+
+
+@router.put("/{order_id}/components")
+def update_components(order_id: int, data: CheckComponent | ChecklistVisibility,
+                      user=Depends(planner), db: Session = Depends(get_db)):
+    row, job = planned_order(db, user, order_id, data.revision)
+    if isinstance(data, ChecklistVisibility):
+        job.components_visible = data.visible
+    else:
+        item = next((item for item in job.items if item.item_type_id == data.type_id), None)
+        if not item:
+            raise HTTPException(404, "Component is not part of this saved job.")
+        if data.complete:
+            if item.completed_at is None:
+                item.completed_at = datetime.now(timezone.utc)
+            if job.components_visible is None:
+                job.components_visible = True
+        else:
+            item.completed_at = None
+    row.revision += 1
+    db.flush()
+    result = checklist(row, job)
+    db.commit()
+    return result
 
 
 @router.get("/{order_id}/projects")
@@ -461,6 +512,7 @@ def save_job(db, row, plan, items):
             output_type_id=row.product_id, output_quantity=row.quantity, status=JOB_STATUS[row.status],
             name=f"{row.reference} · {row.hull}"[:255])
         db.add(job)
+    finished = {(item.item_type_id, item.quantity): item.completed_at for item in job.items if item.completed_at}
     # The ledger records gross hull inputs. The linked plan handles sub-builds and stock.
     remaining = (row.quantity + recipe["output"] - 1) // recipe["output"]
     copies = plan.copies.get(row.product_id, [])
@@ -477,6 +529,8 @@ def save_job(db, row, plan, items):
         item_type_id=line["id"], item_name=by_id[line["id"]]["name"],
         quantity=sum(max(runs, (line["quantity"] * runs * (100 - me) + 99) // 100) for runs, me in lots))
         for line in recipe["inputs"]]
+    for item in job.items:
+        item.completed_at = finished.get((item.item_type_id, item.quantity))
     return job
 
 

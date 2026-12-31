@@ -3,6 +3,7 @@ import {Check, Clipboard, ExternalLink, Factory, Link2, RefreshCw, Ship} from "l
 import {api} from "../../../lib/api";
 import type {Order} from "./ShipOrders";
 import {ProjectFrame,ProjectPicker,type Project} from "./LinkedProjects";
+import {ComponentChecklist,ComponentList,type ComponentLine} from "./ComponentChecklist";
 
 const root = "/ship-orders";
 const progress = ["queued", "building", "ready", "delivered"];
@@ -14,7 +15,7 @@ const description:Record<string,string> = {
   delivered:"Your builder has marked this order as delivered.",
   cancelled:"Your builder has cancelled this order. Contact them with your reference for details."
 };
-type Tracking = Pick<Order,"reference"|"requester"|"hull"|"quantity"|"status"> & {projects?:Project[]};
+type Tracking = Pick<Order,"reference"|"requester"|"hull"|"quantity"|"status"> & {projects?:Project[];components?:ComponentLine[]};
 const errorText = (e:unknown) => e instanceof Error ? e.message : "Could not update the job.";
 
 export function CustomerJob({token}:{token:string}){
@@ -64,6 +65,7 @@ export function CustomerJob({token}:{token:string}){
           })}
         </ol>}
         <div className="so-update"><h2>{labels[job.status]}</h2><p>{description[job.status]}</p></div>
+        {!!job.components?.length&&<ComponentList lines={job.components}/>}
         {!!job.projects?.length&&<ProjectFrame projects={job.projects}/>}
       </div>}
       {error && <p role="alert">{error}</p>}
@@ -74,8 +76,8 @@ export function CustomerJob({token}:{token:string}){
   </main>;
 }
 
-type AccessProps = {order:Order;onChange:(order:Order)=>void;disabled?:boolean};
-export function JobAccess({order,onChange,disabled}:AccessProps){
+type AccessProps = {order:Order;onChange:(order:Order)=>void;disabled?:boolean;planChanged?:boolean};
+export function JobAccess({order,onChange,disabled,planChanged}:AccessProps){
   const [busy,setBusy]=useState(false);
   const [copied,setCopied]=useState("");
   const [error,setError]=useState("");
@@ -94,7 +96,7 @@ export function JobAccess({order,onChange,disabled}:AccessProps){
   return <fieldset disabled={busy||disabled} className="so-stack so-access">
     <div className="so-row">
       <div className="so-description"><strong><Link2 size={15}/> {token?"Customer link active":"Private job"}</strong>
-        <small>Anyone with this link can see the pilot name, hull, quantity, reference, status and selected Industry jobs. Only share it with your customer.</small>
+        <small>Anyone with this link can see the pilot name, hull, quantity, reference, status, shared checklist and selected Industry jobs. Only share it with your customer.</small>
       </div>
       {!token && <button onClick={()=>change("create")}>Create customer link</button>}
     </div>
@@ -109,6 +111,7 @@ export function JobAccess({order,onChange,disabled}:AccessProps){
       <button onClick={()=>change("revoke")}>Revoke link</button>
     </div>}
     {error&&<p role="alert">{error}</p>}
+    <ComponentChecklist order={order} onChange={onChange} locked={planChanged}/>
     <ProjectPicker order={order} onChange={onChange}/>
   </fieldset>;
 }

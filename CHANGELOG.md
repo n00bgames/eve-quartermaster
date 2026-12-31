@@ -4,6 +4,12 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.8.5] - 2026-12-31
+
+- Check off the required quantities on a saved hull job. The first check shares all hull inputs, pending lines, progress and UTC completion times on the existing customer link. You can hide the list independently of selected Industry jobs.
+- Undo a check to clear its timestamp. Re-saving keeps completed lines when type and quantity match. [Release notes and screenshots](docs/releases/v2.8.5.md)
+- Apply migration `0132_ship_components` after `0130_ship_job_projects`. Android build 72.
+
 ## [2.8.4] - 2026-12-31
 
 - Show selected synced EVE jobs on an existing customer link. New jobs stay hidden until the builder shares them. Customers see runs, progress and finish times without installer, facility or cost details.

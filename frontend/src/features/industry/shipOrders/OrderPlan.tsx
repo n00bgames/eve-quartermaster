@@ -109,7 +109,7 @@ export function OrderPlan({orderId,blueprints,exit,onMarket}:Props){
     {order.job?<section className="so-box so-stack">
       <div className="so-row"><h3>Industry job #{order.job.id} · {order.status}</h3>
         <button disabled={busy} onClick={()=>{if(confirmExit())window.location.hash="industry";}}>Open Industry</button></div>
-      <JobAccess order={order} onChange={setOrder} disabled={busy}/>
+      <JobAccess order={order} onChange={setOrder} disabled={busy} planChanged={dirty||editing}/>
     </section>:<small>Saving creates a private Industry job. You can share its status after saving.</small>}
     <section className="so-box so-stack" ref={editor} style={{scrollMarginTop:150}}>
       <div className="so-row"><h3>Blueprints & recipes</h3><small>{dirty?"Unsaved changes":"Order settings"} · {items.filter(i=>i.recipe).length} recipes · {plan.manual.length} manual</small></div>

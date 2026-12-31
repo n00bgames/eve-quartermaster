@@ -47,3 +47,13 @@ The standalone migration `0128_ship_jobs` follows `0126_ship_orders`. No new ESI
 4. **Preview** the existing customer link. A read-only frame shows product, activity, runs, status, finish time and last sync. Times are UTC. The tracker checks EQM every minute while visible. EVE data advances on the next Industry sync. The overall order status remains under builder control.
 
 New jobs never appear automatically. Uncheck jobs or use **Clear selection**, then save to remove them. Clearing the list hides the panel. Inaccessible jobs are hidden and saving removes those selections. Selections belong to the order and survive replacing or recreating the customer link. Revoking the link disables the entire customer view.
+
+## Component checklist (2.8.5)
+
+Open **Industry → Ship jobs** and expand **Manage link** or **Share job** if several orders appear. You can also open a saved plan directly. Choose **Component checklist** to see every direct input in the saved hull job, including purchased items. Quantities cover the entire order after hull ME and copy rounding, before stock deductions. Lower-level recipes and stock sources stay private.
+
+Check a line when its full quantity is ready. EQM saves the server time in UTC. Unchecking clears the time and returns that line to Pending. Checking it again records a new time. The progress count tracks component types. It leaves the order status and linked EVE jobs unchanged.
+
+The first check shares the whole list on the job's customer link, including pending lines. Choose **Show on customer link** to share before anything is finished. **Hide from customer** keeps the list private even as you check more items. Anyone with the link can read a shared list. The customer view updates on refresh or its next one-minute check.
+
+Existing linked jobs require no new save. Save plan edits before checking off components. Matching item types and quantities retain their completion times on re-save. Changed quantities and new components start pending. Removed lines disappear.

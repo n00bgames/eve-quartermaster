@@ -1,0 +1,33 @@
+{
+  "application_version": "2.8.4",
+  "status": "Ship component checklist development captures for release 2.8.5.",
+  "captured_at": "2026-12-31T07:14:04.5525826Z",
+  "source_commit": "ec5337a308fa860858bd48f81f8ac7129d99a795",
+  "working_tree": "Component checklist working tree on 2.8.4 before release.",
+  "method": "Production Vite bundle in headless Edge. frontend/tests/shipOrders.browser.test.mjs captures the builder checklist and read-only tracking page at 1512x1810 and the customer view at 390x850.",
+  "provenance": "Real order endpoints connected to backend/tests/ship_orders_preview.py in isolated Docker via stdin and TestClient. Synthetic SQLite data and local fixture login, blueprint list, ships, materials, recipe values, synced jobs, order requests and checklist updates. The link is a discarded test capability on eqm.test.",
+  "limitations": "Simulated viewport, identity and non-order responses. No external service, production database, live ESI or real coalition accounts. Prices and in-game quantities are not represented.",
+  "files": [
+    {
+      "filename": "checklist-builder.png",
+      "bytes": 75221,
+      "width": 1142,
+      "height": 649,
+      "sha256": "e82fa260f49c6782fb8602a304b4bdffb5cb529cb260cab19a6b1cff233ee203"
+    },
+    {
+      "filename": "checklist-customer.png",
+      "bytes": 69489,
+      "width": 640,
+      "height": 1023,
+      "sha256": "844b8eff2cd73ef4b692383f047c9f5bca634f41a3ab570f82494c3b2d2b7302"
+    },
+    {
+      "filename": "checklist-mobile.png",
+      "bytes": 65440,
+      "width": 362,
+      "height": 1101,
+      "sha256": "1c78e1ef32e437c504b5f700b9649094950f99ee168a0b7759a247463bb3762a"
+    }
+  ]
+}

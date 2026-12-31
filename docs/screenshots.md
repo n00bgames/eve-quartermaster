@@ -1,5 +1,15 @@
 # EQM screenshot gallery
 
+## Component checklists · 2.8.5
+
+Synthetic ship order, quantities, completion times and test link. [Guide](ship-orders.md) · [Release notes](releases/v2.8.5.md) · [Capture receipt](../static/ss/v2.8.5/capture-receipt.json)
+
+![Builder checking off the hull inputs](../static/ss/v2.8.5/checklist-builder.png)
+
+![Read-only customer progress with UTC completion times](../static/ss/v2.8.5/checklist-customer.png)
+
+![Component checklist on mobile](../static/ss/v2.8.5/checklist-mobile.png)
+
 ## Selected Industry jobs · 2.8.4
 
 Synthetic queue and discarded test link. [Guide](ship-orders.md) · [Release notes](releases/v2.8.4.md) · [Capture receipt](../static/ss/v2.8.4/capture-receipt.json)

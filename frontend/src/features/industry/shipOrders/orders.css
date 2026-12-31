@@ -57,6 +57,25 @@
 .so .so-access {padding:14px;background:var(--base);border-radius:8px}
 .so .so-access strong {display:flex;align-items:center;gap:7px;font-size:14px}
 .so .so-picker {border-top:1px solid var(--line);padding-top:13px}
+.so .so-checklist {border-top:1px solid var(--line);padding-top:13px}
+.so .so-checklist button[aria-expanded=true] svg:last-child {transform:rotate(180deg)}
+.so .so-components header span {color:var(--accent);font-size:13px;font-weight:600}
+.so .so-components progress {display:block;width:100%;height:6px;accent-color:#65d6ae;margin:10px 0;border:none;border-radius:5px;overflow:hidden;background:var(--line)}
+.so .so-components progress::-webkit-progress-bar {background:var(--line)}
+.so .so-components progress::-webkit-progress-value {background:#65d6ae}
+.so .so-components ul {list-style:none;margin:0;padding:0}
+.so .so-components li+li {border-top:1px solid var(--line)}
+.so .so-components li>:is(div,label) {display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:9px;padding:12px 0;color:inherit;font-size:14px;font-weight:500}
+.so .so-components label {cursor:pointer}
+.so .so-components li b {white-space:nowrap;color:var(--sub);font-weight:500}
+.so .so-components li small {font-weight:400;font-size:12px}
+.so .so-components li svg {color:var(--sub)}
+.so .so-components li.is-done :is(svg,time) {color:#65d6ae}
+.so .so-components input[type=checkbox] {width:18px;height:18px;margin:0;min-height:0;padding:0;cursor:pointer;accent-color:#65d6ae}
+@media(max-width:600px){
+  .so .so-components li>:is(div,label) {grid-template-columns:20px minmax(0,1fr);row-gap:2px}
+  .so .so-components li small {grid-column:2}
+}
 .so .so-project-list {max-height:360px;overflow:auto}
 .so .so-project-list label {display:flex;gap:12px;align-items:center;padding:12px;cursor:pointer;border-bottom:1px solid var(--line)}
 .so .so-project-list label:has(:checked) {background:#edbd5912}

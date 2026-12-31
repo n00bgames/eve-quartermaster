@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
@@ -263,6 +264,64 @@ def test_explicit_project_access(desk):
     grant.revoked_at = None
     s.db.commit()
     assert "projects" not in public()
+
+
+def test_component_checklist_on_existing_link(desk):
+    s = desk
+    path = BASE+f"/{submit(s)}"
+    other = BASE+f"/{submit(s)}"
+    url = path+"/components"
+    plan = dict(rootME=0,rootTE=0,componentME=0,componentTE=0,modes={},efficiencies={},times={},
+                copies={},selected=[],destination="",manual=[dict(product=638,output=1,
+                inputs=[dict(id=34,quantity=20),dict(id=1001,quantity=2)])])
+    def save(rev):
+        assert s.c.put(path+"/plan",json={"revision":rev,"plan":plan}).status_code == 200
+    def check(rev, **payload):
+        return s.c.put(url,json={"revision":rev,**payload})
+    assert s.c.get(url).status_code == 409
+    save(1)
+    token = s.c.post(path+"/tracking/create",json={"revision":2}).json()["job"]["token"]
+    def public():
+        return s.c.post(BASE+"/public/tracking",json={"token":token})
+    assert "components" not in public().json()
+    assert s.c.get(url).json()["visible"] is None
+    assert check(3,type_id=34,complete=True,completed_at="2026-01-01").status_code == 422
+    assert check(3,type_id=638,complete=True).status_code == 404
+    assert check(3,type_id=34,complete="false").status_code == 422
+    before = datetime.now(timezone.utc)
+    first = check(3,type_id=34,complete=True).json()
+    stamp = first["components"][1]["completed_at"]
+    assert before <= datetime.fromisoformat(stamp) <= datetime.now(timezone.utc)
+    assert first["visible"] and first["revision"]==4
+    assert check(3,type_id=1001,complete=True).status_code == 409
+    s.env.current[0] = None
+    assert public().json()["components"] == [
+        dict(name="Antimatter Charge",quantity=4,completed_at=None),
+        dict(name="Tritanium",quantity=40,completed_at=stamp)]
+    assert public().json()["status"] == "queued" and "projects" not in public().json()
+    assert s.c.get(url).status_code == check(4,visible=False).status_code == 401
+    s.env.current[0] = s.env.users["admin"]
+    assert s.c.get(url).status_code == check(4,type_id=34,complete=False).status_code == 404
+    s.env.current[0] = s.env.users["member"]
+    assert check(4,type_id=34,complete=True).json()["components"][1]["completed_at"] == stamp
+    assert check(5,type_id=1001,complete=True).status_code == 200
+    assert all(i["completed_at"] for i in public().json()["components"])
+    plan["manual"][0]["inputs"][1]["quantity"] = 4
+    save(6)
+    updated = public().json()["components"]
+    assert updated[0]["quantity"]==8 and updated[0]["completed_at"] is None
+    assert updated[1]["completed_at"] == stamp
+    assert check(7,type_id=34,complete=False).status_code == 200
+    assert all(i["completed_at"] is None for i in public().json()["components"])
+    assert check(8,visible=False).status_code == 200
+    assert check(9,type_id=34,complete=True).status_code == 200
+    assert "components" not in public().json()
+    assert check(10,visible=True).status_code == 200
+    assert public().json()["components"][1]["completed_at"]
+    assert s.c.put(other+"/plan",json={"revision":1,"plan":plan}).status_code==200
+    assert all(not i["completed_at"] for i in s.c.get(other+"/components").json()["components"])
+    assert s.c.post(path+"/tracking/revoke",json={"revision":11}).status_code==200
+    assert public().status_code == 404
 
 
 def test_job_migration():
