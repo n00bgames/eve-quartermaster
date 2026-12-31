@@ -40,3 +40,22 @@ test("job rounding, minimum per run, overrides and five-source limit", () => {
   assert.throws(() => calculate(snapshot, { ...initialSettings, selected: Array(6).fill("can") }), /five/);
   assert.throws(() => calculate(snapshot, { ...initialSettings, runs: 1.5 }), /range/);
 });
+
+test("different BPCs round by job, use TE for time only and expose insufficient runs", () => {
+  const data={...snapshot,items:snapshot.items.map(i=>i.recipe?{...i,recipe:{...i.recipe,seconds:100}}:i)};
+  const copies=[{runs:3,me:10,te:20},{runs:4,me:5,te:10}];
+  const result=calculate(data,{...initialSettings,runs:10,copies:{1:copies}});
+  const hull=result.jobs.find(j=>j.item.id===1)!;
+  assert.equal(hull.duration,900);
+  assert.deepEqual(hull.lots.map(l=>[l.runs,l.missing]),[[3,false],[4,false],[3,true]]);
+  assert.equal(hull.inputs[0].quantity,33+46+36);
+  const faster=calculate(data,{...initialSettings,runs:10,copies:{1:copies.map(c=>({...c,te:20}))}});
+  assert.deepEqual(faster.buy,result.buy);
+  assert.equal(faster.jobs.find(j=>j.item.id===1)?.duration,860);
+  const component=calculate(data,{...initialSettings,copies:{3:[{runs:1,me:10,te:20},{runs:5,me:10,te:10}]}});
+  assert.equal(component.jobs[0].runs,5);
+  assert.equal(component.jobs[0].duration,440);
+  assert.equal(component.buy[0].quantity,42);
+  assert.throws(()=>calculate(data,{...initialSettings,copies:{1:[{runs:0,me:10,te:10}]}}),/remaining/);
+  assert.throws(()=>calculate({...data,items:data.items.map(i=>i.id===1?{...i,recipe:null}:i)},initialSettings),/missing/);
+});

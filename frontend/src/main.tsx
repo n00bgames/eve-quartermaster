@@ -45,6 +45,7 @@ import { MarketOrdersPage } from "./features/market-orders/MarketOrdersPage";
 import { MarketAppraisalPage } from "./features/market/MarketAppraisalPage";
 import {ReceiptsPage} from "./features/receipts/ReceiptsPage";
 import {PublicReceiptPage} from "./features/receipts/ReceiptResults";
+import {ShipOrders, PublicShipOrder} from "./features/industry/shipOrders/ShipOrders";
 import {SharedInventory} from "./features/sharedInventory/SharedInventory";
 import {ShipsPage} from "./features/ships/ShipsPage";
 import {Ship as ShipIcon} from "lucide-react";
@@ -565,12 +566,15 @@ function App() {
         : ["waypoint", "destination", "structures", "navigation"].includes(esiMode ?? "") ? "navigation" : "esi";
 
     const esiError = params.get("esi_error");
+    if (window.location.hash.startsWith("#order-a-ship/")) { setAuthReady(true); return; }
     if (window.location.hash.startsWith("#journey-view/") || window.location.hash.startsWith("#intel-report/") || window.location.hash.startsWith("#receipt/") || window.location.hash.startsWith("#local-scan/") || window.location.hash.startsWith("#d-scan/") || window.location.hash.startsWith("#industry-report/")) { setAuthReady(true); return; }
 
     if (window.location.hash === "#eqmcom") setActiveTab("eqmcom");
     else if (window.location.hash === "#navigation") setActiveTab("navigation");
     else if (window.location.hash === "#structures") setActiveTab("structures");
     else if (window.location.hash === "#receipts") setActiveTab("receipts");
+    else if (window.location.hash === "#ship-orders") setActiveTab("ship_orders");
+    else if (window.location.hash === "#industry") setActiveTab("industry");
     else if (window.location.hash === "#shared-inventory") setActiveTab("shared_inventory");
     else if (window.location.hash === "#ships") setActiveTab("ships");
     else if (window.location.hash === "#ship-reports") setActiveTab("ship_reports");
@@ -638,6 +642,8 @@ function App() {
 
   useEffect(() => {
     if (locationHash.startsWith("#events")) setActiveTab("calendar_events");
+    else if (locationHash === "#ship-orders") setActiveTab("ship_orders");
+    else if (locationHash === "#industry") setActiveTab("industry");
     else if (locationHash === "#shared-inventory") setActiveTab("shared_inventory");
     else if (locationHash === "#ships") setActiveTab("ships");
     else if (locationHash.startsWith("#exchange")) setActiveTab("exchange");
@@ -719,6 +725,7 @@ function App() {
 
   const inviteToken = new URLSearchParams(window.location.search).get("invite");
 
+  if (locationHash.startsWith("#order-a-ship/")) return <PublicShipOrder key={locationHash} token={locationHash.slice("#order-a-ship/".length)}/>;
   const publicRecruiting = locationHash === "#recruiting" || locationHash === "#apply";
   const publicExchangeId = locationHash.startsWith("#exchange/") ? locationHash.slice("#exchange/".length) : null;
   const publicJourneyToken = locationHash.startsWith("#journey-view/") ? locationHash.slice("#journey-view/".length) : null;
@@ -819,7 +826,8 @@ function App() {
           corporations: canView("corporations") && <button className={activeTab === "corporations" ? "active" : ""} onClick={() => setActiveTab("corporations")}><Building2 size={18} /> Corporations</button>,
           ownership: canView("ownership") && <button className={activeTab === "ownership" ? "active" : ""} onClick={() => setActiveTab("ownership")}><Boxes size={18} /> Ownership</button>,
           assets: canView("assets") && <button className={activeTab === "assets" ? "active" : ""} onClick={() => setActiveTab("assets")}><PackagePlus size={18} /> Assets</button>,
-          industry: canView("industry") && <button className={activeTab === "industry" ? "active" : ""} onClick={() => setActiveTab("industry")}><Factory size={18} /> Industry</button>,
+          industry: canView("industry") && <button className={activeTab === "industry" ? "active" : ""} onClick={() => {window.location.hash="industry";setActiveTab("industry");}}><Factory size={18} /> Industry</button>,
+          ship_orders: canView("industry") && <button className={activeTab === "ship_orders" ? "active" : ""} onClick={()=>{window.location.hash="ship-orders";setActiveTab("ship_orders");}}><ShipIcon size={18}/> Order a Ship</button>,
           contracts: canView("contracts") && <button className={activeTab === "contracts" ? "active" : ""} onClick={() => setActiveTab("contracts")}><ScrollText size={18} /> Contracts</button>,
           analytics: canView("analytics") && <button className={activeTab === "analytics" ? "active" : ""} onClick={() => setActiveTab("analytics")}><Activity size={18} /> Analytics</button>,
           fleet_assignments: canView("fleet_assignments") && <button className={activeTab === "fleet_assignments" ? "active" : ""} onClick={() => { window.location.hash = "fleet-assignments"; setActiveTab("fleet_assignments"); }}><ClipboardList size={18} /> Fleet Assignments</button>,
@@ -977,6 +985,7 @@ function App() {
 
         {activeTab === "esi" && canView("esi") && <EsiSyncPage load={load} currentUser={user} api={api} ManagedForm={ManagedForm} Metric={Metric} CharacterHoverName={CharacterHoverName} />}
 
+        {activeTab === "ship_orders" && canView("industry") && <ShipOrders key={user.id} blueprints={data.blueprints} onMarket={canView("market") ? text=>{setMarketSeed({text,nonce:Date.now()});setActiveTab("market");} : undefined}/>}
         {activeTab === "shared_inventory" && canView("assets") && <SharedInventory key={user.id} />}
         {activeTab === "ships" && canView("assets") && <ShipsPage key={user.id} />}
         {activeTab === "ship_reports" && canView("ship_reports") && shipReportsAvailable && <InventoryReportPage api={api} ships/>}
@@ -1358,6 +1367,9 @@ function Industry({ data, submit, ownerOptions, typeOptions, locationOptions, ac
 
   return (
 
+    <>
+    <div className="panel section-heading"><div><h3>Order a Ship</h3><p>Manage coalition requests, component copies and build priority.</p></div>
+      <button onClick={()=>{window.location.hash="ship-orders";}}><ShipIcon size={16}/> Open ship queue</button></div>
     <LayoutRegion region="industry" className="two-column">
 
       <section key="industry-1" data-layout-id="industry-1" data-layout-label="Blueprints" className="panel"><h3>Blueprints</h3><BlueprintList blueprints={data.blueprints} assets={data.assets} renderExportControls={(filters) => <InventoryExportControls api={api} endpoint="/quartermaster/blueprints-export" kind="blueprints" filters={filters} />} missingBlueprints={<MissingBlueprintPane onOpenMarket={onOpenMarket} onOpenAssets={onOpenAssets} />} onOpenMarket={onOpenMarket} onOpenAssets={onOpenAssets} /></section>
@@ -1371,6 +1383,7 @@ function Industry({ data, submit, ownerOptions, typeOptions, locationOptions, ac
       {selectedRecipe && <RecipeDetailModal activity={selectedRecipe} blueprints={data.blueprints} assets={data.assets} onOpenMarket={onOpenMarket} onOpenAssets={onOpenAssets} onClose={() => setSelectedRecipe(null)} />}
 
     </LayoutRegion>
+    </>
 
   );
 
@@ -2307,6 +2320,7 @@ function ManagedForm({ children, onSubmit, submitLabel = "Save" }: { children: R
 
 function titleFor(tab: string) {
   if (tab === "eqmcom") return "EQMCom";
+  if(tab==="ship_orders") return "Order a Ship";
   if(tab==="shared_inventory") return "Shared Inventory";
   if(tab==="ships") return "Ships";
   if(tab==="ship_reports") return "Ship Reports";
@@ -2329,6 +2343,7 @@ function titleFor(tab: string) {
 
 function subtitleFor(tab: string) {
   if (tab === "eqmcom") return "Client resources, flight reports and Commander settings.";
+  if(tab==="ship_orders") return "Industry · Coalition requests and manufacturing plans";
   if(tab==="shared_inventory") return "Share selected cans and ship hulls with another EQM account.";
   if(tab==="ships") return "Browse your hangars and price hulls for Corporate Exchange.";
   if(tab==="ship_reports") return "Private ship counts by hull type, character/corporation and location, with CSV and PDF exports.";

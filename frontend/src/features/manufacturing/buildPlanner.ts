@@ -1,4 +1,5 @@
-export type Recipe = { blueprint: string; output: number; inputs: { id: number; quantity: number }[] };
+export type Recipe = { blueprint: string; blueprint_id?:number|null; seconds?:number|null; manual?:boolean; output: number; inputs: { id: number; quantity: number }[] };
+export type BlueprintCopy = {runs:number; me:number; te:number; source?:number|null};
 export type Material = { id: number; name: string; volume: number | null; recipe: Recipe | null };
 export type Source = { key: string; station: string; location: string; label: string };
 export type Snapshot = {
@@ -13,6 +14,7 @@ export type Settings = {
   runs: number; rootME: number; componentME: number; deep: boolean; split: boolean;
   modes: Record<number, Mode>; efficiencies: Record<number, number>;
   selected: string[]; destination: string;
+  rootTE?:number; componentTE?:number; times?:Record<number,number>; copies?:Record<number,BlueprintCopy[]>;
 };
 export const initialSettings: Settings = {
   runs: 1, rootME: 10, componentME: 0, deep: true, split: false,
@@ -31,6 +33,26 @@ export function required(base: number, runs: number, me: number, split: boolean)
   return Math.max(runs, quantity * (split ? runs : 1));
 }
 
+// Each copy is a separate job. Round before summing, even when ME matches.
+// Once copies are specified we never assume an original covers missing runs.
+function allocate(runs:number, copies:BlueprintCopy[], me:number, te:number, seconds:number|null|undefined, split:boolean) {
+  let remaining = runs;
+  const lots = [];
+  for (const [index,copy] of copies.entries()) {
+    if (!integer(copy.runs)) throw Error("Enter remaining runs for every BPC.");
+    const take = Math.min(remaining,copy.runs);
+    if (take) lots.push({runs:take,me:copy.me,te:copy.te,label:"BPC "+(index+1),missing:false});
+    remaining -= take;
+  }
+  if (remaining) lots.push({runs:remaining,me:copies.length?0:me,te:copies.length?0:te,
+    label:copies.length?"Missing runs":"Blueprint",missing:!!copies.length});
+  return lots.map(lot=>{
+    if (!Number.isInteger(lot.te)||lot.te<0||lot.te>20) throw Error("TE must be an integer from 0 to 20.");
+    const duration=seconds ? integer(Math.ceil(integer(seconds*(split?1:lot.runs)*(100-lot.te))/100)*(split?lot.runs:1)) : null;
+    return {...lot,duration};
+  });
+}
+
 type Line = { item: Material; quantity: number };
 export const manifest = (lines: Line[]) => lines.map(l => l.item.name + "\t" + l.quantity).join("\n");
 export const volume = (lines: Line[]) => lines.some(l => l.item.volume == null)
@@ -43,6 +65,7 @@ export function calculate(snapshot: Snapshot, settings: Settings) {
   if (selected.length > maxSources) throw Error("Select up to five inventory sources.");
   const byId = new Map(items.map(i => [i.id, i]));
   const product = byId.get(root)!;
+  if (!product?.recipe) throw Error("Enter the missing hull recipe to calculate this order.");
   const direct = new Set(product.recipe!.inputs.map(i => i.id));
   const modeFor = (item: Material): Mode => modes[item.id] ??
     (item.recipe && (deep || direct.has(item.id)) ? "build" : "buy");
@@ -92,15 +115,18 @@ export function calculate(snapshot: Snapshot, settings: Settings) {
     }
     const short = quantity - used;
     const me = target ? rootME : efficiencies[id] ?? componentME;
+    const te = target ? settings.rootTE??0 : settings.times?.[id]??settings.componentTE??0;
     if (short && mode === "build" && recipe) {
       const batches = Math.ceil(short / recipe.output);
       built = integer(batches * recipe.output);
+      const lots = allocate(batches,settings.copies?.[id]??[],me,te,recipe.seconds,!target && split);
       const inputs = recipe.inputs.map(input => {
-        const amount = required(input.quantity, batches, me, !target && split);
+        const amount = integer(lots.reduce((n,lot)=>n+required(input.quantity,lot.runs,lot.me,!target && split),0));
         need.set(input.id, integer((need.get(input.id) || 0) + amount));
         return { item: byId.get(input.id)!, quantity: amount };
       });
-      jobs.push({ item, runs: batches, me, built, inputs });
+      const duration = lots.some(l=>l.duration===null)?null:integer(lots.reduce((n,l)=>n+l.duration!,0));
+      jobs.push({ item, runs: batches, me, te, built, inputs, lots, duration });
     }
     if (target) continue;
     const purchase = mode === "buy" ? short : 0;

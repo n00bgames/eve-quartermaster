@@ -43,7 +43,7 @@ function meSelect(label: string, value: number, change: (value: number) => void)
 
 type Update = (patch: Partial<Settings>) => void;
 
-function Storage({ data, settings, update }: { data: Snapshot; settings: Settings; update: Update }) {
+export function Storage({ data, settings, update }: { data: Snapshot; settings: Settings; update: Update }) {
   const [filter, setFilter] = useState("");
   const { selected, destination } = settings;
   const stations = data.sources.filter(s => s.station === s.key);
@@ -81,7 +81,13 @@ function Storage({ data, settings, update }: { data: Snapshot; settings: Setting
   </div>;
 }
 
-function Results({ data, settings, update }: { data: Snapshot; settings: Settings; update: Update }) {
+export function durationText(seconds:number|null){
+  if(seconds==null)return "Time unknown";
+  const hours=Math.floor(seconds/3600), minutes=Math.floor(seconds%3600/60);
+  return [hours?hours+"h":"",minutes?minutes+"m":"",seconds%60?seconds%60+"s":""].filter(Boolean).join(" ") || "0s";
+}
+
+export function Results({ data, settings, update, onMarket, onRecipe }: { data: Snapshot; settings: Settings; update: Update; onMarket?:(text:string)=>void; onRecipe?:(item:Material)=>void }) {
   const [tab, setTab] = useState("Materials");
   const result = useMemo(() => {
     try { return calculate(data, settings); }
@@ -89,6 +95,7 @@ function Results({ data, settings, update }: { data: Snapshot; settings: Setting
   }, [data, settings]);
   if (typeof result === "string") return <div className="mini-alert">{result}</div>;
   const { rows, jobs, buy, pickups } = result;
+  const missing=jobs.flatMap(j=>j.lots.filter(l=>l.missing).map(l=>fmt(l.runs)+" × "+j.item.name));
   const excluded = rows.filter(r => r.mode === "exclude");
   const haul = volume(pickups.filter(p => !p.local).flatMap(p => p.lines));
   return <>
@@ -98,6 +105,8 @@ function Results({ data, settings, update }: { data: Snapshot; settings: Setting
       <div>To haul<strong>{haul == null ? "Unknown" : fmt(haul) + " m³"}</strong></div>
       <div>Multibuy<strong>{buy.length} lines</strong></div>
     </div>
+    {settings.copies && <p>Sequential job time · {durationText(jobs.some(j=>j.duration==null)?null:jobs.reduce((n,j)=>n+j.duration!,0))}. Before skills, facility bonuses or parallel jobs.</p>}
+    {!!missing.length && <p className="bp-warning" role="alert">BPC runs needed · {missing.join(", ")}. Uncovered runs use ME 0 / TE 0 for estimates only.</p>}
     {excluded.length > 0 && <p className="bp-warning">Excluded from build and multibuy · {excluded.map(r => fmt(r.quantity) + " × " + r.item.name).join(", ")}</p>}
     <div className="bp-bar">
       {["Materials", "Build order", "Pickups", "Multibuy"].map(name =>
@@ -108,23 +117,25 @@ function Results({ data, settings, update }: { data: Snapshot; settings: Setting
       <div className="table-wrap"><table>
         <thead><tr>{["Material", "Action", "ME", "Need", "Stock", "Use", "Build", "Buy", "Left"].map(h => <th key={h}>{h}</th>)}</tr></thead>
         <tbody>{rows.map(({ item, mode, me, quantity, available, used, built, purchase, left }) => <tr key={item.id}>
-          <td>{item.name}</td>
+          <td>{onRecipe?<button type="button" title={item.recipe?"Configure blueprint":"Enter missing recipe"} onClick={()=>onRecipe(item)}>{item.name} {item.recipe?"↗":"+ recipe"}</button>:item.name}</td>
           <td><select aria-label={item.name + " action"} value={mode}
             onChange={e => update({ modes: { ...settings.modes, [item.id]: e.target.value as Mode } })}>
             {item.recipe && <option value="build">Build</option>}<option value="buy">Buy</option><option value="exclude">Exclude</option>
           </select></td>
-          <td>{mode === "build" && meSelect(item.name + " ME", me, v => update({ efficiencies: { ...settings.efficiencies, [item.id]: v } }))}</td>
+          <td>{mode === "build" && (settings.copies?.[item.id]?.length ? "Per copy" : meSelect(item.name + " ME", me, v => update({ efficiencies: { ...settings.efficiencies, [item.id]: v } })))}</td>
           {[quantity, available, used, built, purchase, left].map((n, i) => <td key={i} className={i === 4 && n ? "bp-warning" : ""}>{n ? fmt(n) : "–"}</td>)}
         </tr>)}</tbody>
       </table></div>
     </>}
-    {tab === "Build order" && jobs.map(({ item, runs, me, inputs, built }, i) => <details key={item.id}>
-      <summary>{i + 1}. {item.recipe!.blueprint} · {fmt(runs)} runs · ME {me}% · {fmt(built)} out</summary>
+    {tab === "Build order" && jobs.map(({ item, runs, me, te, lots, duration, inputs, built }, i) => <details key={item.id}>
+      <summary>{i + 1}. {item.recipe!.blueprint} · {fmt(runs)} runs · {settings.copies?.[item.id]?.length ? "Per copy" : "ME "+me+"%"+(settings.copies?" / TE "+te+"%":"")} · {fmt(built)} out {settings.copies&&" · "+durationText(duration)}</summary>
+      {!!settings.copies?.[item.id]?.length && lots.map(l=><p key={l.label}>{l.label} · {fmt(l.runs)} runs · ME {l.me}% / TE {l.te}% · {durationText(l.duration)}</p>)}
       <ul>{inputs.map(l => <li key={l.item.id}>{fmt(l.quantity)} × {l.item.name}</li>)}</ul>
     </details>)}
     {tab === "Pickups" && (!pickups.length ? <p>No stock allocated. Add a source with required materials.</p> :
       pickups.map(p => <Manifest key={p.source.key} lines={p.lines} title={(p.local ? "Local · " : "Haul · ") + sourceName(p.source)}/>))}
     {tab === "Multibuy" && <Manifest title="EVE multibuy" lines={buy}/>}
+    {tab === "Multibuy" && !!buy.length && onMarket && <button type="button" onClick={()=>onMarket(manifest(buy))}>Open in Market</button>}
   </>;
 }
 

@@ -16,7 +16,7 @@ export const moduleIcons: Record<string, LucideIcon> = {
   notes:NotebookPen,shared_inventory:PackageOpen,ship_reports:ClipboardList,inventory_reports:ClipboardList,industry_reports:Workflow,
   quartermaster:PackageCheck,manufacturing:Factory,research_projects:FlaskConical,mining:Pickaxe,
   planetary_industry:Globe2,structures:Castle,corporations:Building2,ownership:Network,assets:Boxes,
-  industry:Cpu,contracts:ScrollText,analytics:ChartNoAxesCombined,fleet_assignments:Flag,
+  industry:Cpu,ship_orders:Ship,contracts:ScrollText,analytics:ChartNoAxesCombined,fleet_assignments:Flag,
   doctrines:ShieldCheck,srp:HeartPulse,killboard:Skull,battle_reports:Swords,calendar_events:CalendarDays,
   recruiting:UserRoundPlus,profile:UserRound,settings:Settings2,audit:FileSearch,
 };
@@ -24,7 +24,7 @@ const sectors: Record<string,string[]> = {
   crew:["characters","skills","ships","jump_clones","roster","recruiting","profile"],
   intelligence:["local_scan","dscan","matchups","intel_reports","local_threat","killboard","battle_reports","doctrines","srp","fleet_assignments"],
   trade:["market","market_orders","receipts","exchange","hypernet","plex","bounty_analytics","contracts"],
-  industry:["shared_inventory","ship_reports","inventory_reports","industry_reports","quartermaster","manufacturing","research_projects","mining","planetary_industry","structures","corporations","ownership","assets","industry"],
+  industry:["shared_inventory","ship_reports","inventory_reports","industry_reports","quartermaster","manufacturing","research_projects","mining","planetary_industry","structures","corporations","ownership","assets","industry","ship_orders"],
   systems:["settings","audit","esi","fittings","notes","analytics"],
 };
 export function moduleSector(module: string): string {

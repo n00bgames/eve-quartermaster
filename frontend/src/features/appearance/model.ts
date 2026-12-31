@@ -17,7 +17,7 @@ export const defaultNavigation:NavGroup[] = [
  {id:"characters",name:"Character Functions",modules:["characters","skills","ships","fittings","jump_clones","roster","esi"]},
  {id:"intel",name:"Intel",modules:["local_scan","dscan","matchups","intel_reports","local_threat"]},
  {id:"finance",name:"Finance & Trade",modules:["market","market_orders","receipts","exchange","hypernet","plex","bounty_analytics"]},
- {id:"industry",name:"Inventory & Industry",modules:["notes","shared_inventory","ship_reports","inventory_reports","industry_reports","quartermaster","manufacturing","research_projects","mining","planetary_industry","structures","corporations","ownership","assets","industry","contracts","analytics"]},
+ {id:"industry",name:"Inventory & Industry",modules:["notes","shared_inventory","ship_reports","inventory_reports","industry_reports","quartermaster","manufacturing","research_projects","mining","planetary_industry","structures","corporations","ownership","assets","industry","ship_orders","contracts","analytics"]},
  {id:"community",name:"Fleet & Community",modules:["fleet_assignments","doctrines","srp","killboard","battle_reports","calendar_events","recruiting"]},
  {id:"account",name:"Account & Admin",modules:["profile","settings","audit"]},
 ];

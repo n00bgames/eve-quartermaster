@@ -50,6 +50,7 @@ from app.api.mail import router as mail_router
 from app.api.market import router as market_router
 from app.api.plex import router as plex_router
 from app.api.manufacturing import router as manufacturing_router
+from app.api.ship_orders import router as ship_orders_router
 from app.api.mining_ledger import router as mining_ledger_router
 from app.api.mining_settlements import router as mining_settlements_router
 from app.api.metadata import router as metadata_router
@@ -120,6 +121,7 @@ api_router.include_router(mail_router)
 api_router.include_router(market_router)
 api_router.include_router(plex_router)
 api_router.include_router(manufacturing_router)
+api_router.include_router(ship_orders_router)
 api_router.include_router(mining_ledger_router)
 api_router.include_router(mining_settlements_router)
 api_router.include_router(metadata_router)

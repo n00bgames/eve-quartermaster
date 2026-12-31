@@ -1,5 +1,19 @@
 # EQM screenshot gallery
 
+## Order a Ship · 2.8.2
+
+Captured during development of 2.8.2. All pilots, links, quantities and recipes are examples. [Guide](ship-orders.md) · [Release notes](releases/v2.8.2.md) · [Capture receipt](../static/ss/v2.8.2/capture-receipt.json)
+
+![Public ship request](../static/ss/v2.8.2/request.png)
+
+![Public request on mobile](../static/ss/v2.8.2/mobile.png)
+
+![Private build queue and link controls](../static/ss/v2.8.2/queue.png)
+
+![Missing component recipe with SDE matches](../static/ss/v2.8.2/recipe.png)
+
+![Manufacturing steps and individual copy allocations](../static/ss/v2.8.2/chain.png)
+
 ## Shared Inventory · 2.8.1
 
 Captured during development of 2.8.1. The accounts, pilot, facility, prices and stock are fictional. [Capture receipt](../static/ss/v2.8.1/capture-receipt.json) · [Release notes](releases/v2.8.1.md)

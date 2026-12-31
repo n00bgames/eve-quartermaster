@@ -1,5 +1,9 @@
 # EQM deployment handoff
 
+## Order a Ship · 2.8.2
+
+Back up PostgreSQL before updating the API, frontend and workers. Startup applies `0126_ship_orders` directly after `0124_shared_inventory`. Check the two new tables, private queue authentication, rejection of invalid public links and matching frontend assets. No public link exists until an Industry account creates one. Manufacturing access enables planning. No additional ESI scopes are required. [Operator and user guide](ship-orders.md)
+
 ## Shared Inventory · 2.8.1
 
 Back up PostgreSQL and deploy the API, frontend and workers together. Startup applies `0124_shared_inventory` directly after `0122_commander_hauling`. The new table stores per-account grants and filters. No new ESI scope is needed. Verify the schema head, authenticated Assets permission, an anonymous 401 on `/api/shared-inventory`, and the matching web bundle. [Sharing guide](shared-inventory.md)

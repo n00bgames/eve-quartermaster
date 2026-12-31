@@ -4,6 +4,12 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.8.2] - 2026-12-31
+
+- Accept ship requests with a public link and manage a private, reorderable Industry queue. Pause or replace the link and track requests through delivery.
+- Plan builds with per-copy runs, ME and TE. Add missing recipes from local SDE names or pasted input lists, then save the chain with the order. Plans do not reserve stock or blueprint runs across orders.
+- Android build 69. Migration 0126_ship_orders follows 0124_shared_inventory. No new ESI scopes. [Guide](docs/ship-orders.md) · [Release notes and screenshots](docs/releases/v2.8.2.md)
+
 ## [2.8.1] - 2026-12-30
 
 - Share up to ten personal hangar cans and an optional Ships tab with another EQM account. Exclude hull classes, preview the recipient's view, edit or revoke access.

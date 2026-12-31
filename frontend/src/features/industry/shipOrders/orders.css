@@ -1,0 +1,64 @@
+.so {
+  --line:var(--eqm-border,#394654);--accent:var(--eqm-accent,#edbd59);
+  --surface:var(--eqm-panel,#191e25);--base:var(--eqm-background,#10151c);
+  --sub:var(--eqm-muted,#aab6c4);color:var(--eqm-text,#f5f7fa);
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:0;
+}
+.so-public {min-height:100dvh;padding:clamp(18px,6vh,72px) 14px;background:radial-gradient(ellipse at 50% 0,#273649 0,transparent 70%),#0d1219}
+.so-public .so-box {width:min(640px,100%);margin:auto;box-shadow:0 16px 64px #0004;border-top:3px solid var(--accent);padding:clamp(18px,4vw,34px)}
+.so .so-box,.so-box.so {background:var(--surface);border:1px solid var(--line);border-radius:12px;min-width:0;padding:20px}
+.so-public .so-box {border-top:3px solid var(--accent);padding:clamp(18px,4vw,34px)}
+.so :is(h1,h2,h3,p){margin:0;line-height:1.4}
+.so h1 {font-size:clamp(26px,4vw,35px);margin:16px 0 3px}
+.so h2 {font-size:21px;margin:4px 0}
+.so h3 {font-size:17px}
+.so :is(p,small){font-size:13px;line-height:1.55;color:var(--sub)}
+.so-public form,.so-public .so-stack:not(fieldset){margin-top:20px}
+.so-public p {font-size:15px}
+.so .so-kicker,.so .so-state,.so .so-selected {color:var(--accent);font-size:13px;font-weight:600}
+.so .so-state,.so .so-selected {background:color-mix(in srgb,var(--accent) 8%,transparent);border-radius:7px;padding:8px 12px}
+.so-stack,.so .so-recipe {display:grid;grid-template-columns:minmax(0,1fr);gap:15px}
+.so fieldset {margin:0;min-width:0;padding:0;border:0}
+.so .so-row,.so .so-tools,.so .so-rank,.so :is(button,h3,a,.so-kicker,.so-selected) {display:flex;align-items:center;gap:9px}
+.so .so-tools,.so .so-row {flex-wrap:wrap}
+.so .so-tools {align-items:end}
+.so .so-tools>:is(b,small){align-self:center}
+.so .so-tools>input[readonly],.so .so-grow {flex:1 1 260px;min-width:0}
+.so .so-row {justify-content:space-between}
+.so .so-row>* {min-width:0;max-width:100%}
+.so .so-pair {display:grid;gap:14px;grid-template-columns:minmax(0,1fr) 90px}
+.so :is(input,select,textarea,button,a) {font-size:14px;min-width:0;max-width:100%;border-radius:7px;padding:9px 11px;border:1px solid var(--line);background:var(--base);color:inherit;min-height:39px}
+.so :is(input,select,textarea){width:100%;text-overflow:ellipsis}
+.so .so-tools>select,.so input[type=number] {width:auto;max-width:100%}
+.so input[type=number]{width:94px}
+.so textarea {resize:vertical}
+.so :is(input,textarea,select):focus {outline:1px solid var(--accent)}
+.so :is(button,a){width:fit-content;justify-content:center;cursor:pointer;text-decoration:none;font-weight:600}
+.so button:disabled{opacity:.45;cursor:default}
+.so :is(button,a):hover:not(:disabled),.so button[aria-pressed=true] {border-color:var(--accent);color:var(--accent)}
+.so .so-gold,.so button.so-gold:hover:not(:disabled) {color:#111822;background:var(--accent)}
+.so-public .so-gold{width:100%;min-height:45px}
+.so label {display:grid;gap:6px;font-size:13px;min-width:0}
+.so .so-options {display:grid;max-height:242px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.so .so-options button {justify-content:space-between;width:100%;border:0;border-radius:0}
+.so .so-options button:hover {background:var(--surface)}
+.so .so-order {display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:16px 0 2px;border-top:1px solid var(--line)}
+.so .so-rank b {font-size:20px;color:var(--accent);margin-right:5px}
+.so .so-rank button {padding:8px;min-height:33px}
+.so .so-description {flex:1 1 260px;min-width:0;display:grid;gap:4px;font-size:14px}
+.so .so-description p {white-space:pre-wrap}
+.so .so-recipe,.so .so-copy {border:1px solid var(--line);padding:14px;border-radius:8px;background:#788da00c}
+.so .so-recipe summary {cursor:pointer}
+.so [role=alert],.so .bp-warning {color:#ffab82}
+.so [role=status] {color:var(--accent)}
+.so .table-wrap {max-width:100%;overflow:auto}
+@media(max-width:680px){
+ .so .so-box {padding:14px}
+ .so .so-tools {gap:7px}
+ .so .so-order {gap:10px}
+ .so .so-description {flex-basis:100%}
+ .so .so-rank {width:100%}
+ .so .so-rank b {margin-right:auto}
+ .so .so-tools>input[readonly] {flex-basis:100%}
+ .so :is(input,select,textarea){font-size:16px}
+}

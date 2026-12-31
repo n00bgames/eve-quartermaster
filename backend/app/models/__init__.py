@@ -199,6 +199,7 @@ from app.models.intel_membership import IntelMembershipMonitor, IntelMembershipS
 
 from app.models.manual_pos import ManualPos
 from app.models.shared_inventory import InventoryShare
+from app.models.ship_orders import ShipDesk, ShipOrder
 
 from app.models.intel_activity import IntelActivitySample
 from app.models.structure_timer import StructureTimerConfig, StructureTimer, StructureTimerDelivery

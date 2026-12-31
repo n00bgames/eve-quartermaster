@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/n00bgames/eve-quartermaster"><img alt="Project" src="https://img.shields.io/badge/project-eve--quartermaster-e8b84d?style=for-the-badge"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.8.1-4fb3c7?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.8.2-4fb3c7?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-70c894?style=for-the-badge">
 </p>
 
@@ -18,6 +18,12 @@
 </p>
 
 # EVE Quartermaster
+
+## Industry · Order a Ship (2.8.2)
+
+Accept coalition requests through a public link. Set priorities in a private queue, plan per-copy ME and TE and resolve missing recipes by searching the SDE or pasting material names. [Order guide](docs/ship-orders.md) · [Screenshots](docs/screenshots.md#order-a-ship--282)
+
+![Synthetic ship orders ranked by priority](static/ss/v2.8.2/queue.png)
 
 ## Shared Inventory · 2.8.1
 
@@ -45,7 +51,7 @@ Run a corporation or alliance Intel Report to compare 180, 90, 60 and 30 days of
 
 ![Recurring ship combinations in synthetic engagements](static/ss/v2.8.0/compositions.png)
 
-The current version is **v2.8.1**. [Release notes](docs/releases/v2.8.1.md) · [Changelog](CHANGELOG.md) · [Android APK 2.8.1 / build 68](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.8.1/EQM.apk). Shared Inventory adds migration 0124 after 0122. The fitting module remains in development.
+The current version is **v2.8.2**. [Release notes](docs/releases/v2.8.2.md) · [Changelog](CHANGELOG.md) · [Android APK 2.8.2 / build 69](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.8.2/EQM.apk). Order a Ship adds migration 0126 after 0124. The fitting module remains in development.
 
 ### Ships
 

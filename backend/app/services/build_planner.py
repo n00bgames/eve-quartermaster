@@ -35,18 +35,28 @@ def search(db: Session, query: str):
             for activity, product, blueprint in rows]
 
 
-def recipe_graph(db: Session, activity_id: int):
+def recipe_graph(db: Session, activity_id: int | None, *, product_id=None, overrides=None):
     # Expand a whole level per query. A shared component only needs one recipe.
     query = recipes().options(selectinload(IndustryActivity.inputs))
-    root = db.execute(query.where(IndustryActivity.id == activity_id)).one_or_none()
-    if not root:
-        raise HTTPException(404, "Manufacturing blueprint missing. Check the local SDE.")
-    root_id = root[0].product_type_id
-    seen = {root_id}
-    batch = [root]
+    if activity_id is not None:
+        root = db.execute(query.where(IndustryActivity.id == activity_id)).one_or_none()
+        if not root:
+            raise HTTPException(404, "Manufacturing blueprint missing. Check the local SDE.")
+        product_id = root[0].product_type_id
+        query = query.where((IndustryActivity.product_type_id != product_id) | (IndustryActivity.id == activity_id))
+    root_id = product_id
+    custom = overrides or {}
+    seen = set()
+    pending = {root_id}
     graph = {}
-    while batch:
-        pending = set()
+    while pending:
+        seen.update(pending)
+        if len(seen) > 2000:
+            raise HTTPException(422, "Recipe exceeds 2,000 distinct items.")
+        batch = db.execute(query.where(IndustryActivity.product_type_id.in_(pending - custom.keys()))
+                           .order_by(IndustryActivity.blueprint_type_id, IndustryActivity.id)).all()
+        for key in pending & custom.keys():
+            graph[key] = custom[key]
         for activity, product, blueprint in batch:
             product_id = activity.product_type_id
             if product_id in graph and blueprint != product + " Blueprint":
@@ -58,17 +68,10 @@ def recipe_graph(db: Session, activity_id: int):
                 raise HTTPException(422, f"Invalid SDE quantity in {blueprint}.")
             graph[product_id] = {
                 "blueprint": blueprint, "output": activity.product_quantity,
+                "blueprint_id": activity.blueprint_type_id, "seconds": activity.time_seconds,
                 "inputs": [{"id": key, "quantity": value} for key, value in sorted(inputs.items())],
             }
-            pending.update(inputs)
-        pending -= seen
-        if not pending:
-            break
-        seen.update(pending)
-        if len(seen) > 2000:
-            raise HTTPException(422, "Recipe exceeds 2,000 distinct items.")
-        batch = db.execute(query.where(IndustryActivity.product_type_id.in_(pending))
-                           .order_by(IndustryActivity.blueprint_type_id, IndustryActivity.id)).all()
+        pending = {line["id"] for key in pending if key in graph for line in graph[key]["inputs"]} - seen
 
     items = [{"id": t.type_id, "name": t.name, "volume": t.packaged_volume or t.volume,
               "recipe": graph.get(t.type_id)}
@@ -118,6 +121,10 @@ def inventory(index: StorageIndex, materials: set[int]):
 
 def snapshot(db: Session, user: User, activity_id: int):
     root, items = recipe_graph(db, activity_id)
+    return with_inventory(db, user, root, items)
+
+
+def with_inventory(db: Session, user: User, root: int, items: list):
     allowed = can_view_section(user, "assets", db)
     result = {"root": root, "items": items, "allowed": allowed, "sources": [], "stock": []}
     if allowed:
