@@ -34,7 +34,7 @@ function SourceHeading({label,subtotal}:{label:string;subtotal:bigint|null}){
 
 export function CustomerInvoice({invoice,order}:{invoice:Invoice;order:Pick<Order,"reference"|"quantity"|"hull">}){
   return <section className="inv inv-customer">
-    <div className="so-row"><h3><ReceiptText size={18}/>Invoice</h3><span className="so-kicker">{order.reference}</span></div>
+    <div className="so-row"><h3><ReceiptText size={18}/>Estimate</h3><span className="so-kicker">{order.reference}</span></div>
     <small>{order.quantity} × {order.hull} · Shared {stamp(invoice.shared_at)}</small>
     {materialGroups(invoice.lines).map(group=><section key={group.label} aria-label={group.label}>
       <SourceHeading {...group}/>
@@ -48,7 +48,7 @@ export function CustomerInvoice({invoice,order}:{invoice:Invoice;order:Pick<Orde
     <BuildCosts builds={invoice.builds}/>
     {!!invoice.charges.length&&<div className="inv-heading">Other charges</div>}
     {invoice.charges.map((line,i)=><div key={i} className="so-row inv-item"><span>{line.name}</span><b>{money(line.total)}</b></div>)}
-    <div className="so-row inv-total"><strong>Invoice total</strong><b>{money(invoice.total)} ISK</b></div>
+    <div className="so-row inv-total"><strong>Estimated total</strong><b>{money(invoice.total)} ISK</b></div>
   </section>;
 }
 
@@ -101,7 +101,7 @@ export function InvoiceEditor({chains,order,draft,shared,busy,setBusy,update,sav
   return <fieldset className="inv inv-editor so-stack" disabled={busy}>
     <div className="so-row">
       <div><span className="so-kicker">Order {order.reference} · {order.quantity} × {order.hull}</span>
-        <h2>Customer invoice</h2></div>
+        <h2>Customer estimate</h2></div>
       <div className="so-tools">
         <label>Market hub<select value={hub} onChange={e=>setHub(e.target.value)}>
           {BUILTIN_MARKET_HUBS.map(h=><option key={h.key} value={h.key}>{h.label}</option>)}</select></label>
@@ -138,7 +138,7 @@ export function InvoiceEditor({chains,order,draft,shared,busy,setBusy,update,sav
       <button aria-label={"Remove charge "+(i+1)} onClick={()=>change({charges:charges.filter((_,k)=>k!==i)})}><X size={15}/></button>
     </div>)}</div>
     <div className="so-row inv-total">
-      <div><strong>{bill.ready?"Invoice total":"Partial total"}</strong><small>Includes {money(bill.extras)} ISK in other charges</small></div>
+      <div><strong>{bill.ready?"Estimated total":"Partial estimate"}</strong><small>Includes {money(bill.extras)} ISK in other charges</small></div>
       <b>{money(bill.total)} ISK</b>
     </div>
     {bill.invalid?<p role="alert">Enter non-negative prices with up to 15 digits and two decimal places.</p>:
@@ -147,16 +147,16 @@ export function InvoiceEditor({chains,order,draft,shared,busy,setBusy,update,sav
       !!bill.missing&&<small>{bill.missing} unpriced. Pull an appraisal or enter unit prices before sharing. Enter 0 to waive a line.</small>}
     <div className="so-row">
       <div className="so-description">
-        <strong>{shared?"Customer copy · "+money(shared.total)+" ISK":"Private draft"}</strong>
-        <small>{shared&&<>Saved {stamp(shared.shared_at)}. </>}{order.job?.token?"Only sharing updates the invoice on the customer link.":"Create a customer link above after saving to give access."} Blank amounts are omitted.</small>
+        <strong>{shared?(shared.hidden?"Hidden estimate":"Customer estimate")+" · "+money(shared.total)+" ISK":"Private draft"}</strong>
+        <small>{shared&&<>Saved {stamp(shared.shared_at)}. </>}{shared?.actual?.receipts.length?"Purchases lock this estimate. Draft edits stay private.":order.job?.token?"Share the estimate to update the customer link.":"Create a customer link above after saving to give access."} Blank amounts are omitted.</small>
       </div>
       <div className="so-tools">
-        {shared&&<button onClick={hide}><EyeOff size={15}/>Hide invoice</button>}
+        {shared&&<button onClick={hide}><EyeOff size={15}/>{shared.hidden?"Show estimate & purchases":"Hide estimate & purchases"}</button>}
         <button disabled={bill.invalid} onClick={()=>save()}>Save draft</button>
-        <button className="so-gold" disabled={!bill.ready} onClick={()=>save(
+        <button className="so-gold" disabled={!bill.ready||!!shared?.actual?.receipts.length} onClick={()=>save(
           Object.fromEntries(bill.lines.map(l=>[l.item.id,l.quantity])),
           Object.fromEntries(bill.lines.filter(l=>l.on_hand).map(l=>[l.item.id,l.on_hand])))}>
-          {shared?"Update customer invoice":"Save & share invoice"}</button>
+          {shared?"Update customer estimate":"Save & share estimate"}</button>
       </div>
     </div>
   </fieldset>;

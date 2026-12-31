@@ -1,6 +1,6 @@
 from datetime import date, datetime, time
 
-from sqlalchemy import Date, DateTime, ForeignKey, Integer, JSON, Numeric, String, Text, Time
+from sqlalchemy import Date, DateTime, ForeignKey, Integer, JSON, LargeBinary, Numeric, String, Text, Time
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.sql import func
 
@@ -48,6 +48,17 @@ class ManufacturingJob(Base):
     output_type = relationship("EveType")
     created_by_user = relationship("User", foreign_keys=[created_by_user_id])
     items: Mapped[list["ManufacturingJobItem"]] = relationship(back_populates="job", cascade="all, delete-orphan")
+
+
+class ShipPurchase(Base):
+    __tablename__ = "ship_purchases"
+
+    id: Mapped[str] = mapped_column(String(32), primary_key=True)
+    job_id: Mapped[int] = mapped_column(ForeignKey("manufacturing_jobs.id", ondelete="CASCADE"), index=True)
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    lines: Mapped[list[dict]] = mapped_column(JSON)
+    image_hash: Mapped[str | None] = mapped_column(String(64))
+    screenshot: Mapped[bytes | None] = mapped_column(LargeBinary, deferred=True)
 
 
 class ManufacturingJobItem(Base):

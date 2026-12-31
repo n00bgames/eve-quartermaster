@@ -1,0 +1,33 @@
+{
+  "application_version": "2.8.7",
+  "status": "Ship purchase records and actual costs development preview, unreleased. Proposed release 2.8.8.",
+  "captured_at": "2026-12-31T09:25:32.7027320Z",
+  "source_commit": "7afc3fa6ae0f5d861510f1d7291516716ed63454",
+  "working_tree": "Ship purchase working tree on 2.8.7 before release.",
+  "method": "Production Vite bundle in headless Edge. frontend/tests/shipOrders.browser.test.mjs captures the builder OCR review and read-only customer cost breakdown at 1512x1810 and the customer view at 390x850.",
+  "provenance": "Real ship order and manufacturing appraisal endpoints connected to backend/tests/ship_orders_preview.py in isolated Docker via stdin and TestClient. Synthetic SQLite data and local fixture login, blueprint list, ships, inventory, materials, recipe values, synced jobs, order requests and checklist updates. DemoMarket supplies synthetic ESI orders to the appraisal service. An isolated test page renders a synthetic wallet row for the screenshot, read by the self-hosted OCR worker. The link is a discarded test capability on eqm.test.",
+  "limitations": "Simulated viewport, identity and non-order responses. No external service, production database, live ESI or real coalition accounts. Prices and quantities are examples.",
+  "files": [
+    {
+      "filename": "purchase-builder.png",
+      "bytes": 117683,
+      "width": 1184,
+      "height": 1014,
+      "sha256": "75a0c198ef65f8bd74d794fe8409e80cf78740eff5e66763db5e77c667bb1697"
+    },
+    {
+      "filename": "purchase-customer.png",
+      "bytes": 104556,
+      "width": 594,
+      "height": 946,
+      "sha256": "4528117f24a7e1a98abdaecebb8a5c10abf670b81cff717531bccf5f108b17ca"
+    },
+    {
+      "filename": "purchase-mobile.png",
+      "bytes": 101391,
+      "width": 356,
+      "height": 1124,
+      "sha256": "2bbc1d5924aa45474b79f3b59e2509da6877fa06d504432250e60a2bcdde68bf"
+    }
+  ]
+}

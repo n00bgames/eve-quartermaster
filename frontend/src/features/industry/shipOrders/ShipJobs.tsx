@@ -5,6 +5,7 @@ import type {Order} from "./ShipOrders";
 import {ProjectFrame,ProjectPicker,type Project} from "./LinkedProjects";
 import {ComponentChecklist,ComponentList,HullProgress,type ComponentLine,type HullStage} from "./ComponentChecklist";
 import {CustomerInvoice} from "./ShipInvoice";
+import {PurchasePanel} from "./ShipPurchases";
 import type {Invoice} from "./invoice";
 
 const root = "/ship-orders";
@@ -71,6 +72,7 @@ export function CustomerJob({token}:{token:string}){
           !!job.components?.length&&<ComponentList lines={job.components}/>}
         {!!job.projects?.length&&<ProjectFrame projects={job.projects}/>}
         {job.invoice&&<CustomerInvoice invoice={job.invoice} order={job}/>}
+        {job.invoice?.actual&&<PurchasePanel invoice={job.invoice} token={token}/>}
       </div>}
       {error && <p role="alert">{error}</p>}
       <footer className="so-row"><small>Updated by the builder · Checks every minute</small>
@@ -100,7 +102,7 @@ export function JobAccess({order,onChange,disabled,planChanged}:AccessProps){
   return <fieldset disabled={busy||disabled} className="so-stack so-access">
     <div className="so-row">
       <div className="so-description"><strong><Link2 size={15}/> {token?"Customer link active":"Private job"}</strong>
-        <small>Anyone with this link can see the pilot name, hulls, quantity, reference, progress, selected Industry jobs and any shared checklist or invoice. Only share it with your customer.</small>
+        <small>Anyone with this link can see the pilot name, hulls, quantity, reference, progress, selected Industry jobs and any shared checklist, estimate, purchases and screenshots. Only share it with your customer.</small>
       </div>
       {!token && <button onClick={()=>change("create")}>Create customer link</button>}
     </div>

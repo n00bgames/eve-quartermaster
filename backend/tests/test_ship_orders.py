@@ -438,6 +438,71 @@ def test_invoice_on_hand_reconciles_stock_and_freezes_the_split(desk):
     assert public()["total"] == original["total"]
 
 
+def test_purchase_proof_totals_and_access(desk):
+    import base64
+    from io import BytesIO
+    from PIL import Image
+    s = desk
+    path = BASE+f"/{submit(s)}"
+    other = BASE+f"/{submit(s)}"
+    plan = dict(rootME=0,rootTE=0,componentME=0,componentTE=0,modes={},efficiencies={},times={},copies={},
+                selected=[f"s:{s.station.id}"],destination="",manual=[
+                    dict(product=638,output=1,inputs=[dict(id=34,quantity=70)])])
+    draft = dict(prices={"34":dict(price="4.15")},charges=[dict(label="Labor",amount="30.05")])
+    def share(url,rev):
+        return s.c.put(url+"/plan",json=dict(revision=rev,plan=plan,invoice=draft,
+            publish_quantities={"34":140},publish_stock={"34":100}))
+    def link(url):
+        assert share(url,1).status_code == 200
+        return s.c.post(url+"/tracking/create",json={"revision":2}).json()["job"]["token"]
+    token, wrong = link(path), link(other)
+    def public():
+        return s.c.post(BASE+"/public/tracking",json={"token":token}).json()
+    def add(rev,qty,paid,image=None):
+        return s.c.post(path+"/purchases",json=dict(revision=rev,image=image,
+            entries=[dict(index=0,quantity=qty,paid=paid)]))
+    image = BytesIO()
+    Image.new("RGB",(64,24),"green").save(image,"PNG")
+    png = base64.b64encode(image.getvalue()).decode()
+    assert add(3,10,"40","not_an_image").status_code == 422
+    assert add(3,41,"40").status_code == 422
+    assert add(3,1,"-10").status_code == 422
+    first = add(3,10,"40.01",png).json()["shared"]
+    assert first["total"] == "61105" and first == public()["invoice"]
+    actual = first["actual"]
+    assert actual["stock"] == "41500" and actual["extras"] == "3005"
+    assert actual["total"] == "48506" and not actual["complete"]
+    assert "data_url" not in str(first) and "image_hash" not in str(first)
+    key = actual["receipts"][0]["id"]
+    def proof(value):
+        return s.c.post(BASE+f"/public/purchases/{key}/image",json={"token":value})
+    assert proof(wrong).status_code == 404
+    assert proof(token).headers["cache-control"] == "private, no-store"
+    assert proof(token).json()["data_url"].startswith("data:image/webp;base64,")
+    assert add(3,1,"1").status_code == 409
+    assert add(4,1,"1",png).status_code == 409
+    assert add(4,31,"10").status_code == 422
+    assert share(path,4).status_code == 409
+    assert add(4,30,"140.55").status_code == 200
+    final = public()["invoice"]
+    assert final["actual"]["complete"] and final["actual"]["total"] == "62561"
+    assert final["total"] == first["total"]
+    assert s.c.put(path+"/invoice/hide",json={"revision":5}).status_code == 200
+    assert "invoice" not in public() and proof(token).status_code == 404
+    assert s.c.get(path+f"/purchases/{key}/image").status_code == 200
+    assert s.c.put(path+"/invoice/show",json={"revision":6}).status_code == 200
+    assert public()["invoice"]["actual"] == final["actual"]
+    assert s.c.post(path+"/tracking/rotate",json={"revision":7}).status_code == 200
+    assert proof(token).status_code == 404
+    s.env.current[0] = s.env.users["admin"]
+    assert s.c.get(path+f"/purchases/{key}/image").status_code == 404
+    assert add(8,1,"2").status_code == 404
+    s.env.current[0] = s.env.users["member"]
+    removed = s.c.request("DELETE",path+f"/purchases/{key}",json={"revision":8}).json()["shared"]
+    assert not removed["actual"]["complete"] and removed["actual"]["total"] == "58560"
+    assert s.c.get(path+f"/purchases/{key}/image").status_code == 404
+
+
 def test_split_keeps_matching_batch_checks(desk):
     s = desk
     path = BASE+f"/{submit(s)}"

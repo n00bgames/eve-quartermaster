@@ -1,5 +1,15 @@
 # EQM screenshot gallery
 
+## Purchase records and actual costs · 2.8.8
+
+Synthetic ship order, inventory, prices and wallet row. [Guide](ship-orders.md) · [Release notes](releases/v2.8.8.md) · [Capture receipt](../static/ss/v2.8.8/capture-receipt.json)
+
+![Builder reviewing a wallet screenshot and matching purchase](../static/ss/v2.8.8/purchase-builder.png)
+
+![Customer comparison with the final price and purchase records](../static/ss/v2.8.8/purchase-customer.png)
+
+![Mobile view of the completed purchase breakdown](../static/ss/v2.8.8/purchase-mobile.png)
+
 ## Stock on ship invoices · 2.8.7
 
 Synthetic inventory, market quotes and order. [Guide](ship-orders.md) · [Release notes](releases/v2.8.7.md) · [Capture receipt](../static/ss/v2.8.7/capture-receipt.json)

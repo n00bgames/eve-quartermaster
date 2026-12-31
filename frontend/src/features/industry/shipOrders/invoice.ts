@@ -6,7 +6,13 @@ export type Draft = {
   charges: {label:string;amount:string}[];
 };
 export type Build = {name:string;quantity:number;total:string|null};
+export type Receipt = {id:string;recorded_at:string;image:boolean;lines:{index:number;quantity:number;paid:string}[]};
+export type Actual = {
+  lines:{index:number;required:number;bought:number;paid:string}[];
+  receipts:Receipt[];stock:string;extras:string;purchased:string;total:string;complete:boolean;
+};
 export type Invoice = {
+  actual?:Actual;hidden?:boolean;
   lines: {name:string;quantity:number;on_hand?:number;unit:string;total:string}[];
   charges: {name:string;total:string}[];
   builds: Build[];

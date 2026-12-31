@@ -6,6 +6,7 @@ import type {BlueprintCopy,Settings,Snapshot} from "../../manufacturing/buildPla
 import {editHull,hullBuilds,splitHulls,type Plan} from "./hullBuilds";
 import {emptyDraft,type Draft,type Invoice} from "./invoice";
 import {InvoiceEditor} from "./ShipInvoice";
+import {PurchasePanel} from "./ShipPurchases";
 import {Storage,Results,durationText} from "../../manufacturing/BlueprintCalculator";
 import {RecipeEditor,problem,type Manual} from "./RecipeEditor";
 import type {Order} from "./ShipOrders";
@@ -70,15 +71,15 @@ export function OrderPlan({orderId,blueprints,exit,onMarket}:Props){
       const res=await api<Pick<Order,"revision"|"job">&{shared:Invoice|null}>(url+"/plan",{method:"PUT",
         body:JSON.stringify({revision:order.revision,plan:saved,invoice:{...draft,prices},publish_quantities,publish_stock})});
       setOrder({...order,revision:res.revision,job:res.job});setShared(res.shared);setDirty(false);
-      notify(publish_quantities?"Invoice saved for the customer link.":"Plan saved for this order.");
+      notify(publish_quantities?"Estimate saved for the customer link.":"Plan saved for this order.");
     }catch(e){setError(problem(e));}finally{setBusy(false);}
   }
   async function hide(){
-    if(!order)return;
+    if(!order||!shared)return;
     setBusy(true);setError("");
     try{
-      const res=await api<{revision:number}>(url+"/invoice/hide",{method:"PUT",body:JSON.stringify({revision:order.revision})});
-      setOrder({...order,...res});setShared(null);notify("Invoice hidden from the customer link.");
+      const res=await api<{revision:number;shared:Invoice}>(url+"/invoice/"+(shared.hidden?"show":"hide"),{method:"PUT",body:JSON.stringify({revision:order.revision})});
+      setOrder({...order,revision:res.revision});setShared(res.shared);notify(res.shared.hidden?"Estimate and purchases hidden.":"Estimate and purchases visible on the customer link.");
     }catch(e){setError(problem(e));}finally{setBusy(false);}
   }
   async function rebuild(next:Plan){
@@ -199,7 +200,10 @@ export function OrderPlan({orderId,blueprints,exit,onMarket}:Props){
         update={d=>{setDraft(d);setDirty(true);notify("");setError("");}}/>
       {error&&<p role="alert">{error}</p>}
       {notice==="Plan saved for this order."&&<small role="status">Draft saved.</small>}
-      {notice.startsWith("Invoice")&&<small role="status">{notice}</small>}
+      {notice.startsWith("Estimate")&&<small role="status">{notice}</small>}
+      {!shared&&<small> Share the estimate to start recording actual purchases and screenshots.</small>}
     </section>}
+    {shared&&<PurchasePanel invoice={shared} owner={{order,busy:busy||editing,setBusy,
+      changed:(revision,next)=>{setOrder({...order,revision});setShared(next);notify("");setError("");}}}/>}
   </div>;
 }

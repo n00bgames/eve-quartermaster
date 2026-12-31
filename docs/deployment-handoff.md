@@ -1,5 +1,9 @@
 # EQM deployment handoff
 
+## Ship purchase records · 2.8.8
+
+Back up PostgreSQL before applying 0136_ship_purchases after 0134_ship_invoices. Deploy frontend and backend together. Verify estimate visibility, screenshot access and revocation with synthetic orders. Preserve purchase rows and images alongside estimates and tracking links during recovery. Downgrading the schema drops recorded purchases.
+
 ## Stock on ship invoices · 2.8.7
 
 Keep the database at 0134_ship_invoices. Deploy the frontend and backend together. New invoice copies include on_hand counts. Previously shared copies keep combined lines until explicitly updated. Verify stock allocation and stale inventory rejection with synthetic plans. Preserve existing customer copies during recovery.

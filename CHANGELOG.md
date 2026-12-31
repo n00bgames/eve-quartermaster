@@ -4,6 +4,12 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.8.8] - 2026-12-31
+
+- Keep the original ship estimate and record purchases manually or review quantities and prices read from a cropped wallet screenshot.
+- Customers can compare the estimate with running costs, open attached receipts and see the final difference. On-hand supplies and extra charges count once.
+- Apply database migration 0136_ship_purchases after 0134_ship_invoices. Android build 75 accompanies this release.
+
 ## [2.8.7] - 2026-12-31
 
 - Separate stock used from purchases on ship invoices. Each section shows quantities and an ISK subtotal. Both use the same unit price per item.

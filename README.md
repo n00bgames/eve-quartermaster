@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/n00bgames/eve-quartermaster"><img alt="Project" src="https://img.shields.io/badge/project-eve--quartermaster-e8b84d?style=for-the-badge"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.8.7-4fb3c7?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.8.8-4fb3c7?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-70c894?style=for-the-badge">
 </p>
 
@@ -18,6 +18,14 @@
 </p>
 
 # EVE Quartermaster
+
+## Industry · Purchase records and actual costs (2.8.8)
+
+Compare a ship estimate with confirmed purchases on the existing customer link. Attach a cropped wallet screenshot, review the suggested rows and see how much the finished order cost, including stock and fees.
+
+![Customer comparison of actual costs with the ship estimate](static/ss/v2.8.8/purchase-customer.png)
+
+[More screenshots](docs/screenshots.md) · [Ship order guide](docs/ship-orders.md) · [Release notes](docs/releases/v2.8.8.md)
 
 ## Industry · Stock on ship invoices (2.8.7)
 
@@ -85,7 +93,7 @@ Run a corporation or alliance Intel Report to compare 180, 90, 60 and 30 days of
 
 ![Recurring ship combinations in synthetic engagements](static/ss/v2.8.0/compositions.png)
 
-The current version is **v2.8.7**. [Release notes](docs/releases/v2.8.7.md) · [Changelog](CHANGELOG.md) · [Android APK 2.8.7 / build 74](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.8.7/EQM.apk). Stock billing uses the existing 0134 schema. The fitting module remains in development.
+The current version is **v2.8.8**. [Release notes](docs/releases/v2.8.8.md) · [Changelog](CHANGELOG.md) · [Android APK 2.8.8 / build 75](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.8.8/EQM.apk). Purchase records add migration 0136 after 0134. The fitting module remains in development.
 
 ### Ships
 

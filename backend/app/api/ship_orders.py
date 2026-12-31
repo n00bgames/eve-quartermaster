@@ -10,9 +10,10 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, defer
 
 from app.api.auth import get_current_user
+from app.api.appearance import normalized_image
 from app.db.session import get_db
 from app.models import EveGroup, EveType, ManufacturingJob, ManufacturingJobItem, ShipDesk, ShipOrder, User
-from app.services import build_planner, ship_invoice
+from app.services import build_planner, ship_invoice, ship_purchases
 from app.services.quartermaster_access import oversight_scope
 from app.services.ship_job_projects import customer_project, projects, utc
 from app.services.permissions import can_view_section, quartermaster_read_only
@@ -202,9 +203,17 @@ async def track(data: Link, db: Session = Depends(get_db)):
         response["components"] = component_list(job)
     if job.hull_progress:
         response["hulls"] = job.hull_progress
-    if job.customer_invoice:
-        response["invoice"] = job.customer_invoice
+    if job.customer_invoice and not job.customer_invoice.get("hidden"):
+        response["invoice"] = ship_purchases.view(db, job)
     return response
+
+
+@router.post("/public/purchases/{key}/image")
+def customer_purchase_image(key: str, data: Link, db: Session = Depends(get_db)):
+    _, job = tracked_order(db, data.token)
+    if not job.customer_invoice or job.customer_invoice.get("hidden"):
+        raise HTTPException(404, "Screenshot unavailable.")
+    return ship_purchases.screenshot(db, job, key)
 
 
 @router.post("/link/{action}")
@@ -521,17 +530,53 @@ def load_plan(order_id: int, user=Depends(planner), db: Session = Depends(get_db
     plan = Plan.model_validate(row.plan) if row.plan else None
     job = linked_job(db, row)
     return {"revision": row.revision, "order": order_info(row, job),
-            "invoice": job.invoice_draft if job else None, "shared": job.customer_invoice if job else None,
+            "invoice": job.invoice_draft if job else None, "shared": ship_purchases.view(db, job),
             "plan": row.plan, "data": snapshot(db, user, row, plan.manual if plan else [])}
 
 
-@router.put("/{order_id}/invoice/hide")
-def hide_invoice(order_id: int, data: Sharing, user=Depends(planner), db: Session = Depends(get_db)):
-    row, job = planned_order(db, user, order_id, data.revision)
-    job.customer_invoice = None
+class Purchase(Sharing):
+    entries: list[ship_purchases.PurchaseLine] = Field(min_length=1, max_length=150)
+    image: str | None = Field(default=None, min_length=1, max_length=6990508)
+
+
+def billing_update(db, row, job):
     row.revision += 1
+    db.flush()
+    result = {"revision": row.revision, "shared": ship_purchases.view(db, job)}
     db.commit()
-    return {"revision": row.revision}
+    return result
+
+
+@router.post("/{order_id}/purchases")
+def add_purchase(order_id: int, data: Purchase, user=Depends(planner), db: Session = Depends(get_db)):
+    planned_order(db, user, order_id)
+    image = normalized_image(data.image)
+    row, job = planned_order(db, user, order_id, data.revision)
+    ship_purchases.record(db, job, data.entries, image)
+    return billing_update(db, row, job)
+
+
+@router.get("/{order_id}/purchases/{key}/image")
+def purchase_image(order_id: int, key: str, user=Depends(planner), db: Session = Depends(get_db)):
+    _, job = planned_order(db, user, order_id)
+    return ship_purchases.screenshot(db, job, key)
+
+
+@router.delete("/{order_id}/purchases/{key}")
+def remove_purchase(order_id: int, key: str, data: Sharing, user=Depends(planner), db: Session = Depends(get_db)):
+    row, job = planned_order(db, user, order_id, data.revision)
+    db.delete(ship_purchases.purchase(db, job, key))
+    return billing_update(db, row, job)
+
+
+@router.put("/{order_id}/invoice/{action}")
+def invoice_visibility(order_id: int, action: Literal["hide","show"], data: Sharing,
+                       user=Depends(planner), db: Session = Depends(get_db)):
+    row, job = planned_order(db, user, order_id, data.revision)
+    if not job.customer_invoice:
+        raise HTTPException(409, "Share an estimate first.")
+    job.customer_invoice = {**job.customer_invoice, "hidden": action == "hide"}
+    return billing_update(db, row, job)
 
 
 @router.post("/{order_id}/chain")
@@ -591,6 +636,9 @@ def save_plan(order_id: int, data: Save, user=Depends(planner), db: Session = De
     _, items = chain(db, row.product_id, data.plan.manual)
     shared = None
     if data.publish_quantities is not None:
+        existing = linked_job(db, row)
+        if existing and ship_purchases.records(db, existing):
+            raise HTTPException(409, "The estimate is fixed while purchases are recorded. Save a private draft instead.")
         if not data.invoice:
             raise HTTPException(422, "Include invoice prices before sharing.")
         stock = build_planner.with_inventory(db, user, row.product_id, items)["stock"] if data.plan.selected else []
@@ -604,4 +652,4 @@ def save_plan(order_id: int, data: Save, user=Depends(planner), db: Session = De
     row.plan = data.plan.model_dump(mode="json", exclude=set() if data.plan.other_builds else {"other_builds"})
     row.revision += 1
     db.commit()
-    return {"revision": row.revision, "job": job_info(job), "shared": job.customer_invoice}
+    return {"revision": row.revision, "job": job_info(job), "shared": ship_purchases.view(db, job)}

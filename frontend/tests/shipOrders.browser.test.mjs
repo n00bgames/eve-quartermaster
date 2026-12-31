@@ -35,7 +35,7 @@ await page.route("**/*",async route=>{
   const req=route.request(),u=new URL(req.url()),p=u.pathname;
   if(u.origin!==base)return route.abort();
   if(!p.startsWith("/api/")){
-    if(p==="/"||p.startsWith("/assets/"))return route.fulfill({path:path.join("dist",p==="/"?"index.html":p)});
+    if(p==="/"||p.startsWith("/assets/")||p.startsWith("/ocr/"))return route.fulfill({path:path.join("dist",p==="/"?"index.html":p)});
     return route.abort();
   }
   if(p.startsWith(prefix)||p==="/api/manufacturing/appraise")return route.fulfill(await send(p+u.search,req.method(),req.postDataJSON()));
@@ -208,7 +208,7 @@ try{
   const openPlan=async()=>{
     await page.goto(base+"/#ship-orders/"+order.id);
     await page.reload();
-    await page.getByRole("heading",{name:"Customer invoice"}).waitFor();
+    await page.getByRole("heading",{name:"Customer estimate"}).waitFor();
   };
   await openPlan();
   page.once("dialog",dialog=>dialog.accept());
@@ -250,8 +250,40 @@ try{
   await click("Invoice");
   await capture("invoice-builder",".so-box:has(> .inv-editor)");
   await capture("stock-builder",".so-box:has(> .inv-editor)");
-  await click("Save & share invoice");
-  await page.getByRole("button",{name:"Update customer invoice"}).waitFor();
+  await click("Save & share estimate");
+  await page.getByRole("button",{name:"Update customer estimate"}).waitFor();
+  const wallet=await browser.newPage();
+  await wallet.setContent('<div style="width:fit-content;padding:24px;font:26px Arial;color:white;background:#16202d">52,702 Tritanium &nbsp; 4.00 ISK &nbsp; -210,808.00 ISK</div>');
+  const proof=await wallet.locator("div").screenshot();
+  await wallet.close();
+  await page.getByLabel("Purchase screenshot",{exact:true}).setInputFiles({name:"demo.png",mimeType:"image/png",buffer:proof});
+  await click("Read wallet screenshot");
+  await page.getByText(/matching row|No matching wallet|Could not read/).waitFor({timeout:45000});
+  assert.equal(await page.getByLabel("Purchase 1 paid").inputValue(),"210808.00");
+  const record=()=>page.getByRole("button",{name:/Record & share/}).click();
+  await capture("purchase-builder",".purchases");
+  await record();
+  await page.getByText("8,721,208.00 ISK").waitFor();
+  assert(await page.getByRole("button",{name:"Update customer estimate"}).isDisabled());
+  await openPlan();
+  await page.getByText("8,721,208.00 ISK").waitFor();
+  await click("View screenshot");
+  await page.locator("dialog[open] img").waitFor();
+  await click("Close");
+  await click("Hide estimate & purchases");
+  await page.getByText("Estimate and purchases are hidden from the customer.").waitFor();
+  assert.equal((await send(prefix+"/public/tracking","POST",{token:current.split("/").pop()})).json.invoice,undefined);
+  await click("Show estimate & purchases");
+  const purchases=[["Fleet Armor Plate","2790000"],["Isogen","2231100"],["Megacyte","3601000"],["Pyerite","15780"]];
+  for(const [i,[name,paid]] of purchases.entries()){
+    if(i)await click("Add item");
+    const selectPurchase=page.getByLabel("Purchase "+(i+1)+" item");
+    const value=await selectPurchase.locator("option").filter({hasText:name}).getAttribute("value");
+    await selectPurchase.selectOption(value);
+    await page.getByLabel("Purchase "+(i+1)+" paid").fill(paid);
+  }
+  await record();
+  await page.getByText("17,359,088.00 ISK").waitFor();
   await click("Component checklist");
   const hull=n=>page.locator(".so-hull-progress article").nth(n-1);
   await page.getByLabel("Raven #1 progress").selectOption("ready");
@@ -265,7 +297,13 @@ try{
   await page.getByText("1 of 3 finished").waitFor();
   await hull(1).getByText("3 of 3 complete").waitFor();
   await hull(3).getByText("0 of 3 complete").waitFor();
-  assert.equal(await page.locator(".inv-total b").innerText(),total);
+  assert.equal(await page.locator(".inv-customer .inv-total b").innerText(),total);
+  await page.getByText("Final actual total").waitFor();
+  await page.getByText("255,596.02 ISK below the estimate").waitFor();
+  await click("View screenshot");
+  await page.locator("dialog[open] img").evaluate(img=>img.decode());
+  await click("Close");
+  await capture("purchase-customer",".purchases");
   assert.deepEqual(await subtotals.allInnerTexts(),sourceAmounts);
   const used=page.getByRole("region",{name:"On hand",exact:true});
   assert.match(await used.innerText(),/12,000 × 4.20 ISK/);
@@ -280,6 +318,7 @@ try{
   assert(await page.locator(".so-tracker").evaluate(e=>e.scrollWidth<=e.clientWidth+1));
   await capture("invoice-mobile",".inv-customer");
   await capture("stock-mobile",".inv-customer");
+  await capture("purchase-mobile",".purchases");
   await page.setViewportSize({width:1512,height:1810});
   const updated=(await send(prefix+"/jobs")).json.find(o=>o.id===order.id);
   await send(prefix+"/"+order.id+"/status","PUT",{status:"ready",revision:updated.revision});
@@ -299,6 +338,6 @@ try{
   await page.goto(current);
   await page.getByRole("alert").filter({hasText:"This job is unavailable"}).waitFor();
   assert.deepEqual(errors,[]);
-  console.log("Ship order, recipes, BPCs, split hulls, appraisal, invoice, checklist, save/reopen, UTC timestamps, job sharing and revocation passed");
+  console.log("Ship orders, recipes, BPCs, stock, estimates, wallet OCR, purchase screenshots, actual costs, checklist, save/reopen, job sharing and revocation passed");
 }catch(e){console.error(errors,(await page.locator("body").innerText()).slice(-1450));throw e;}
 finally{bridge.stdin.end();await browser.close();}
