@@ -1,0 +1,88 @@
+import type {calculate} from "../../manufacturing/buildPlanner";
+
+export type Chain = ReturnType<typeof calculate>;
+export type Draft = {
+  prices: Record<number,{price:string;source:string}>;
+  charges: {label:string;amount:string}[];
+};
+export type Build = {name:string;quantity:number;total:string|null};
+export type Invoice = {
+  lines: {name:string;quantity:number;unit:string;total:string}[];
+  charges: {name:string;total:string}[];
+  builds: Build[];
+  materials:string;total:string;shared_at:string;hull_totals:string[];
+};
+export const emptyDraft:Draft={prices:{},charges:[{label:"BPC pack",amount:""},{label:"Labor",amount:""}]};
+
+// Wire totals are strings of hundredths of ISK, even above Number.MAX_SAFE_INTEGER.
+export function cents(value:string){
+  if(!/^\d{1,15}(\.\d{1,2})?$/.test(value))return null;
+  const [whole,fraction=""]=value.split(".");
+  return BigInt(whole)*100n+BigInt(fraction.padEnd(2,"0"));
+}
+export function money(value:bigint|string){
+  const n=BigInt(value);
+  return (n/100n).toLocaleString("en-US")+"."+(n%100n).toString().padStart(2,"0");
+}
+
+export function preview(chain:Chain,draft:Draft){
+  const costs=new Map<number,bigint|null>();
+  const needs=new Map(chain.rows.map(row=>[row.item.id,BigInt(row.quantity)]));
+  const lines=chain.rows.filter(row=>row.used+row.purchase>0).map(({item,used,purchase})=>{
+    const quantity=used+purchase;
+    const rate=draft.prices[item.id];
+    const unit=cents(rate?.price??"");
+    const total=unit===null?null:unit*BigInt(quantity);
+    costs.set(item.id,total);
+    return {item,quantity,rate,total};
+  }).sort((a,b)=>a.item.name.localeCompare(b.item.name));
+  const builds:Build[]=[];
+  // Children first. Spread the full batch cost across all consumers of that type.
+  for(const job of chain.jobs){
+    if(job.item.id===chain.product.id)continue;
+    const id=job.item.id;
+    let cost:bigint|null=0n;
+    for(const {item,quantity} of job.inputs){
+      const child=costs.get(item.id);
+      if(child===null){cost=null;break;}
+      const demand=needs.get(item.id)!;
+      cost+=((child??0n)*BigInt(quantity)+demand/2n)/demand;
+    }
+    const stock=costs.get(id);
+    costs.set(id,cost===null||stock===null?null:cost+(stock??0n));
+    const row=chain.rows.find(r=>r.item.id===id)!;
+    builds.push({name:job.item.name,quantity:row.quantity-row.used,total:cost?.toString()??null});
+  }
+  const materials=lines.reduce((sum,l)=>sum+(l.total??0n),0n);
+  const charges=draft.charges.filter(c=>c.amount);
+  const extras=charges.reduce((sum,c)=>sum+(cents(c.amount)??0n),0n);
+  const missing=lines.filter(l=>l.total===null).length;
+  const unnamed=charges.some(c=>!c.label.trim());
+  const invalid=Object.values(draft.prices).some(r=>r.price&&cents(r.price)===null)
+    ||charges.some(c=>cents(c.amount)===null);
+  const unresolved=chain.rows.some(r=>r.mode==="build"&&!r.item.recipe&&r.quantity>r.used);
+  return {lines,builds,materials,extras,total:materials+extras,missing,invalid,unnamed,unresolved,
+    ready:!!(lines.length||charges.length)&&!missing&&!unnamed&&!invalid&&!unresolved};
+}
+
+export function orderPreview(chains:Chain[],draft:Draft){
+  const parts=chains.map(chain=>preview(chain,draft));
+  const combined=new Map<number,ReturnType<typeof preview>["lines"][number]>();
+  for(const part of parts)for(const line of part.lines){
+    const prev=combined.get(line.item.id);
+    if(!prev)combined.set(line.item.id,{...line});
+    else{
+      prev.quantity+=line.quantity;
+      if(prev.total!==null&&line.total!==null)prev.total+=line.total;
+    }
+  }
+  const lines=[...combined.values()].sort((a,b)=>a.item.name.localeCompare(b.item.name));
+  const materials=parts.reduce((n,p)=>n+p.materials,0n);
+  const missing=lines.filter(l=>l.total===null).length;
+  const builds=parts.flatMap((p,i)=>p.builds.map(b=>({...b,name:(parts.length>1?"#"+(i+1)+" · ":"")+b.name})));
+  const hullTotals=parts.length>1?parts.map(p=>p.materials.toString()):[];
+  const unresolved=parts.some(p=>p.unresolved)||lines.some(l=>!Number.isSafeInteger(l.quantity));
+  const {extras,invalid,unnamed}=parts[0];
+  const ready=!!(lines.length||draft.charges.some(c=>c.amount))&&!missing&&!invalid&&!unnamed&&!unresolved;
+  return {lines,builds,hullTotals,materials,extras,total:materials+extras,missing,invalid,unnamed,unresolved,ready};
+}

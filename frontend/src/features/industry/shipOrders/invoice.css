@@ -1,0 +1,33 @@
+.so .inv {font-size:14px;min-width:0;container-type:inline-size}
+.so .inv small {display:block}
+.inv .inv-line {display:grid;grid-template-columns:minmax(0,1fr) 15% 21% 24%;gap:12px;align-items:center;text-align:right}
+.inv .inv-line div,.inv .inv-line span:first-child {text-align:left}
+.inv input[inputmode=decimal] {text-align:right;font-variant-numeric:tabular-nums}
+.inv .inv-line,.inv .inv-item {padding:10px 0;border-bottom:1px solid var(--line)}
+.inv .inv-label,.inv .inv-heading {font-size:13px;color:var(--sub);font-weight:600}
+.inv .inv-heading {margin:20px 0 0;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.inv .inv-sub {padding-top:14px;font-size:15px}
+.inv .inv-costs {font-size:13px;padding:12px;background:var(--base);border-radius:7px}
+.inv .inv-costs summary {cursor:pointer;color:var(--accent)}
+.inv .inv-costs[open] summary,.inv .inv-costs small {margin-bottom:10px}
+.inv .inv-costs .so-row {padding:5px 0}
+.inv .inv-total {border-radius:9px;background:color-mix(in srgb,var(--accent) 9%,transparent);padding:15px}
+.inv .inv-total b {font-size:clamp(18px,4cqi,24px);color:var(--accent)}
+.inv .inv-charges,.inv .inv-hulls {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));gap:12px}
+.inv .inv-hulls {grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr))}
+.inv .inv-hulls>div {border-left:2px solid var(--accent);padding:4px 12px}
+.inv .inv-charges>div {display:grid;grid-template-columns:minmax(0,1fr) 38% auto;gap:7px}
+.so .inv-customer {padding:18px 12px 12px;margin:0 -12px;border-top:2px solid var(--line)}
+.so-public .so-hull-progress {padding:12px;margin-inline:-12px}
+.inv-customer :is(.inv-total,.inv-costs,.inv-hulls) {margin-top:16px}
+.so .so-hull-progress article {padding:14px;border:1px solid var(--line);border-radius:9px}
+.so .so-hull-progress select {width:auto}
+.so .so-hull-progress .so-components {margin-top:12px}
+.so .so-hull-picker .so-tools {max-height:190px;overflow:auto}
+@container (max-width:610px){
+  .inv .inv-line {grid-template-columns:1fr 1fr;gap:7px}
+  .inv .inv-label {display:none}
+  .inv .inv-charges>div {grid-template-columns:1fr auto}
+  .inv .inv-charges input:first-child {grid-column:1/-1}
+  .inv .inv-item b {margin-left:auto}
+}

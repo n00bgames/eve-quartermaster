@@ -1,0 +1,141 @@
+"""Reconcile the builder's preview against the current chain before sharing."""
+from collections import Counter
+from datetime import datetime, timezone
+from decimal import Decimal
+from typing import Annotated
+
+from fastapi import HTTPException
+from pydantic import BaseModel, Field, StringConstraints
+
+Amount = Annotated[str, StringConstraints(pattern=r"^([0-9]{1,15}(\.[0-9]{1,2})?)?$")]
+TypeKey = Annotated[str, StringConstraints(pattern=r"^[1-9][0-9]{0,9}$")]
+Quantities = dict[TypeKey, Annotated[int, Field(strict=True, gt=0, le=2**53-1)]]
+
+
+class Rate(BaseModel, extra="forbid"):
+    price: Amount
+    source: str = Field(default="", max_length=160)
+
+
+class Charge(BaseModel, extra="forbid"):
+    label: str = Field(max_length=80)
+    amount: Amount
+
+
+class Draft(BaseModel, extra="forbid"):
+    prices: dict[TypeKey, Rate] = Field(max_length=2000)
+    charges: list[Charge] = Field(max_length=20)
+
+
+def inputs_for(plan, product, quantity, recipe, *, hull=False):
+    """Use the same run allocation and per-copy rounding as buildPlanner.ts."""
+    runs = (quantity + recipe["output"] - 1) // recipe["output"]
+    remaining = runs
+    copies = plan.copies.get(product, [])
+    lots = []
+    for copy in copies:
+        take = min(remaining, copy.runs)
+        lots.append((take, copy.me))
+        remaining -= take
+        if not remaining:
+            break
+    if remaining:
+        default = plan.rootME if hull else plan.efficiencies.get(product, plan.componentME)
+        lots.append((remaining, 0 if copies else default))
+    return {line["id"]: sum(max(n, (line["quantity"] * n * (100 - me) + 99) // 100)
+                             for n, me in lots) for line in recipe["inputs"]}
+
+
+def material_lines(root, quantity, plan, items, available):
+    # Accumulate all parents' needs before rounding a shared component's runs.
+    ordered = []
+    seen = set()
+    def visit(key):
+        if key in seen:
+            return
+        seen.add(key)
+        recipe = items[key]["recipe"]
+        if recipe and (key == root or plan.modes.get(key, "build") == "build"):
+            for part in recipe["inputs"]:
+                visit(part["id"])
+        ordered.append(key)
+    visit(root)
+    need = Counter({root: quantity})
+    billed = {}
+    builds = {}
+    for key in reversed(ordered):
+        hull = key == root
+        recipe = items[key]["recipe"]
+        mode = "build" if hull else plan.modes.get(key, "build" if recipe else "buy")
+        if not need[key] or mode == "exclude":
+            continue
+        if mode == "buy":
+            billed[key] = need[key]
+            available[key] -= min(available[key], need[key])
+            continue
+        if not recipe:
+            raise HTTPException(422, "Choose Buy or add a recipe for every built item.")
+        used = 0 if hull else min(available[key], need[key])
+        if used:
+            billed[key] = used
+            available[key] -= used
+        short = need[key] - used
+        if short:
+            inputs = inputs_for(plan, key, short, recipe, hull=hull)
+            need.update(inputs)
+            if not hull:
+                builds[key] = (short, inputs)
+    return billed, builds, need
+
+
+def cents(value):
+    return int(Decimal(value) * 100)
+
+
+def publish(row, plan, items, stock, draft, quantities):
+    by_id = {i["id"]: i for i in items}
+    available = Counter()
+    for bucket in stock:
+        if set(plan.selected).intersection(bucket["keys"]):
+            available.update(bucket["items"])
+    batches = [material_lines(row.product_id, 1 if plan.other_builds else row.quantity, build, by_id, available)
+               for build in [plan, *plan.other_builds]]
+    billed = Counter()
+    for amounts, _, _ in batches:
+        billed.update(amounts)
+    if {str(k): v for k, v in billed.items()} != quantities:
+        raise HTTPException(409, "Materials changed. Refresh stock and check the invoice before sharing.")
+    lines, extras, breakdown = [], [], []
+    units = {}
+    for key in sorted(billed, key=lambda k: by_id[k]["name"].casefold()):
+        rate = draft.prices.get(str(key))
+        if not rate or not rate.price:
+            raise HTTPException(422, "Price every material before sharing.")
+        unit = cents(rate.price)
+        units[key] = unit
+        lines.append(dict(name=by_id[key]["name"], quantity=billed[key], unit=str(unit), total=str(unit*billed[key])))
+    hull_totals = []
+    # Allocate a shared batch across its consumers. Informational only.
+    for index, (amounts, builds, need) in enumerate(batches, 1):
+        costs = Counter({key: units[key] * qty for key, qty in amounts.items()})
+        hull_totals.append(sum(costs.values()))
+        for key, (quantity, inputs) in reversed(builds.items()):
+            cost = sum((costs[k] * qty + need[k] // 2) // need[k] for k, qty in inputs.items())
+            costs[key] += cost
+            prefix = f"#{index} · " if plan.other_builds else ""
+            breakdown.append(dict(name=prefix + by_id[key]["name"], quantity=quantity, total=str(cost)))
+    materials = sum(hull_totals)
+    total = materials
+    for charge in draft.charges:
+        if not charge.amount:
+            continue
+        if not charge.label.strip():
+            raise HTTPException(422, "Name each extra charge before sharing.")
+        amount = cents(charge.amount)
+        extras.append(dict(name=charge.label.strip(), total=str(amount)))
+        total += amount
+    if not lines and not extras:
+        raise HTTPException(422, "Add a line before sharing an invoice.")
+    return dict(lines=lines, charges=extras, builds=breakdown, materials=str(materials),
+                hull_totals=list(map(str, hull_totals)) if plan.other_builds else [],
+                total=str(total), shared_at=datetime.now(timezone.utc).isoformat())

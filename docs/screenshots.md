@@ -1,5 +1,17 @@
 # EQM screenshot gallery
 
+## Individual ships and invoices · 2.8.6
+
+Synthetic three-ship order with example market quotes, manual pricing and independent hull progress. [Guide](ship-orders.md) · [Release notes](releases/v2.8.6.md) · [Capture receipt](../static/ss/v2.8.6/capture-receipt.json)
+
+![Builder pricing materials and adding a BPC pack and labor](../static/ss/v2.8.6/invoice-builder.png)
+
+![One ship finished, one building and one queued](../static/ss/v2.8.6/split-hulls.png)
+
+![Read-only invoice on the customer link](../static/ss/v2.8.6/invoice-customer.png)
+
+![Mobile customer invoice](../static/ss/v2.8.6/invoice-mobile.png)
+
 ## Component checklists · 2.8.5
 
 Synthetic ship order, quantities, completion times and test link. [Guide](ship-orders.md) · [Release notes](releases/v2.8.5.md) · [Capture receipt](../static/ss/v2.8.5/capture-receipt.json)

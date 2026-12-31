@@ -1,0 +1,40 @@
+{
+  "application_version": "2.8.5",
+  "status": "Ship invoices and individual builds development preview, unreleased. Proposed release 2.8.6.",
+  "captured_at": "2026-12-31T07:47:02.0492338Z",
+  "source_commit": "c52b88a96321633a915e088eb70bfe3d510f7e8f",
+  "working_tree": "Industry invoicing and split builds working tree on 2.8.5 before release.",
+  "method": "Production Vite bundle in headless Edge. frontend/tests/shipOrders.browser.test.mjs captures the builder invoice, individual hulls and read-only customer invoice at 1512x1810 and the customer view at 390x850.",
+  "provenance": "Real ship order and manufacturing appraisal endpoints connected to backend/tests/ship_orders_preview.py in isolated Docker via stdin and TestClient. Synthetic SQLite data and local fixture login, blueprint list, ships, materials, recipe values, synced jobs, order requests and checklist updates. DemoMarket supplies synthetic ESI orders to the appraisal service. The link is a discarded test capability on eqm.test.",
+  "limitations": "Simulated viewport, identity and non-order responses. No external service, production database, live ESI or real coalition accounts. Prices and quantities are examples.",
+  "files": [
+    {
+      "filename": "invoice-builder.png",
+      "bytes": 109836,
+      "width": 1184,
+      "height": 886,
+      "sha256": "5921ba10c53a71a19e0402bb98385426528169afe5d99fed98d1971fda9783b5"
+    },
+    {
+      "filename": "invoice-customer.png",
+      "bytes": 65254,
+      "width": 594,
+      "height": 758,
+      "sha256": "78695bd92cc9a8bd55429e5b09a0771c9b7d7ab86a5f853e7d3b5316f8f49242"
+    },
+    {
+      "filename": "invoice-mobile.png",
+      "bytes": 67812,
+      "width": 356,
+      "height": 865,
+      "sha256": "867f938d2b026248aa7c25bb485e944daee4455c089eff84503bf1a84d0a7bda"
+    },
+    {
+      "filename": "split-hulls.png",
+      "bytes": 71221,
+      "width": 594,
+      "height": 928,
+      "sha256": "ed27dad0b9f3bfdeacc1161214087f18f11c7093b7a7ef661237862b402b571d"
+    }
+  ]
+}

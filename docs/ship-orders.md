@@ -57,3 +57,20 @@ Check a line when its full quantity is ready. EQM saves the server time in UTC. 
 The first check shares the whole list on the job's customer link, including pending lines. Choose **Show on customer link** to share before anything is finished. **Hide from customer** keeps the list private even as you check more items. Anyone with the link can read a shared list. The customer view updates on refresh or its next one-minute check.
 
 Existing linked jobs require no new save. Save plan edits before checking off components. Matching item types and quantities retain their completion times on re-save. Changed quantities and new components start pending. Removed lines disappear.
+
+## Individual builds and invoices (2.8.6)
+
+For a multi-hull order, open the plan and choose **Split into individual builds**. Hull #1 keeps the original BPCs. Each additional hull starts with the same settings and empty copy slots. Switch between numbered ships to change BPCs, ME/TE, and Build, Buy or Exclude choices. Each imported BPC can be assigned to one build. The recipe definitions, stock sources and destination apply to the whole order. EQM allocates stock in hull order. An earlier hull can therefore change the requirements of the next one.
+
+**Save plan** saves all ships together and makes the split permanent. A completed batch component carries its UTC time to every hull if the combined quantity still matches. Changed totals start pending. Within a split plan, a later edit resets only the affected hull lines whose quantities or types change.
+
+In **Component checklist**, set each ship to Queued, Building, Finished or Delivered. The customer link shows each stage, the latest change time and the finished count. Finished and delivered ships both count. Checklist visibility controls the component lists independently. The overall order status and selected EVE jobs are still managed at order level.
+
+### Pricing and sharing
+
+1. Jump to **Invoice** at the bottom of the plan. Buy prices the part directly. Build prices its inputs after ME, BPC rounding and stock allocation. Stock used counts at the same rate as purchased units. Exclude leaves that branch off the bill. Expand **Built components** to see the input cost for each build. These overlapping costs are informational.
+2. Choose a hub and the lowest sell, highest buy or buy/sell split. **Pull appraisal** uses EQM’s manufacturing appraisal with SDE item matches and ESI orders. Quotes are unit prices and do not account for market depth. Pull again after changing sourcing. Missing quotes leave existing prices in place. Check the source on each row. Enter a manual price to lock it, clear it to appraise again, or enter 0 to waive the line.
+3. Enter flat amounts for BPC packs, labor or other charges. Rename or add rows as needed. Empty amounts are omitted. The same unit prices apply to every ship. The invoice shows materials per hull and charges extras once per order.
+4. **Save draft** and **Save plan** save the entire plan privately and leave the last shared invoice unchanged. The draft recalculates with available stock. **Save & share invoice** saves a fixed copy for the order’s customer link. If needed, choose **Create customer link** above. Changes to stock or market prices never reprice that copy. Use **Update customer invoice** to replace it or **Hide invoice** to remove it while keeping your draft.
+
+Anyone with the link can see the shared item names, quantities, rates, built-component costs, extra charges and totals. Invoice sharing is independent of component checklist visibility. Check the descriptions before sharing. Storage locations, BPC identifiers, appraisal sources and unpriced notes stay private.

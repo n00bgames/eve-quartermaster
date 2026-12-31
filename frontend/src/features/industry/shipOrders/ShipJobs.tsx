@@ -3,7 +3,9 @@ import {Check, Clipboard, ExternalLink, Factory, Link2, RefreshCw, Ship} from "l
 import {api} from "../../../lib/api";
 import type {Order} from "./ShipOrders";
 import {ProjectFrame,ProjectPicker,type Project} from "./LinkedProjects";
-import {ComponentChecklist,ComponentList,type ComponentLine} from "./ComponentChecklist";
+import {ComponentChecklist,ComponentList,HullProgress,type ComponentLine,type HullStage} from "./ComponentChecklist";
+import {CustomerInvoice} from "./ShipInvoice";
+import type {Invoice} from "./invoice";
 
 const root = "/ship-orders";
 const progress = ["queued", "building", "ready", "delivered"];
@@ -15,7 +17,7 @@ const description:Record<string,string> = {
   delivered:"Your builder has marked this order as delivered.",
   cancelled:"Your builder has cancelled this order. Contact them with your reference for details."
 };
-type Tracking = Pick<Order,"reference"|"requester"|"hull"|"quantity"|"status"> & {projects?:Project[];components?:ComponentLine[]};
+type Tracking = Pick<Order,"reference"|"requester"|"hull"|"quantity"|"status"> & {projects?:Project[];components?:ComponentLine[];invoice?:Invoice;hulls?:HullStage[]};
 const errorText = (e:unknown) => e instanceof Error ? e.message : "Could not update the job.";
 
 export function CustomerJob({token}:{token:string}){
@@ -65,8 +67,10 @@ export function CustomerJob({token}:{token:string}){
           })}
         </ol>}
         <div className="so-update"><h2>{labels[job.status]}</h2><p>{description[job.status]}</p></div>
-        {!!job.components?.length&&<ComponentList lines={job.components}/>}
+        {job.hulls?<HullProgress hulls={job.hulls} hull={job.hull} lines={job.components}/>:
+          !!job.components?.length&&<ComponentList lines={job.components}/>}
         {!!job.projects?.length&&<ProjectFrame projects={job.projects}/>}
+        {job.invoice&&<CustomerInvoice invoice={job.invoice} order={job}/>}
       </div>}
       {error && <p role="alert">{error}</p>}
       <footer className="so-row"><small>Updated by the builder · Checks every minute</small>
@@ -96,7 +100,7 @@ export function JobAccess({order,onChange,disabled,planChanged}:AccessProps){
   return <fieldset disabled={busy||disabled} className="so-stack so-access">
     <div className="so-row">
       <div className="so-description"><strong><Link2 size={15}/> {token?"Customer link active":"Private job"}</strong>
-        <small>Anyone with this link can see the pilot name, hull, quantity, reference, status, shared checklist and selected Industry jobs. Only share it with your customer.</small>
+        <small>Anyone with this link can see the pilot name, hulls, quantity, reference, progress, selected Industry jobs and any shared checklist or invoice. Only share it with your customer.</small>
       </div>
       {!token && <button onClick={()=>change("create")}>Create customer link</button>}
     </div>

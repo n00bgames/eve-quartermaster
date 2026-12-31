@@ -14,6 +14,9 @@ class ManufacturingJob(Base):
     ship_order_id: Mapped[int | None] = mapped_column(ForeignKey("ship_orders.id"), unique=True)
     tracking_token: Mapped[str | None] = mapped_column(String(64), unique=True)
     shared_project_ids: Mapped[list[int] | None] = mapped_column(JSON)
+    invoice_draft: Mapped[dict | None] = mapped_column(JSON)
+    customer_invoice: Mapped[dict | None] = mapped_column(JSON)
+    hull_progress: Mapped[list[dict] | None] = mapped_column(JSON)
     # None until the first check or an explicit visibility choice.
     components_visible: Mapped[bool | None]
     name: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
@@ -56,6 +59,7 @@ class ManufacturingJobItem(Base):
     item_type_id: Mapped[int | None] = mapped_column(ForeignKey("eve_types.type_id"), index=True)
     item_name: Mapped[str] = mapped_column(String(255), nullable=False)
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    hull_number: Mapped[int | None]
     quantity: Mapped[float] = mapped_column(Numeric(24, 4), default=1, nullable=False)
     unit_price: Mapped[float | None] = mapped_column(Numeric(24, 2))
     price_paid: Mapped[float | None] = mapped_column(Numeric(24, 2))

@@ -340,6 +340,88 @@ def test_job_migration():
         assert conn.exec_driver_sql("SELECT * FROM manufacturing_jobs").one() == (7,)
 
 
+def test_split_builds_and_customer_invoice(desk):
+    s = desk
+    path = BASE+f"/{submit(s)}"
+    base = dict(rootME=0,rootTE=0,componentME=0,componentTE=0,modes={},efficiencies={},times={},copies={})
+    second = dict(base, copies={"638":[dict(runs=1,me=10,te=20,source=44)]}, modes={"1001":"buy"})
+    plan = dict(base,selected=[],destination="",other_builds=[second],manual=[
+        dict(product=638,output=1,inputs=[dict(id=34,quantity=20),dict(id=1001,quantity=2)]),
+        dict(product=1001,output=1,inputs=[dict(id=34,quantity=4)])])
+    draft = dict(prices={"34":dict(price="4.15",source="Private source"),"1001":dict(price="100")},
+                 charges=[dict(label="Labor",amount="9.99"), dict(label="Private note",amount="")])
+    def save(rev, **extra):
+        return s.c.put(path+"/plan",json=dict(revision=rev,plan=plan,invoice=draft,**extra))
+    def change(rev, **extra):
+        return s.c.put(path+"/components",json=dict(revision=rev,**extra))
+    plan["other_builds"].append(second)
+    assert save(1).status_code == 422
+    plan["other_builds"].pop()
+    plan["copies"] = second["copies"]
+    assert save(1).status_code == 422
+    plan["copies"] = {}
+    assert save(1).status_code == 200
+    token = s.c.post(path+"/tracking/create",json={"revision":2}).json()["job"]["token"]
+    def public():
+        return s.c.post(BASE+"/public/tracking",json={"token":token}).json()
+    assert "invoice" not in public() and len(public()["hulls"]) == 2
+    assert change(3,type_id=34,complete=True).status_code == 404
+    assert change(3,hull_number=3,stage="ready").status_code == 404
+    assert change(3,hull_number=1,stage="ready").status_code == 200
+    assert change(4,hull_number=1,type_id=34,complete=True).status_code == 200
+    assert save(5,publish_quantities={"34":46}).status_code == 409
+    q = {"34":46,"1001":2}
+    for amount in ("","-1","1e3","12.345"):
+        draft["prices"]["34"]["price"] = amount
+        assert save(5,publish_quantities=q).status_code == 422
+    draft["prices"]["34"]["price"] = "4.15"
+    assert save(5,publish_quantities=q).status_code == 200
+    first = public()
+    assert [h["stage"] for h in first["hulls"]] == ["ready","queued"]
+    assert first["hulls"][0]["updated"] and not first["hulls"][1]["updated"]
+    done = [c for c in first["components"] if c["completed_at"]]
+    assert len(done) == 1 and done[0]["hull_number"] == 1 and done[0]["quantity"] == 20
+    invoice = first["invoice"]
+    assert invoice["hull_totals"] == ["11620","27470"]
+    assert invoice["materials"] == "39090" and invoice["total"] == "40089"
+    assert invoice["builds"][0]["total"] == "3320"
+    assert "Private" not in str(first) and "copies" not in str(first)
+    draft["charges"][0]["amount"] = "99999"
+    assert save(6).status_code == 200
+    assert public()["invoice"] == invoice
+    assert s.c.get(path+"/plan").json()["invoice"]["charges"][0]["amount"] == "99999"
+    hide = path+"/invoice/hide"
+    s.env.current[0] = None
+    assert public()["invoice"] == invoice
+    assert s.c.put(hide,json={"revision":7}).status_code == 401
+    s.env.current[0] = s.env.users["admin"]
+    assert s.c.put(hide,json={"revision":7}).status_code == 404
+    s.env.current[0] = s.env.users["member"]
+    assert s.c.put(hide,json={"revision":6}).status_code == 409
+    assert s.c.put(hide,json={"revision":7}).status_code == 200
+    assert "invoice" not in public()
+    assert change(8,visible=False).status_code == 200
+    assert "components" not in public() and public()["hulls"] == first["hulls"]
+
+
+def test_split_keeps_matching_batch_checks(desk):
+    s = desk
+    path = BASE+f"/{submit(s)}"
+    build = dict(rootME=0,rootTE=0,componentME=0,componentTE=0,modes={},efficiencies={},times={},copies={})
+    plan = dict(build,selected=[],destination="",manual=[dict(product=638,output=1,
+        inputs=[dict(id=34,quantity=20),dict(id=1001,quantity=2)])])
+    def save(rev):
+        return s.c.put(path+"/plan",json=dict(revision=rev,plan=plan))
+    assert save(1).status_code == 200
+    stamp = s.c.put(path+"/components",json=dict(revision=2,type_id=34,complete=True)).json()["components"][1]["completed_at"]
+    plan["other_builds"] = [build]
+    assert save(3).status_code == 200
+    parts = s.c.get(path+"/components").json()["components"]
+    assert stamp and [p["completed_at"] for p in parts if p["type_id"] == 34] == [stamp,stamp]
+    del plan["other_builds"]
+    assert save(4).status_code == 409
+
+
 def test_migration():
     spec=spec_from_file_location("orders",Path(__file__).parents[1]/"alembic/versions/0126_ship_orders.py")
     revision=module_from_spec(spec)

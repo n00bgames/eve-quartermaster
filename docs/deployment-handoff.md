@@ -1,5 +1,9 @@
 # EQM deployment handoff
 
+## Individual builds and invoices · 2.8.6
+
+Back up PostgreSQL before updating all application services together. Migration 0134_ship_invoices follows 0132_ship_components. It adds nullable invoice_draft, customer_invoice and hull_progress fields on manufacturing_jobs and hull_number on manufacturing_job_items. Existing plans stay in batch mode. Verify all four fields, anonymous access denial and the served bundle. Preserve split plans, timestamps and both invoice copies during recovery. Earlier planner versions cannot safely resave split orders.
+
 ## Component checklists · 2.8.5
 
 Back up PostgreSQL and update all application services together. Migration `0132_ship_components` follows `0130_ship_job_projects` and adds nullable checklist visibility and completion timestamps. Existing links stay unchanged until the builder shows or checks the list. Verify anonymous denial on the components endpoint, the signed-out tracking page and the frontend bundle. Preserve job records, timestamps and link settings during recovery.

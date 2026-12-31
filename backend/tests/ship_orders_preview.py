@@ -5,11 +5,25 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import select
 from contextlib import contextmanager
 
-from app.api import ship_orders
+from app.api import manufacturing, ship_orders
+from app.services import market
 from app.models import EsiToken, EveGroup, EveType, IndustryActivity, IndustryActivityInput, ResearchProject
 from app.models.enums import ActivityKind
 from tests.test_industry_inventory import stock
 from tests.test_local_scan import env
+
+
+class DemoMarket:
+    async def get_public_market_orders(self, region, type_id):
+        sell = {34: 4.15, 7001: 320000, 7003: 505000, 7005: 41500,
+                7007: 10.25, 7008: 2670, 7009: 153.88}.get(type_id)
+        if not sell:
+            return []
+        return [{"price": sell, "is_buy_order": False, "location_id": 60003760},
+                {"price": sell * .9, "is_buy_order": True, "location_id": 60003760}]
+
+    async def close(self):
+        pass
 
 
 def seed(s):
@@ -46,6 +60,8 @@ def seed(s):
             last_synced_at=now))
     db.commit()
     s.env.app.include_router(ship_orders.router,prefix="/api")
+    s.env.app.include_router(manufacturing.router,prefix="/api")
+    market.EsiClient = DemoMarket
 
 
 if __name__ == "__main__":
@@ -53,7 +69,7 @@ if __name__ == "__main__":
         seed(s)
         for raw in sys.stdin:
             data=json.loads(raw)
-            assert data["path"].startswith("/api/ship-orders")
+            assert data["path"].startswith("/api/ship-orders") or data["path"] == "/api/manufacturing/appraise"
             e.current[0]=None if "/public/" in data["path"] else e.users["member"]
             response=e.client.request(data["method"],data["path"],json=data.get("body"))
             print(json.dumps({"status":response.status_code,"json":response.json()}),flush=True)

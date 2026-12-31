@@ -4,6 +4,12 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.8.6] - 2026-12-31
+
+- Split a ship order into individual builds with separate BPCs, efficiencies, sourcing, customer progress and timestamped checklists.
+- Price purchased components and build inputs through market appraisals or manual rates. Add flat charges and share a fixed invoice on the existing customer link.
+- Apply database migration 0134_ship_invoices after 0132_ship_components. Android build 73.
+
 ## [2.8.5] - 2026-12-31
 
 - Check off the required quantities on a saved hull job. The first check shares all hull inputs, pending lines, progress and UTC completion times on the existing customer link. You can hide the list independently of selected Industry jobs.

@@ -1,5 +1,6 @@
 """Capability-based intake and an account-private manufacturing queue."""
 import secrets
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 from typing import Annotated, Literal
 
@@ -11,7 +12,7 @@ from sqlalchemy.orm import Session, defer
 from app.api.auth import get_current_user
 from app.db.session import get_db
 from app.models import EveGroup, EveType, ManufacturingJob, ManufacturingJobItem, ShipDesk, ShipOrder, User
-from app.services import build_planner
+from app.services import build_planner, ship_invoice
 from app.services.quartermaster_access import oversight_scope
 from app.services.ship_job_projects import customer_project, projects, utc
 from app.services.permissions import can_view_section, quartermaster_read_only
@@ -180,6 +181,7 @@ def tracked_order(db, token):
 
 def component_list(job, *, private_view=False):
     return [{"name": item.item_name, "quantity": int(item.quantity), "completed_at": utc(item.completed_at),
+             **({"hull_number": item.hull_number} if item.hull_number else {}),
              **({"type_id": item.item_type_id} if private_view else {})}
             for item in sorted(job.items, key=lambda item: item.item_name.casefold())]
 
@@ -198,6 +200,10 @@ async def track(data: Link, db: Session = Depends(get_db)):
         response["projects"] = details
     if job.components_visible:
         response["components"] = component_list(job)
+    if job.hull_progress:
+        response["hulls"] = job.hull_progress
+    if job.customer_invoice:
+        response["invoice"] = job.customer_invoice
     return response
 
 
@@ -264,6 +270,12 @@ def planned_order(db, user, order_id, revision=None):
 class CheckComponent(Sharing):
     type_id: Id
     complete: StrictBool
+    hull_number: Id | None = None
+
+
+class HullStatus(Sharing):
+    hull_number: Id
+    stage: Literal["queued", "building", "ready", "delivered"]
 
 
 class ChecklistVisibility(Sharing):
@@ -272,6 +284,7 @@ class ChecklistVisibility(Sharing):
 
 def checklist(row, job):
     return {"revision": row.revision, "visible": job.components_visible,
+            "hulls": job.hull_progress,
             "components": component_list(job, private_view=True)}
 
 
@@ -281,13 +294,21 @@ def components(order_id: int, user=Depends(planner), db: Session = Depends(get_d
 
 
 @router.put("/{order_id}/components")
-def update_components(order_id: int, data: CheckComponent | ChecklistVisibility,
+def update_components(order_id: int, data: CheckComponent | ChecklistVisibility | HullStatus,
                       user=Depends(planner), db: Session = Depends(get_db)):
     row, job = planned_order(db, user, order_id, data.revision)
     if isinstance(data, ChecklistVisibility):
         job.components_visible = data.visible
+    elif isinstance(data, HullStatus):
+        progress = list(job.hull_progress or [])
+        if data.hull_number > len(progress):
+            raise HTTPException(404, "This build is unavailable.")
+        if progress[data.hull_number - 1]["stage"] != data.stage:
+            progress[data.hull_number - 1] = {"stage": data.stage, "updated": datetime.now(timezone.utc).isoformat()}
+            job.hull_progress = progress
     else:
-        item = next((item for item in job.items if item.item_type_id == data.type_id), None)
+        item = next((item for item in job.items if item.item_type_id == data.type_id
+                     and item.hull_number == data.hull_number), None)
         if not item:
             raise HTTPException(404, "Component is not part of this saved job.")
         if data.complete:
@@ -426,7 +447,7 @@ class Copy(Payload):
     source: Id | None = None
 
 
-class Plan(Recipes):
+class Build(Payload):
     rootME: ME
     rootTE: TE
     componentME: ME
@@ -435,6 +456,10 @@ class Plan(Recipes):
     efficiencies: dict[int, ME] = Field(max_length=2000)
     times: dict[int, TE] = Field(max_length=2000)
     copies: dict[int, list[Copy]] = Field(max_length=150)
+
+
+class Plan(Build, Recipes):
+    other_builds: list[Build] = Field(default_factory=list, max_length=99)
     selected: list[Annotated[str, Field(max_length=150)]] = Field(max_length=5)
     destination: str = Field(max_length=150)
 
@@ -442,6 +467,8 @@ class Plan(Recipes):
 class Save(Payload):
     revision: Id
     plan: Plan
+    invoice: ship_invoice.Draft | None = None
+    publish_quantities: ship_invoice.Quantities | None = Field(default=None, max_length=2000)
 
 
 def chain(db, product, manual):
@@ -491,8 +518,19 @@ def snapshot(db, user, row, recipes):
 def load_plan(order_id: int, user=Depends(planner), db: Session = Depends(get_db)):
     row = order_for(db, user, order_id)
     plan = Plan.model_validate(row.plan) if row.plan else None
-    return {"revision": row.revision, "order": order_info(row, linked_job(db, row)),
-            "plan": plan, "data": snapshot(db, user, row, plan.manual if plan else [])}
+    job = linked_job(db, row)
+    return {"revision": row.revision, "order": order_info(row, job),
+            "invoice": job.invoice_draft if job else None, "shared": job.customer_invoice if job else None,
+            "plan": row.plan, "data": snapshot(db, user, row, plan.manual if plan else [])}
+
+
+@router.put("/{order_id}/invoice/hide")
+def hide_invoice(order_id: int, data: Sharing, user=Depends(planner), db: Session = Depends(get_db)):
+    row, job = planned_order(db, user, order_id, data.revision)
+    job.customer_invoice = None
+    row.revision += 1
+    db.commit()
+    return {"revision": row.revision}
 
 
 @router.post("/{order_id}/chain")
@@ -512,36 +550,56 @@ def save_job(db, row, plan, items):
             output_type_id=row.product_id, output_quantity=row.quantity, status=JOB_STATUS[row.status],
             name=f"{row.reference} · {row.hull}"[:255])
         db.add(job)
-    finished = {(item.item_type_id, item.quantity): item.completed_at for item in job.items if item.completed_at}
+    if job.hull_progress and not plan.other_builds:
+        raise HTTPException(409, "Reopen the split plan before saving.")
+    finished = {(item.hull_number, item.item_type_id, item.quantity): item.completed_at
+                for item in job.items if item.completed_at}
     # The ledger records gross hull inputs. The linked plan handles sub-builds and stock.
-    remaining = (row.quantity + recipe["output"] - 1) // recipe["output"]
-    copies = plan.copies.get(row.product_id, [])
-    lots = []
-    for copy in copies:
-        take = min(remaining, copy.runs)
-        lots.append((take, copy.me))
-        remaining -= take
-        if not remaining:
-            break
-    if remaining:
-        lots.append((remaining, 0 if copies else plan.rootME))
-    job.items = [ManufacturingJobItem(category="component" if by_id[line["id"]]["recipe"] else "item",
-        item_type_id=line["id"], item_name=by_id[line["id"]]["name"],
-        quantity=sum(max(runs, (line["quantity"] * runs * (100 - me) + 99) // 100) for runs, me in lots))
-        for line in recipe["inputs"]]
-    for item in job.items:
-        item.completed_at = finished.get((item.item_type_id, item.quantity))
+    splitting = plan.other_builds and not job.hull_progress
+    if splitting:
+        job.hull_progress = [{"stage": "queued", "updated": None} for _ in range(row.quantity)]
+    lines = []
+    for number, build in enumerate([plan, *plan.other_builds], 1):
+        hull = number if plan.other_builds else None
+        inputs = ship_invoice.inputs_for(build, row.product_id, 1 if hull else row.quantity, recipe, hull=True)
+        lines.extend(ManufacturingJobItem(category="component" if by_id[key]["recipe"] else "item",
+            item_type_id=key, item_name=by_id[key]["name"], quantity=quantity, hull_number=hull,
+            completed_at=finished.get((hull, key, quantity))) for key, quantity in inputs.items())
+    if splitting and finished:
+        # A checked batch covered every hull only when the combined requirement still matches.
+        totals = Counter()
+        for item in lines:
+            totals[item.item_type_id] += item.quantity
+        for item in lines:
+            item.completed_at = finished.get((None, item.item_type_id, totals[item.item_type_id]))
+    job.items = lines
     return job
 
 
 @router.put("/{order_id}/plan")
 def save_plan(order_id: int, data: Save, user=Depends(planner), db: Session = Depends(get_db)):
     row = order_for(db, user, order_id, data.revision)
-    if sum(map(len, data.plan.copies.values())) > 500 or len(set(data.plan.selected)) != len(data.plan.selected):
+    builds = [data.plan, *data.plan.other_builds]
+    if len(builds) not in (1, row.quantity):
+        raise HTTPException(422, "Include one build per ordered hull.")
+    sources = [copy.source for build in builds for copies in build.copies.values() for copy in copies if copy.source]
+    if len(builds) > 1 and len(set(sources)) != len(sources):
+        raise HTTPException(422, "Assign each Industry BPC to only one build.")
+    if sum(len(c) for b in builds for c in b.copies.values()) > 500 or len(set(data.plan.selected)) != len(data.plan.selected):
         raise HTTPException(422, "Use distinct stock sources and at most 500 copies.")
     _, items = chain(db, row.product_id, data.plan.manual)
+    shared = None
+    if data.publish_quantities is not None:
+        if not data.invoice:
+            raise HTTPException(422, "Include invoice prices before sharing.")
+        stock = build_planner.with_inventory(db, user, row.product_id, items)["stock"] if data.plan.selected else []
+        shared = ship_invoice.publish(row, data.plan, items, stock, data.invoice, data.publish_quantities)
     job = save_job(db, row, data.plan, items)
-    row.plan = data.plan.model_dump(mode="json")
+    if data.invoice is not None:
+        job.invoice_draft = data.invoice.model_dump(mode="json")
+    if shared is not None:
+        job.customer_invoice = shared
+    row.plan = data.plan.model_dump(mode="json", exclude=set() if data.plan.other_builds else {"other_builds"})
     row.revision += 1
     db.commit()
-    return {"revision": row.revision, "job": job_info(job)}
+    return {"revision": row.revision, "job": job_info(job), "shared": job.customer_invoice}

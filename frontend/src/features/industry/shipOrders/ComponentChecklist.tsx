@@ -3,10 +3,12 @@ import {CheckCircle2, ChevronDown, Circle, ClipboardCheck, Eye, EyeOff} from "lu
 import {api} from "../../../lib/api";
 import type {Order} from "./ShipOrders";
 
-export type ComponentLine = {name:string;quantity:number;completed_at:string|null};
+export type ComponentLine = {name:string;quantity:number;completed_at:string|null;hull_number?:number;type_id?:number};
+export type HullStage={stage:string;updated:string|null};
+const stages={queued:"Queued",building:"Building",ready:"Finished",delivered:"Delivered"};
 type BuilderLine = ComponentLine & {type_id:number};
-type Checklist = {revision:number;visible:boolean|null;components:BuilderLine[]};
-type Change = {type_id:number;complete:boolean}|{visible:boolean};
+type Checklist = {revision:number;visible:boolean|null;components:BuilderLine[];hulls:HullStage[]|null};
+type Change = {type_id:number;complete:boolean;hull_number?:number}|{visible:boolean}|{hull_number:number;stage:string};
 
 function completion(iso:string|null){
   return iso ? <time dateTime={iso}>{new Date(iso).toISOString().slice(0,19).replace("T"," ")} UTC</time> : "Pending";
@@ -32,6 +34,27 @@ export function ComponentList<T extends ComponentLine>({lines,toggle}:{lines:T[]
         </li>;
       })}
     </ul>
+  </section>;
+}
+
+export function HullProgress<T extends ComponentLine>({hulls,hull,lines,change}:{hulls:HullStage[];hull:string;lines?:T[];change?:(action:Change)=>void}){
+  const finished=hulls.filter(h=>h.stage==="ready"||h.stage==="delivered").length;
+  return <section className="so-stack so-hull-progress">
+    <div className="so-row"><h3>Individual builds</h3><span className="so-kicker">{finished} of {hulls.length} finished</span></div>
+    {hulls.map((h,i)=>{
+      const title=hull+" #"+(i+1);
+      const label=stages[h.stage as keyof typeof stages];
+      return <article key={i}>
+        <div className="so-row"><strong>{title}</strong>
+          {change?<select aria-label={title+" progress"} value={h.stage} onChange={e=>change({hull_number:i+1,stage:e.target.value})}>
+            {Object.entries(stages).map(([key,text])=><option key={key} value={key}>{text}</option>)}
+          </select>:<span className="so-state">{label}</span>}
+        </div>
+        {h.updated&&<small>Updated {completion(h.updated)}</small>}
+        {lines&&<ComponentList lines={lines.filter(l=>l.hull_number===i+1)}
+          toggle={change?line=>change({type_id:line.type_id!,hull_number:i+1,complete:!line.completed_at}):undefined}/>}
+      </article>;
+    })}
   </section>;
 }
 
@@ -82,7 +105,9 @@ export function ComponentChecklist({order,onChange,locked}:Props){
           current.visible?"The customer link shows the full list. Uncheck a component to clear its completion time.":
           "Hidden from the customer. Checking components will keep this list private."}</small>
         <fieldset disabled={saving||locked}>
-          <ComponentList lines={current.components} toggle={line=>change({type_id:line.type_id,complete:!line.completed_at})}/>
+          {current.hulls?<><small>Each ship’s stage is visible on the link even when component lists are hidden.</small>
+            <HullProgress hulls={current.hulls} hull={order.hull} lines={current.components} change={change}/></>:
+            <ComponentList lines={current.components} toggle={line=>change({type_id:line.type_id,complete:!line.completed_at})}/>}
         </fieldset>
         <small>Mark each line when the full quantity is ready. Changes save immediately in EVE time (UTC). Order status is separate.</small>
       </>}

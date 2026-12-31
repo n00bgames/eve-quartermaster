@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { calculate, initialSettings, manifest, required, volume } from "../src/features/manufacturing/buildPlanner.ts";
+import {orderPreview,cents,money} from "../src/features/industry/shipOrders/invoice.ts";
+import {splitHulls,hullBuilds,editHull} from "../src/features/industry/shipOrders/hullBuilds.ts";
 
 function item(id: number, quantity = 0, output = 1) {
   return { id, name: "Material " + id, volume: 0.5, recipe: quantity ?
@@ -30,6 +32,28 @@ test("exclude a branch, buy only the outstanding amount", () => {
   assert.equal(result.jobs.length, 1);
   assert.equal(manifest(result.buy), "Material 2\t7");
   assert.equal(result.rows.length, 2);
+});
+
+test("independent copies, shared stock consumed once, extras billed once",()=>{
+  const plan=splitHulls({...initialSettings,rootTE:0,componentTE:0,times:{},copies:{1:[{runs:1,me:10,te:8}]},
+    selected:["station","can"],manual:[],other_builds:[]},2);
+  const next=editHull(plan,1,{...plan,rootME:0,copies:{},modes:{2:"buy",3:"exclude"}});
+  const builds=hullBuilds(snapshot,next,2);
+  assert.equal(builds[0].result!.rows[0].used,4);
+  assert.equal(builds[1].result!.rows[0].purchase,12);
+  assert.deepEqual(builds[1].settings.copies,{});
+  assert.equal(snapshot.stock[0].items[2],4);
+  const chains=builds.map(b=>b.result!);
+  const charges=[{label:"Labor",amount:"0.11"}];
+  const prices={2:{price:"1.00",source:""},4:{price:"0.10",source:""}};
+  const invoice=orderPreview(chains,{prices,charges});
+  assert.deepEqual(invoice.hullTotals,["670","1200"]);
+  assert.equal(invoice.total,1881n);
+  assert.equal(invoice.builds[0].total,"270");
+  assert.equal(invoice.builds[1].total,"210");
+  assert.equal(orderPreview(chains,{prices:{},charges}).ready,false);
+  assert.equal(orderPreview(chains,{prices,charges:[{label:"",amount:"3"}]}).ready,false);
+  assert.equal(money(cents("999999999999999.99")!),"999,999,999,999,999.99");
 });
 
 test("job rounding, minimum per run, overrides and five-source limit", () => {

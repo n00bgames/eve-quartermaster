@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/n00bgames/eve-quartermaster"><img alt="Project" src="https://img.shields.io/badge/project-eve--quartermaster-e8b84d?style=for-the-badge"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.8.5-4fb3c7?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.8.6-4fb3c7?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-70c894?style=for-the-badge">
 </p>
 
@@ -18,6 +18,14 @@
 </p>
 
 # EVE Quartermaster
+
+## Industry · Individual ships and invoices (2.8.6)
+
+Split a multi-ship order into individual builds with their own BPCs and progress. Pull market appraisals, review materials per ship, and add BPC packs or labor. Share a fixed invoice on the existing customer link.
+
+![Customer invoice with materials per hull and order charges](static/ss/v2.8.6/invoice-customer.png)
+
+[Builder and customer previews](docs/screenshots.md) · [Ship order guide](docs/ship-orders.md) · [Release notes](docs/releases/v2.8.6.md)
 
 ## Industry · Component checklists (2.8.5)
 
@@ -69,7 +77,7 @@ Run a corporation or alliance Intel Report to compare 180, 90, 60 and 30 days of
 
 ![Recurring ship combinations in synthetic engagements](static/ss/v2.8.0/compositions.png)
 
-The current version is **v2.8.5**. [Release notes](docs/releases/v2.8.5.md) · [Changelog](CHANGELOG.md) · [Android APK 2.8.5 / build 72](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.8.5/EQM.apk). Component checklists add migration 0132 after 0130. The fitting module remains in development.
+The current version is **v2.8.6**. [Release notes](docs/releases/v2.8.6.md) · [Changelog](CHANGELOG.md) · [Android APK 2.8.6 / build 73](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.8.6/EQM.apk). Individual builds and invoices add migration 0134 after 0132. The fitting module remains in development.
 
 ### Ships
 
