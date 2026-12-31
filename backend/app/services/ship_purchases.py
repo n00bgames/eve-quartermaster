@@ -1,4 +1,4 @@
-"""Reconcile purchased quantities against the frozen customer estimate, never live stock."""
+"""Reconcile recorded purchases against the currently shared estimate."""
 import base64
 from collections import Counter
 from datetime import datetime, timezone
@@ -28,6 +28,39 @@ def records(db, job):
 def needed(estimate):
     return {index: line["quantity"] - line["on_hand"] for index, line in enumerate(estimate["lines"])
             if line["quantity"] > line["on_hand"]}
+
+
+def revise(db, job, estimate):
+    """Reconcile receipt indexes before replacing the shared snapshot in this transaction."""
+    previous = job.customer_invoice
+    if previous.get("hidden"):
+        estimate["hidden"] = True
+    receipts = records(db, job)
+    if not receipts:
+        return
+    # Existing snapshots identify SDE items by name. Never reuse positional
+    # indexes after a recipe change or guess between ambiguous matches.
+    old = previous["lines"]
+    new = estimate["lines"]
+    indices = {line["name"]: i for i, line in enumerate(new)}
+    if len(indices) != len(new) or len({line["name"] for line in old}) != len(old):
+        raise HTTPException(409, "Duplicate material names prevent matching purchases. The estimate is unchanged.")
+    bought = Counter()
+    for receipt in receipts:
+        for entry in receipt.lines:
+            bought[entry["index"]] += entry["quantity"]
+    for index, quantity in bought.items():
+        name = old[index]["name"]
+        if name not in indices or new[indices[name]]["quantity"] < quantity:
+            raise HTTPException(409, f"Keep at least {quantity:,} units of {name} in the estimate to cover recorded purchases.")
+        line = new[indices[name]]
+        # The latest stock sync can include these same purchased units.
+        # The manufacturing plan still uses physical stock for availability.
+        line["on_hand"] = min(line["on_hand"], line["quantity"] - quantity)
+    for receipt in receipts:
+        mapped = [{**entry, "index": indices[old[entry["index"]]["name"]]} for entry in receipt.lines]
+        if mapped != receipt.lines:
+            receipt.lines = mapped
 
 
 def view(db, job):

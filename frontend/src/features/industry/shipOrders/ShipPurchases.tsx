@@ -184,7 +184,7 @@ export function PurchasePanel({invoice,owner,token}:Props){
       <div className="so-row"><span>Confirmed purchases</span><b>{isk(a.purchased)}</b></div>
       <div className="so-row"><span>Other charges</span><b>{isk(a.extras)}</b></div>
       <div className="so-row inv-total"><strong>{a.complete?"Final actual total":"Actual so far"}</strong><b>{isk(a.total)}</b></div>
-      <div className="so-row"><span>Original estimate</span><b>{isk(invoice.total)}</b></div>
+      <div className="so-row"><span>Current estimate</span><b>{isk(invoice.total)}</b></div>
       <small>{a.complete?(difference===0n?"Matches the estimate":isk(difference<0n?-difference:difference)+(difference<0n?" below":" above")+" the estimate"):
         "Outstanding purchases are excluded until recorded."}</small>
     </div>

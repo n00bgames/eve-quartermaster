@@ -115,6 +115,33 @@ export function orderPreview(chains:Chain[],draft:Draft){
   return {lines,builds,hullTotals,materials,extras,total:materials+extras,missing,invalid,unnamed,unresolved,ready};
 }
 
+// Keep the physical stock counts for the server's stale-inventory check.
+// Only the invoice split changes when purchased units also appear in stock.
+export function reconcilePurchases(lines:ReturnType<typeof orderPreview>["lines"],shared:Invoice|null){
+  const receipts=shared?.actual?.receipts.length??0;
+  if(!shared?.actual||!receipts)return {lines,receipts,overlaps:0,conflict:""};
+  const purchased=new Map<string,number>();
+  for(const l of shared.actual.lines)if(l.bought)purchased.set(shared.lines[l.index].name,l.bought);
+  const quantities=new Map(lines.map(l=>[l.item.name,l.quantity]));
+  let conflict="",overlaps=0;
+  if(quantities.size!==lines.length||new Set(shared.lines.map(l=>l.name)).size!==shared.lines.length){
+    conflict="Duplicate material names prevent matching purchases.";
+  }
+  for(const [name,count] of purchased){
+    if((quantities.get(name)??0)<count){
+      conflict="Keep at least "+count.toLocaleString()+" units of "+name+" in the estimate to cover recorded purchases.";
+      break;
+    }
+  }
+  const adjusted=lines.map(line=>{
+    const remaining=line.quantity-(purchased.get(line.item.name)??0);
+    if(remaining>=line.on_hand||remaining<0)return line;
+    overlaps++;
+    return {...line,on_hand:remaining};
+  });
+  return {lines:adjusted,receipts,overlaps,conflict};
+}
+
 // Keep one rate and appraisal per type. Older shared copies never recorded stock use.
 export function materialGroups<T extends {quantity:number;on_hand?:number;unit:bigint|string|null}>(lines:T[]){
   const legacy=lines.some(line=>line.on_hand===undefined);

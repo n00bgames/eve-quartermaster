@@ -636,9 +636,6 @@ def save_plan(order_id: int, data: Save, user=Depends(planner), db: Session = De
     _, items = chain(db, row.product_id, data.plan.manual)
     shared = None
     if data.publish_quantities is not None:
-        existing = linked_job(db, row)
-        if existing and ship_purchases.records(db, existing):
-            raise HTTPException(409, "The estimate is fixed while purchases are recorded. Save a private draft instead.")
         if not data.invoice:
             raise HTTPException(422, "Include invoice prices before sharing.")
         stock = build_planner.with_inventory(db, user, row.product_id, items)["stock"] if data.plan.selected else []
@@ -648,6 +645,8 @@ def save_plan(order_id: int, data: Save, user=Depends(planner), db: Session = De
     if data.invoice is not None:
         job.invoice_draft = data.invoice.model_dump(mode="json")
     if shared is not None:
+        if job.customer_invoice:
+            ship_purchases.revise(db, job, shared)
         job.customer_invoice = shared
     row.plan = data.plan.model_dump(mode="json", exclude=set() if data.plan.other_builds else {"other_builds"})
     row.revision += 1

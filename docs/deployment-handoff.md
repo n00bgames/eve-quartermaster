@@ -1,5 +1,9 @@
 # EQM deployment handoff
 
+## Quote revisions · 2.8.10
+
+Keep the schema at 0136_ship_purchases. Update the frontend and backend together. When a quote changes, the backend matches purchase records to the revised lines in the same transaction. Preserve estimates and receipts together during recovery. Verify a revised estimate with a synthetic receipt and overlapping hangar stock.
+
 ## Ship invoice pricing · 2.8.9
 
 Keep the schema at 0136_ship_purchases. Deploy frontend and backend together. New invoice drafts and shared snapshots store separate rates in existing JSON fields. Preserve saved estimates and receipts. Avoid editing new drafts with older clients. Verify market refresh, overrides and customer comparisons using synthetic orders.

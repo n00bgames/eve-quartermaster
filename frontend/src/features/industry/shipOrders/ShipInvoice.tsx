@@ -2,7 +2,7 @@ import {useState} from "react";
 import {EyeOff,Plus,ReceiptText,RefreshCw,X} from "lucide-react";
 import {api} from "../../../lib/api";
 import {BUILTIN_MARKET_HUBS,type MarketAppraisal} from "../../../types/market";
-import {cents,materialGroups,money,orderPreview,priceDifference,type Build,type Chain,type Draft,type Invoice,type Rate} from "./invoice";
+import {cents,materialGroups,money,orderPreview,priceDifference,reconcilePurchases,type Build,type Chain,type Draft,type Invoice,type Rate} from "./invoice";
 import type {Order} from "./ShipOrders";
 import "./invoice.css";
 
@@ -128,6 +128,7 @@ export function InvoiceEditor({chains,order,draft,shared,busy,setBusy,update,sav
   const [basis,setBasis]=useState<Basis>("sell");
   const [feedback,message]=useState("");
   const bill=orderPreview(chains,draft);
+  const revision=reconcilePurchases(bill.lines,shared);
   const {charges,prices}=draft;
   const targets=bill.lines;
   const paid=paidRates(shared);
@@ -181,7 +182,7 @@ export function InvoiceEditor({chains,order,draft,shared,busy,setBusy,update,sav
     <small>Blank stock costs use the quoted charge. Confirmed purchases show the average paid per unit and replace planned costs.</small>
     {feedback&&<small role="status">{feedback}</small>}
     <div>
-      {materialGroups(bill.lines).map(group=><section key={group.label} aria-label={group.label}>
+      {materialGroups(revision.lines).map(group=><section key={group.label} aria-label={group.label}>
         <SourceHeading {...group}/>
         <PriceHeading/>
         {group.rows.map(({line:{item,rate,unit},quantity,amount})=><PriceRow key={item.id}
@@ -210,15 +211,17 @@ export function InvoiceEditor({chains,order,draft,shared,busy,setBusy,update,sav
       bill.unnamed?<p role="alert">Give each priced charge a description.</p>:
       bill.unresolved?<p role="alert">Add missing recipes or switch those items to Buy.</p>:
       !!bill.missing&&<small>{bill.missing} unpriced. Pull an appraisal or enter unit prices before sharing. Enter 0 to waive a line.</small>}
+    {revision.conflict&&<p role="alert">{revision.conflict} You can still save a private draft.</p>}
     <div className="so-row">
       <div className="so-description">
         <strong>{shared?(shared.hidden?"Hidden estimate":"Customer estimate")+" · "+money(shared.total)+" ISK":"Private draft"}</strong>
-        <small>{shared&&<>Saved {stamp(shared.shared_at)}. </>}{shared?.actual?.receipts.length?"Purchases lock this estimate. Draft edits stay private.":order.job?.token?"Share the estimate to update the customer link.":"Create a customer link above after saving to give access."} Blank amounts are omitted.</small>
+        <small>{shared&&<>Saved {stamp(shared.shared_at)}. </>}{shared?.hidden?"Updating keeps the estimate hidden.":order.job?.token?"Share the estimate to update the customer link.":"Create a customer link above after saving to give access."}</small>
+        {!!revision.receipts&&<small>Updates keep all purchase records and screenshots. {revision.overlaps>0&&"Stock already covered by purchases is counted once."}</small>}
       </div>
       <div className="so-tools">
         {shared&&<button onClick={hide}><EyeOff size={15}/>{shared.hidden?"Show estimate & purchases":"Hide estimate & purchases"}</button>}
         <button disabled={bill.invalid} onClick={()=>save()}>Save draft</button>
-        <button className="so-gold" disabled={!bill.ready||!!shared?.actual?.receipts.length} onClick={()=>save(
+        <button className="so-gold" disabled={!bill.ready||!!revision.conflict} onClick={()=>save(
           Object.fromEntries(bill.lines.map(l=>[l.item.id,l.quantity])),
           Object.fromEntries(bill.lines.filter(l=>l.on_hand).map(l=>[l.item.id,l.on_hand])))}>
           {shared?"Update customer estimate":"Save & share estimate"}</button>

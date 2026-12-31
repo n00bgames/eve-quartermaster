@@ -4,6 +4,13 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.8.10] - 2026-12-31
+
+- Use **Update customer estimate** after recording purchases. The existing customer link compares actual costs with the revised quote. **Save draft** keeps edits private, and hidden estimates stay hidden.
+- Keep receipts, timestamps and screenshots attached to the correct materials when invoice lines change order. Purchased units that appear in hangar stock count once.
+- EQM identifies any purchased material missing from the revised quote or listed below the quantity already bought. The previous estimate remains intact until the conflict is resolved.
+- Android build 77 accompanies this release. No database migration is required.
+
 ## [2.8.9] - 2026-12-31
 
 - Compare Acquisition Cost, Market Price and Charge to Customer on builder and customer invoices. See each item's discount or overcharge against the selected market.

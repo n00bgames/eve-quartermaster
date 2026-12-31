@@ -71,7 +71,7 @@ In **Component checklist**, set each ship to Queued, Building, Finished or Deliv
 1. Jump to **Invoice** at the bottom of the plan. Buy prices the part directly. Build prices its inputs after ME, BPC rounding and stock allocation. Stock used counts at the same rate as purchased units. Exclude leaves that branch off the bill. Expand **Built components** to see the input cost for each build. These overlapping costs are informational.
 2. Choose a hub and the lowest sell, highest buy or buy/sell split. **Pull appraisal** uses EQM’s manufacturing appraisal with SDE item matches and ESI orders. Quotes are unit prices and do not account for market depth. Missing quotes leave existing prices in place. Review the source on each row.
 3. Enter flat amounts for BPC packs, labor or other charges. Rename or add rows as needed. Empty amounts are omitted. The same unit prices apply to every ship. The invoice shows materials per hull and charges extras once per order.
-4. **Save draft** and **Save plan** save the plan and leave the shared estimate unchanged. The draft recalculates with available stock. **Save & share estimate** saves a fixed copy for the order’s customer link. If needed, choose **Create customer link** above. Changes to stock or market prices never reprice that copy. Use **Update customer estimate** to replace it before recording purchases.
+4. **Save draft** and **Save plan** save the plan and leave the shared estimate unchanged. The draft recalculates with available stock. **Save & share estimate** saves a fixed copy for the order’s customer link. If needed, choose **Create customer link** above. Changes to stock or market prices never reprice that copy. Use **Update customer estimate** to replace it.
 
 Anyone with the link can see shared prices, quantities, built-component costs, extra charges and totals. Invoice sharing is independent of component checklist visibility. Storage locations, BPC identifiers and unpriced notes stay private.
 
@@ -83,7 +83,7 @@ The builder and customer see the same three prices after sharing.
 - **Market Price** shows the last successful appraisal for each item. Jita 4-4 lowest sell is the default. The shared benchmark identifies the trade hub and price basis.
 - **Charge to Customer** sets the estimate. It follows market until edited. An override survives reappraisal. Choose **Use market** to follow current and future quotes again. Zero waives the item.
 
-The difference is 100 × (charge − market) / market. A 304,000 ISK charge against a 320,000 ISK quote is a 5% discount. Above-market charges show an overcharge. A missing or zero quote has no percentage. Existing shared copies without market data keep their original charges. Before purchases are recorded, appraise and update the estimate to add comparisons.
+The difference is 100 × (charge − market) / market. A 304,000 ISK charge against a 320,000 ISK quote is a 5% discount. Above-market charges show an overcharge. A missing or zero quote has no percentage. Existing shared copies without market data keep their original charges. Appraise and update the estimate to add comparisons.
 
 ### Stock on the invoice (2.8.7)
 
@@ -103,4 +103,12 @@ Choose **Save & share estimate** to fix the quoted prices, stock quantities and 
 
 **Actual so far** includes confirmed purchases, stock at its saved acquisition cost or quoted rate, and other charges (including BPCs and labor) once. Planned purchase costs stay out of this total. Once all purchases are covered, **Final actual total** shows the difference from the original estimate. An order supplied entirely from stock needs no purchase entries.
 
-The estimate stays fixed while purchase records exist. You can still save a private plan draft. **Remove purchase** deletes that record and its attachment and recalculates the total. Re-enter corrected lines as needed. **Hide estimate & purchases** hides both amounts and supporting images without deleting them. Revoking or replacing the customer link disables the previous link’s access to images too.
+**Remove purchase** deletes that record and its attachment and recalculates the total. Use it only to correct purchase records. **Hide estimate & purchases** hides both amounts and supporting images without deleting them. Revoking or replacing the customer link disables the previous link’s access to images too.
+
+### Revising an estimate after purchases (2.8.10)
+
+Compare **Estimated total** with the saved **Customer estimate**. **Save draft** keeps edits private. **Update customer estimate** replaces the quote on the existing link and keeps purchases, timestamps and screenshots. The comparison uses the latest shared quote. A hidden estimate stays hidden until you show it again.
+
+When purchased units appear in inventory, the invoice counts them once. For example, if the order needs 150 units, 130 are in stock and 40 were purchased, the invoice lists 110 from stock and 40 purchased. This adjustment leaves the manufacturing stock calculation unchanged.
+
+Each purchased item must still appear in the revised estimate with at least the quantity already recorded. If an item conflicts, review the recipe and sourcing choices for the named material. You can save a private draft while you resolve the conflict.

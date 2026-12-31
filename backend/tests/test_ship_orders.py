@@ -517,7 +517,7 @@ def test_purchase_proof_totals_and_access(desk):
     assert add(3,1,"1").status_code == 409
     assert add(4,1,"1",png).status_code == 409
     assert add(4,31,"10").status_code == 422
-    assert share(path,4).status_code == 409
+    assert share(path,3).status_code == 409
     assert add(4,30,"140.55").status_code == 200
     final = public()["invoice"]
     assert final["actual"]["complete"] and final["actual"]["total"] == "62561"
@@ -536,6 +536,59 @@ def test_purchase_proof_totals_and_access(desk):
     removed = s.c.request("DELETE",path+f"/purchases/{key}",json={"revision":8}).json()["shared"]
     assert not removed["actual"]["complete"] and removed["actual"]["total"] == "58560"
     assert s.c.get(path+f"/purchases/{key}/image").status_code == 404
+
+
+def test_revise_estimate_with_new_stock_and_reordered_receipts(desk):
+    s = desk
+    path = BASE+f"/{submit(s)}"
+    inputs = [dict(id=34,quantity=70)]
+    plan = dict(rootME=0,rootTE=0,componentME=0,componentTE=0,modes={},efficiencies={},times={},copies={},
+                selected=[f"s:{s.station.id}"],destination="",manual=[dict(product=638,output=1,inputs=inputs)])
+    draft = dict(prices={"34":dict(price="4.15",stock_cost="3")},charges=[])
+    def share(rev, quantities, stock):
+        return s.c.put(path+"/plan",json=dict(revision=rev,plan=plan,invoice=draft,
+            publish_quantities=quantities,publish_stock=stock))
+    assert share(1,{"34":140},{"34":100}).status_code == 200
+    token = s.c.post(path+"/tracking/create",json={"revision":2}).json()["job"]["token"]
+    def public():
+        return s.c.post(BASE+"/public/tracking",json={"token":token}).json()
+    for rev,qty in [(3,10),(4,30)]:
+        assert s.c.post(path+"/purchases",json=dict(revision=rev,entries=[
+            dict(index=0,quantity=qty,paid=str(4*qty))])).status_code == 200
+    before = public()["invoice"]
+    assert before["actual"]["complete"]
+    # A smaller recipe would lose recorded purchases. Refuse it atomically.
+    inputs[0]["quantity"] = 19
+    bad = share(5,{"34":38},{"34":38})
+    assert bad.status_code == 409 and "40 units of Tritanium" in bad.json()["detail"]
+    assert public()["invoice"] == before
+    assert s.c.get(path+"/plan").json()["plan"]["manual"][0]["inputs"][0]["quantity"] == 70
+    # Receipts must follow Tritanium after a new material sorts ahead of it.
+    inputs[0]["quantity"] = 75
+    inputs.append(dict(id=1001,quantity=30))
+    plan["modes"]["1001"] = "buy"
+    draft["prices"]["34"]["price"] = "4"
+    draft["prices"]["1001"] = dict(price="2")
+    draft["charges"] = [dict(label="Labor",amount="10")]
+    s.assets["mineral"].quantity = 130
+    s.db.commit()
+    quantities = {"34":150,"1001":60}
+    assert share(5,quantities,{"34":100,"1001":50}).status_code == 409
+    assert s.c.put(path+"/invoice/hide",json={"revision":5}).status_code == 200
+    changed = share(6,quantities,{"34":130,"1001":50})
+    assert changed.status_code == 200, changed.text
+    shared = changed.json()["shared"]
+    assert shared["hidden"] and "invoice" not in public()
+    assert shared["total"] == "73000" and shared["lines"][1]["on_hand"] == 110
+    actual = shared["actual"]
+    assert actual["purchased"] == "16000" and actual["stock"] == "43000" and actual["total"] == "60000"
+    assert actual["lines"][1] == dict(index=1,required=40,bought=40,paid="16000")
+    for receipt,prior in zip(actual["receipts"],before["actual"]["receipts"],strict=True):
+        assert receipt == {**prior,"lines":[{**prior["lines"][0],"index":1}]}
+    assert s.c.put(path+"/invoice/show",json={"revision":7}).status_code == 200
+    assert public()["invoice"]["actual"] == actual
+    assert s.c.post(path+"/purchases",json=dict(revision=8,entries=[
+        dict(index=0,quantity=10,paid="20")])).json()["shared"]["actual"]["complete"]
 
 
 def test_split_keeps_matching_batch_checks(desk):

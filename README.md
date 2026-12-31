@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/n00bgames/eve-quartermaster"><img alt="Project" src="https://img.shields.io/badge/project-eve--quartermaster-e8b84d?style=for-the-badge"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.8.9-4fb3c7?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.8.10-4fb3c7?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-70c894?style=for-the-badge">
 </p>
 
@@ -18,6 +18,14 @@
 </p>
 
 # EVE Quartermaster
+
+## Industry · Revise a quote after purchases (2.8.10)
+
+Choose **Update customer estimate** to revise a quote without deleting purchases or screenshots. The existing tracking link compares actual costs with the revised quote. Purchased items that appear in hangar stock count once. Use **Save draft** to keep changes private.
+
+![Revising a ship estimate with confirmed purchases](static/ss/v2.8.10/revision-builder.png)
+
+[More screenshots](docs/screenshots.md) · [Ship order guide](docs/ship-orders.md) · [Release notes](docs/releases/v2.8.10.md)
 
 ## Industry · Ship invoice pricing (2.8.9)
 
@@ -101,7 +109,7 @@ Run a corporation or alliance Intel Report to compare 180, 90, 60 and 30 days of
 
 ![Recurring ship combinations in synthetic engagements](static/ss/v2.8.0/compositions.png)
 
-The current version is **v2.8.9**. [Release notes](docs/releases/v2.8.9.md) · [Changelog](CHANGELOG.md) · [Android APK 2.8.9 / build 76](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.8.9/EQM.apk). Invoice pricing uses the existing 0136 schema. The fitting module remains in development.
+The current version is **v2.8.10**. [Release notes](docs/releases/v2.8.10.md) · [Changelog](CHANGELOG.md) · [Android APK 2.8.10 / build 77](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.8.10/EQM.apk). Quote revisions use the existing 0136 schema. The fitting module remains in development.
 
 ### Ships
 

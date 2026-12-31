@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { calculate, initialSettings, manifest, required, volume } from "../src/features/manufacturing/buildPlanner.ts";
-import {orderPreview,cents,money,materialGroups,priceDifference,pricing} from "../src/features/industry/shipOrders/invoice.ts";
+import {orderPreview,cents,money,materialGroups,priceDifference,pricing,reconcilePurchases} from "../src/features/industry/shipOrders/invoice.ts";
 
 test("charge variance uses market as denominator, exact cents and no invented quotes",()=>{
   assert.equal(priceDifference(420n,415n),"1.20% overcharge");
@@ -61,6 +61,15 @@ test("independent copies, shared stock consumed once, extras billed once",()=>{
   const charges=[{label:"Labor",amount:"0.11"}];
   const prices={2:{price:"1.00",source:""},4:{price:"0.10",source:""}};
   const invoice=orderPreview(chains,{prices,charges});
+  const shared={lines:[{name:"Material 2"}],actual:{receipts:[{}],lines:[{index:0,bought:14}]}};
+  const update=reconcilePurchases(invoice.lines,shared);
+  assert.equal(update.conflict,"");
+  assert.equal(update.overlaps,1);
+  assert.equal(update.lines.find(l=>l.item.id===2).on_hand,2);
+  assert.equal(invoice.lines.find(l=>l.item.id===2).on_hand,4);
+  assert.match(reconcilePurchases(invoice.lines.filter(l=>l.item.id!==2),shared).conflict,/14 units of Material 2/);
+  shared.actual.lines[0].bought=17;
+  assert.match(reconcilePurchases(invoice.lines,shared).conflict,/17 units of Material 2/);
   assert.deepEqual(invoice.hullTotals,["670","1200"]);
   assert.equal(invoice.total,1881n);
   const groups=materialGroups(invoice.lines);

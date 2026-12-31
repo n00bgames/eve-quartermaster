@@ -51,7 +51,7 @@ async def lifespan(_: FastAPI):
         await close_esi_transport()
 
 
-app = FastAPI(title="eve-quartermaster", version="2.8.9", lifespan=lifespan)
+app = FastAPI(title="eve-quartermaster", version="2.8.10", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
