@@ -20,15 +20,18 @@ CORPORATION_SCOPES = {
 _GRANTS: dict[tuple, tuple[float, frozenset[str]]] = {}
 
 
-def authenticated_rows(db: Session):
+def authenticated_rows(db: Session, *, owner_id=None):
     # Current owner and live token must agree; historical tokens do not enroll
     # a transferred/deleted/opted-out character in organization-wide oversight.
-    rows = db.execute(select(EsiToken, EveCharacter).join(
+    query = select(EsiToken, EveCharacter).join(
         EveCharacter, EveCharacter.id == EsiToken.character_id
     ).join(User, User.id == EveCharacter.owner_user_id).where(
         EsiToken.revoked_at.is_(None), EsiToken.user_id == EveCharacter.owner_user_id,
         User.deleted_at.is_(None), EveCharacter.sync_opt_out.is_(False),
-    ).options(selectinload(EveCharacter.corporation)).order_by(EsiToken.id.desc())).all()
+    ).options(selectinload(EveCharacter.corporation)).order_by(EsiToken.id.desc())
+    if owner_id is not None:
+        query = query.where(EsiToken.user_id == owner_id)
+    rows = db.execute(query).all()
     return [(token, character) for token, character in rows if private_collection_enabled(db, db.get(User, token.user_id))]
 
 
@@ -74,14 +77,16 @@ class OversightScope:
     warnings: list[str] = field(default_factory=list)
 
 
-async def oversight_scope(db: Session) -> OversightScope:
+async def oversight_scope(db: Session, *, owner_id=None, jobs_only=False) -> OversightScope:
     result = OversightScope()
     now = time.monotonic()
     for key, (until, _) in list(_GRANTS.items()):
         if until <= now:
             _GRANTS.pop(key, None)
-    for token, character in authenticated_rows(db):
+    for token, character in authenticated_rows(db, owner_id=owner_id):
         scopes = effective_token_scopes(token)
+        if jobs_only:
+            scopes &= {CHARACTER_SCOPES["jobs"], CORPORATION_SCOPES["jobs"]}
         for dataset, scope in CHARACTER_SCOPES.items():
             if scope in scopes:
                 result.characters[dataset].add(character.id)

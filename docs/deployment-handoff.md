@@ -1,5 +1,9 @@
 # EQM deployment handoff
 
+## Selected Industry jobs · 2.8.4
+
+Back up PostgreSQL, then update all app services together. Migration `0130_ship_job_projects` follows `0128_ship_jobs` and adds a nullable list of selected ESI job IDs to manufacturing_jobs. Existing customer links keep their original visibility until a builder explicitly selects jobs. Check anonymous denial on the picker, invalid token rejection, the signed-out view and the frontend bundle. Preserve all private ledger rows and token values during recovery.
+
 ## Private ship jobs · 2.8.3
 
 Back up PostgreSQL before updating all app services. Migration `0128_ship_jobs` follows `0126_ship_orders`. Verify the nullable order key and unique tracking token in manufacturing_jobs, anonymous rejection for the jobs list, invalid tracking link rejection, and the frontend bundle. Existing plans link on their next save. No new ESI scopes are needed. Preserve private jobs during recovery. Older code cannot enforce their visibility, so never run it against a database containing linked jobs.

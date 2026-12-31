@@ -12,6 +12,8 @@ from app.api.auth import get_current_user
 from app.db.session import get_db
 from app.models import EveGroup, EveType, ManufacturingJob, ManufacturingJobItem, ShipDesk, ShipOrder, User
 from app.services import build_planner
+from app.services.quartermaster_access import oversight_scope
+from app.services.ship_job_projects import customer_project, projects
 from app.services.permissions import can_view_section, quartermaster_read_only
 from app.services.ship_hulls import CAPSULE_GROUP
 
@@ -118,7 +120,7 @@ def submit(data: RequestShip, db: Session = Depends(get_db)):
 
 def job_info(job):
     if job:
-        return {"id": job.id, "token": job.tracking_token}
+        return {"id": job.id, "token": job.tracking_token, "project_count": len(job.shared_project_ids or [])}
 
 
 def order_info(row, job):
@@ -162,19 +164,33 @@ def industry_jobs(user=Depends(planner), db: Session = Depends(get_db)):
 
 def linked_job(db, row):
     return db.scalar(select(ManufacturingJob).where(ManufacturingJob.ship_order_id == row.id,
-                     ManufacturingJob.created_by_user_id == row.owner_id))
+                     ManufacturingJob.created_by_user_id == row.owner_id).execution_options(populate_existing=True))
+
+
+def tracked_order(db, token):
+    pair = db.execute(select(ShipOrder, ManufacturingJob.shared_project_ids)
+        .join(ManufacturingJob, ManufacturingJob.ship_order_id == ShipOrder.id)
+        .where(ManufacturingJob.tracking_token == token, ManufacturingJob.created_by_user_id == ShipOrder.owner_id)
+        .options(defer(ShipOrder.plan)).execution_options(populate_existing=True)).one_or_none()
+    user = db.get(User, pair[0].owner_id, populate_existing=True) if pair else None
+    if not permitted(user, db) or not can_view_section(user, "manufacturing", db):
+        raise HTTPException(404, "This job link is unavailable.")
+    return pair
 
 
 @router.post("/public/tracking")
-def track(data: Link, db: Session = Depends(get_db)):
-    row = db.scalar(select(ShipOrder).join(ManufacturingJob, ManufacturingJob.ship_order_id == ShipOrder.id)
-                    .where(ManufacturingJob.tracking_token == data.token,
-                           ManufacturingJob.created_by_user_id == ShipOrder.owner_id)
-                    .options(defer(ShipOrder.plan)))
-    user = db.get(User, row.owner_id) if row else None
-    if not permitted(user, db) or not can_view_section(user, "manufacturing", db):
-        raise HTTPException(404, "This job link is unavailable.")
-    return {key: getattr(row, key) for key in ("reference", "requester", "hull", "quantity", "status")}
+async def track(data: Link, db: Session = Depends(get_db)):
+    row, selected = tracked_order(db, data.token)
+    details = []
+    if selected:
+        scope = await oversight_scope(db, owner_id=row.owner_id, jobs_only=True)
+        # Verification may refresh a corporate grant and commit. Recheck the capability afterwards.
+        row, selected = tracked_order(db, data.token)
+        details = [customer_project(p) for p in projects(db, scope, selected or [])]
+    response = {key: getattr(row, key) for key in ("reference", "requester", "hull", "quantity", "status")}
+    if details:
+        response["projects"] = details
+    return response
 
 
 @router.post("/link/{action}")
@@ -213,7 +229,7 @@ def reorder(data: Priority, user=Depends(owner), db: Session = Depends(get_db)):
 
 def order_for(db, user, order_id, revision=None):
     query = select(ShipOrder).where(ShipOrder.owner_id == user.id, ShipOrder.id == order_id)
-    row = db.scalar(query.with_for_update() if revision else query)
+    row = db.scalar(query.with_for_update().execution_options(populate_existing=True) if revision else query)
     if not row:
         raise HTTPException(404, "Order unavailable.")
     if revision and revision != row.revision:
@@ -225,13 +241,53 @@ class Sharing(Payload):
     revision: Id
 
 
-@router.post("/{order_id}/tracking/{action}")
-def sharing(order_id: int, action: Literal["create", "rotate", "revoke"], data: Sharing,
-            user=Depends(planner), db: Session = Depends(get_db)):
-    row = order_for(db, user, order_id, data.revision)
+class ProjectSelection(Sharing):
+    ids: list[Annotated[str, StringConstraints(pattern=r"^[1-9][0-9]{0,18}$")]] = Field(max_length=250)
+
+
+def planned_order(db, user, order_id, revision=None):
+    row = order_for(db, user, order_id, revision)
     job = linked_job(db, row)
     if not job:
         raise HTTPException(409, "Save the plan before sharing this job.")
+    return row, job
+
+
+@router.get("/{order_id}/projects")
+async def available_projects(order_id: int, user=Depends(planner), db: Session = Depends(get_db)):
+    row, job = planned_order(db, user, order_id)
+    scope = await oversight_scope(db, owner_id=user.id, jobs_only=True)
+    selected = set(job.shared_project_ids or [])
+    rows = projects(db, scope, selected, picker=True)
+    return {"revision": row.revision, "warnings": scope.warnings,
+            "unavailable": len(selected.difference(p.job_id for p in rows)),
+            "jobs": [{**customer_project(p), "id": str(p.job_id), "installer": p.installer_name,
+                      "selected": p.job_id in selected} for p in rows]}
+
+
+@router.put("/{order_id}/projects")
+async def select_projects(order_id: int, data: ProjectSelection, user=Depends(planner), db: Session = Depends(get_db)):
+    planned_order(db, user, order_id)
+    ids = [int(key) for key in data.ids]
+    if len(ids) != len(set(ids)) or any(key >= 2**63 for key in ids):
+        raise HTTPException(422, "Select distinct Industry jobs.")
+    scope = await oversight_scope(db, owner_id=user.id, jobs_only=True) if ids else None
+    # Take the order lock only after any ESI access checks.
+    row, job = planned_order(db, user, order_id, data.revision)
+    if ids:
+        allowed = {p.job_id for p in projects(db, scope, job.shared_project_ids or [], picker=True)}
+        if not set(ids).issubset(allowed):
+            raise HTTPException(422, "One or more jobs are unavailable. Refresh the job list.")
+    job.shared_project_ids = ids
+    row.revision += 1
+    db.commit()
+    return order_info(row, job)
+
+
+@router.post("/{order_id}/tracking/{action}")
+def sharing(order_id: int, action: Literal["create", "rotate", "revoke"], data: Sharing,
+            user=Depends(planner), db: Session = Depends(get_db)):
+    row, job = planned_order(db, user, order_id, data.revision)
     if action == "revoke":
         job.tracking_token = None
     elif action == "rotate" or not job.tracking_token:

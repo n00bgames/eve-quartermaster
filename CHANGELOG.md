@@ -4,6 +4,12 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.8.4] - 2026-12-31
+
+- Show selected synced EVE jobs on an existing customer link. New jobs stay hidden until the builder shares them. Customers see runs, progress and finish times without installer, facility or cost details.
+- Filter jobs by product, installer, job ID or status. Remove selections without changing the customer URL. [Release notes and screenshots](docs/releases/v2.8.4.md)
+- Apply migration `0130_ship_job_projects` after `0128_ship_jobs`. Android build 71.
+
 ## [2.8.3] - 2026-12-31
 
 - Saving a ship plan creates or updates one private job in Industry and Manufacturing. Build status stays in sync with the queue.

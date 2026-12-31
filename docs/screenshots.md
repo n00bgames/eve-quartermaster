@@ -1,5 +1,15 @@
 # EQM screenshot gallery
 
+## Selected Industry jobs · 2.8.4
+
+Synthetic queue and discarded test link. [Guide](ship-orders.md) · [Release notes](releases/v2.8.4.md) · [Capture receipt](../static/ss/v2.8.4/capture-receipt.json)
+
+![Builder selecting two of three synced jobs](../static/ss/v2.8.4/select-projects.png)
+
+![Customer tracking page with the selected jobs embedded](../static/ss/v2.8.4/linked-jobs.png)
+
+![Same customer view on mobile](../static/ss/v2.8.4/linked-mobile.png)
+
 ## Ship jobs and customer tracking · 2.8.3
 
 Development captures using synthetic orders and discarded test links. [Guide](ship-orders.md) · [Release notes](releases/v2.8.3.md) · [Capture receipt](../static/ss/v2.8.3/capture-receipt.json)

@@ -6,7 +6,7 @@ import {OrderPlan} from "./OrderPlan";
 import "./orders.css";
 
 export type Order = {id:number;reference:string;status:string;product_id:number;hull:string;quantity:number;
-  requester:string;contact:string;notes:string;created:string;revision:number;job:{id:number;token:string|null}|null};
+  requester:string;contact:string;notes:string;created:string;revision:number;job:{id:number;token:string|null;project_count:number}|null};
 type Desk = {token:string|null; paused:boolean; can_plan:boolean; orders:Order[]};
 type Hull = {id:number;name:string;group:string};
 const root="/ship-orders";

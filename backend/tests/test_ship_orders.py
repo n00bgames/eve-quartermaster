@@ -4,10 +4,10 @@ from pathlib import Path
 import pytest
 from alembic.migration import MigrationContext
 from alembic.operations import Operations
-from sqlalchemy import create_engine, inspect
+from sqlalchemy import create_engine, inspect, select
 
 from app.api import manufacturing, ship_orders
-from app.models import IndustryActivity, IndustryActivityInput, UserSectionPermission, ShipOrder
+from app.models import EsiToken, IndustryActivity, IndustryActivityInput, ResearchProject, UserSectionPermission, ShipOrder
 from app.models.enums import ActivityKind
 from tests.test_industry_inventory import env, stock
 
@@ -161,7 +161,7 @@ def test_private_job_and_link_lifecycle(desk):
     assert s.c.post(BASE+"/public/catalog",json={"token":token}).status_code == 404
     assert s.c.post(BASE+f"/{other}/tracking/create",json={"revision":1}).status_code == 409
     plan["copies"] = {"638":[dict(runs=1,me=10,te=2),dict(runs=1,me=10,te=2)]}
-    assert save(3).json()["job"] == {"id":job["id"],"token":token}
+    assert save(3).json()["job"] == {"id":job["id"],"token":token,"project_count":0}
     jobs = s.c.get(ledger).json()["jobs"]
     assert len(jobs) == 1 and jobs[0]["items"][0]["quantity"] == 28
     assert jobs[0]["ship_order_id"] == order and token not in str(jobs)
@@ -216,6 +216,53 @@ def test_resave_legacy_order(desk):
     assert linked["job"]["id"] and linked["job"]["token"] is None
     assert s.c.get(path).json()["plan"] == original
     assert row.status == "queued" and row.position == 1
+
+
+def test_explicit_project_access(desk):
+    s = desk
+    order = submit(s)
+    path = BASE+f"/{order}"
+    plan = dict(rootME=10,rootTE=0,componentME=0,componentTE=0,modes={},efficiencies={},times={},
+                copies={},selected=[],destination="",manual=[dict(product=638,output=1,inputs=[dict(id=34,quantity=12)])])
+    assert s.c.put(path+"/plan",json={"revision":1,"plan":plan}).status_code == 200
+    token = s.c.post(path+"/tracking/create",json={"revision":2}).json()["job"]["token"]
+    def public():
+        return s.c.post(BASE+"/public/tracking",json={"token":token}).json()
+    def choose(rev,*ids):
+        return s.c.put(path+"/projects",json={"ids":ids,"revision":rev})
+    def choices():
+        return s.c.get(path+"/projects")
+    assert "projects" not in public()
+    grant = s.db.scalar(select(EsiToken).where(EsiToken.character_id==s.char.id))
+    grant.scopes += " esi-industry.read_character_jobs.v1"
+    project = s.db.scalar(select(ResearchProject).where(ResearchProject.job_id==73001))
+    for number,owner in [(73002,s.char.id),(73003,s.other.character_id)]:
+        s.db.add(ResearchProject(job_id=number,character_id=owner,activity_id=1,
+            status="active",runs=4,product_type_id=1000,last_synced_at=project.last_synced_at))
+    s.db.commit()
+    assert {p["id"] for p in choices().json()["jobs"]} == {"73001","73002"}
+    assert choose(3,"73003").status_code == choose(3,"73001","73001").status_code == 422
+    assert choose(3,"73001").json()["job"]["project_count"] == 1
+    assert choose(3,"73002").status_code == 409
+    item, = public()["projects"]
+    assert set(item) == {"product","activity","runs","status","end","synced"}
+    assert item["product"]=="Raven" and item["runs"]==2
+    s.env.current[0] = None
+    assert choices().status_code == choose(4,"73001").status_code == 401
+    assert public()["projects"] == [item]
+    s.env.current[0] = s.env.users["admin"]
+    assert choices().status_code == choose(4,"73001").status_code == 404
+    s.env.current[0] = s.env.users["member"]
+    project.status="delivered"
+    s.db.commit()
+    assert public()["projects"][0]["status"] == "delivered"
+    grant.revoked_at = project.last_synced_at
+    s.db.commit()
+    assert "projects" not in public() and choices().json()["unavailable"] == 1
+    assert choose(4).status_code == 200
+    grant.revoked_at = None
+    s.db.commit()
+    assert "projects" not in public()
 
 
 def test_job_migration():

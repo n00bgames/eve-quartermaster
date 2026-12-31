@@ -1,10 +1,12 @@
 """Synthetic TestClient bridge for the ship-orders browser test. No listening port."""
 import json
 import sys
+from datetime import datetime, timedelta, timezone
+from sqlalchemy import select
 from contextlib import contextmanager
 
 from app.api import ship_orders
-from app.models import EveGroup, EveType, IndustryActivity, IndustryActivityInput
+from app.models import EsiToken, EveGroup, EveType, IndustryActivity, IndustryActivityInput, ResearchProject
 from app.models.enums import ActivityKind
 from tests.test_industry_inventory import stock
 from tests.test_local_scan import env
@@ -31,6 +33,17 @@ def seed(s):
         db.add(IndustryActivity(blueprint_type_id=bp,product_type_id=product,
             activity_kind=ActivityKind.MANUFACTURING,product_quantity=1,time_seconds=seconds,
             inputs=[IndustryActivityInput(input_type_id=i,quantity=q) for i,q in materials]))
+    db.scalar(select(EsiToken).where(EsiToken.character_id==s.char.id)).scopes += " esi-industry.read_character_jobs.v1"
+    now = datetime.now(timezone.utc).replace(second=0, microsecond=0)
+    hull = db.scalar(select(ResearchProject).where(ResearchProject.job_id==73001))
+    hull.installer_name = "Orion Foundry"
+    hull.runs = 3
+    hull.start_date, hull.end_date = now-timedelta(hours=1), now+timedelta(hours=8)
+    for key,product,runs,state,hours in [(73002,7001,28,"ready",-1),(73003,7011,6,"active",3)]:
+        db.add(ResearchProject(job_id=key,character_id=s.char.id,installer_name="Orion Foundry",
+            installer_character_id=s.char.character_id,activity_id=1,product_type_id=product,
+            status=state,runs=runs,start_date=now-timedelta(hours=4),end_date=now+timedelta(hours=hours),
+            last_synced_at=now))
     db.commit()
     s.env.app.include_router(ship_orders.router,prefix="/api")
 

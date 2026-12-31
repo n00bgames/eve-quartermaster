@@ -38,3 +38,12 @@ On a saved plan, choose **Create customer link** and **Copy customer link**. For
 **Replace link** invalidates the previous URL. **Revoke link** stops future access. These controls are independent of public order intake. Closing an order or pausing intake leaves its customer link usable until revoked.
 
 The standalone migration `0128_ship_jobs` follows `0126_ship_orders`. No new ESI scope is required.
+
+## Show selected Industry jobs (2.8.4)
+
+1. If the new jobs have not synced yet, run **Research Projects → Sync all projects**.
+2. In **Industry → Ship jobs**, open the saved plan or expand **Manage link** if several orders are listed. Choose **Select Industry jobs**. Use **Reload synced jobs** to pick up newly synced entries.
+3. Search by product, installer, job ID or status. Check the relevant jobs and choose **Save selected jobs**. The picker includes accessible character and corporation jobs from the builder's account, active, paused and ready work, recent history from the last 30 days and earlier jobs already selected. Up to 250 jobs may be selected.
+4. **Preview** the existing customer link. A read-only frame shows product, activity, runs, status, finish time and last sync. Times are UTC. The tracker checks EQM every minute while visible. EVE data advances on the next Industry sync. The overall order status remains under builder control.
+
+New jobs never appear automatically. Uncheck jobs or use **Clear selection**, then save to remove them. Clearing the list hides the panel. Inaccessible jobs are hidden and saving removes those selections. Selections belong to the order and survive replacing or recreating the customer link. Revoking the link disables the entire customer view.

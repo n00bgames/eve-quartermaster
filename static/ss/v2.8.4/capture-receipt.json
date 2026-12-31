@@ -1,0 +1,33 @@
+{
+  "application_version": "2.8.3",
+  "status": "Selected Industry jobs development captures for release 2.8.4.",
+  "captured_at": "2026-12-31T07:03:02.4769840Z",
+  "source_commit": "c8e8159947afeff8ae7a0ee75ff168e9ca647e22",
+  "working_tree": "Selected Industry jobs working tree on 2.8.3 before release.",
+  "method": "Production Vite bundle in headless Edge. frontend/tests/shipOrders.browser.test.mjs captures the builder picker and actual sandboxed customer iframe at 1512x1810 and 390x850.",
+  "provenance": "Real order endpoints connected to backend/tests/ship_orders_preview.py in isolated Docker via stdin and TestClient. Synthetic SQLite data and local fixture login, blueprint list, ships, materials, recipe values, three synced jobs and order requests. The link is a discarded test capability on eqm.test.",
+  "limitations": "Simulated viewport, identity and non-order responses. No external service, production database, live ESI or real coalition accounts. Prices and in-game quantities are not represented.",
+  "files": [
+    {
+      "filename": "linked-jobs.png",
+      "bytes": 51581,
+      "width": 640,
+      "height": 828,
+      "sha256": "bcb8a1c655f50f7e5d4fad08e137426eaa4f1d49fa56fd28440a532384ca34af"
+    },
+    {
+      "filename": "linked-mobile.png",
+      "bytes": 47704,
+      "width": 362,
+      "height": 846,
+      "sha256": "8ac3c325cf22e5d11c5e9df9789c6a5e6551280869026e637b5ff442fd19bc99"
+    },
+    {
+      "filename": "select-projects.png",
+      "bytes": 124832,
+      "width": 1184,
+      "height": 919,
+      "sha256": "68ac7e2e06c33f4ee3e7e668b2246618b5fcd9ba5dd05c3b65ce48d01f072cd0"
+    }
+  ]
+}
