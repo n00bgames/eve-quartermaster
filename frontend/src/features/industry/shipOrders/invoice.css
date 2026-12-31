@@ -1,7 +1,18 @@
 .so .inv {font-size:14px;min-width:0;container-type:inline-size}
 .so .inv small {display:block}
-.inv .inv-line {display:grid;grid-template-columns:minmax(0,1fr) 15% 21% 24%;gap:12px;align-items:center;text-align:right}
-.inv .inv-line div,.inv .inv-line span:first-child {text-align:left}
+.so-public .so-tracker:has(.inv-customer) {width:min(1040px,100%)}
+.inv .inv-line {display:grid;grid-template-columns:1.35fr 1fr 1fr 1.15fr 1.1fr;gap:16px;align-items:center;text-align:right;font-variant-numeric:tabular-nums}
+.inv .inv-line>* {min-width:0;overflow-wrap:anywhere}
+.inv .inv-line>:first-child {text-align:left;font-weight:600}
+.inv .inv-line small {font-size:12px;font-weight:400;margin-top:4px}
+.inv .inv-line .inv-discount {color:#66d9ac}
+.inv .inv-line .inv-over {color:#ffba79}
+@container (min-width:791px){
+  .inv-editor .inv-line div:has(.inv-reset) {display:grid;align-items:center;grid-template-columns:auto 1fr;column-gap:5px}
+  .inv-editor .inv-line div:has(.inv-reset) input {grid-column:1/-1}
+}
+.so .inv .inv-reset {background:none;border:0;color:var(--accent);padding:3px 0;min-height:0;font-size:12px}
+.so .inv .inv-reset:hover {text-decoration:underline}
 .inv input[inputmode=decimal] {text-align:right;font-variant-numeric:tabular-nums}
 .inv .inv-line,.inv .inv-item {padding:10px 0;border-bottom:1px solid var(--line)}
 .inv .inv-label,.inv .inv-heading {font-size:13px;color:var(--sub);font-weight:600}
@@ -45,9 +56,15 @@
 .so .so-hull-progress select {width:auto}
 .so .so-hull-progress .so-components {margin-top:12px}
 .so .so-hull-picker .so-tools {max-height:190px;overflow:auto}
-@container (max-width:610px){
-  .inv .inv-line {grid-template-columns:1fr 1fr;gap:7px}
+@container (max-width:790px){
+  .inv .inv-line {grid-template-columns:minmax(0,1fr);gap:9px;padding:14px 0}
   .inv .inv-label {display:none}
+  .inv .inv-line>:first-child {display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+  .inv .inv-line [data-label] {display:grid;grid-template-columns:42% minmax(0,1fr);gap:2px 8px;align-items:center}
+  .inv .inv-line [data-label]::before {content:attr(data-label);text-align:left;color:var(--sub);font-size:12px}
+  .inv .inv-line [data-label]>:is(small,button) {grid-column:2;margin:0;justify-self:end}
+}
+@container (max-width:610px){
   .inv .inv-charges>div {grid-template-columns:1fr auto}
   .inv .inv-charges input:first-child {grid-column:1/-1}
   .inv .inv-item b {margin-left:auto}

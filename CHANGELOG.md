@@ -4,6 +4,13 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.8.9] - 2026-12-31
+
+- Compare Acquisition Cost, Market Price and Charge to Customer on builder and customer invoices. See each item's discount or overcharge against the selected market.
+- Pull an ESI appraisal to fill customer charges automatically. Manual overrides stay fixed until you choose **Use market**.
+- Record separate costs for stock and planned purchases. Confirmed purchases show the average price paid while the shared estimate stays fixed.
+- Android build 76 accompanies this release. The database stays at 0136_ship_purchases.
+
 ## [2.8.8] - 2026-12-31
 
 - Keep the original ship estimate and record purchases manually or review quantities and prices read from a cropped wallet screenshot.

@@ -1,5 +1,9 @@
 # EQM deployment handoff
 
+## Ship invoice pricing · 2.8.9
+
+Keep the schema at 0136_ship_purchases. Deploy frontend and backend together. New invoice drafts and shared snapshots store separate rates in existing JSON fields. Preserve saved estimates and receipts. Avoid editing new drafts with older clients. Verify market refresh, overrides and customer comparisons using synthetic orders.
+
 ## Ship purchase records · 2.8.8
 
 Back up PostgreSQL before applying 0136_ship_purchases after 0134_ship_invoices. Deploy frontend and backend together. Verify estimate visibility, screenshot access and revocation with synthetic orders. Preserve purchase rows and images alongside estimates and tracking links during recovery. Downgrading the schema drops recorded purchases.

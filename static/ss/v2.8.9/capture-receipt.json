@@ -1,0 +1,33 @@
+{
+  "application_version": "2.8.8",
+  "status": "Unreleased ship invoice pricing preview for 2.8.9.",
+  "captured_at": "2026-12-31T11:44:59.9555151Z",
+  "source_commit": "b588c43af4bc58b3b40962fb6bcc1ec212abd6f1",
+  "working_tree": "Local invoice pricing changes on 2.8.8 before release.",
+  "method": "Production Vite bundle in headless Edge. frontend/tests/shipOrders.browser.test.mjs captures the editable builder estimate and read-only customer invoice at 1512x1810 and the customer invoice at 390x850.",
+  "provenance": "Real ship order and manufacturing appraisal endpoints connected to backend/tests/ship_orders_preview.py in isolated Docker via stdin and TestClient. Synthetic SQLite data and local fixture login, blueprint list, ships, inventory, materials, recipe values, synced jobs, order requests and checklist updates. DemoMarket supplies synthetic ESI orders to the appraisal service. An isolated test page renders a synthetic wallet row for the screenshot, read by the self-hosted OCR worker. The link is a discarded test capability on eqm.test.",
+  "limitations": "Simulated viewport, identity and non-order responses. No external service, production database, live ESI or real coalition accounts. Prices and quantities are examples.",
+  "files": [
+    {
+      "filename": "pricing-builder.png",
+      "bytes": 181168,
+      "width": 1184,
+      "height": 1367,
+      "sha256": "f58e4f23324e744717785677770dec0d9060b924da5e8dc1538cad3f5916acbf"
+    },
+    {
+      "filename": "pricing-customer.png",
+      "bytes": 125365,
+      "width": 994,
+      "height": 1028,
+      "sha256": "76c2319472b3a84bf6917ed534a9a6905c6f57f63525b70a4380d0f3a6b3b5c7"
+    },
+    {
+      "filename": "pricing-mobile.png",
+      "bytes": 153958,
+      "width": 356,
+      "height": 2135,
+      "sha256": "94cd641f22f0c4892c464948c50fe93fdd4bbca9c12cea9dfe7f1be320dbea75"
+    }
+  ]
+}

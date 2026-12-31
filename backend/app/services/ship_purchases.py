@@ -42,7 +42,7 @@ def view(db, job):
             amounts[entry["index"]] += int(entry["paid"])
         receipts.append(dict(id=record.id, recorded_at=utc(record.recorded_at),
                              image=bool(record.image_hash), lines=record.lines))
-    stock = sum(line["on_hand"] * int(line["unit"]) for line in estimate["lines"])
+    stock = sum(line["on_hand"] * int(line.get("stock_cost", line["unit"])) for line in estimate["lines"])
     extras = sum(int(charge["total"]) for charge in estimate["charges"])
     purchased = sum(amounts.values())
     lines = [dict(index=i, required=qty, bought=counts[i], paid=str(amounts[i]))

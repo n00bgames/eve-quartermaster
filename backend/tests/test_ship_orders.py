@@ -438,6 +438,41 @@ def test_invoice_on_hand_reconciles_stock_and_freezes_the_split(desk):
     assert public()["total"] == original["total"]
 
 
+def test_invoice_market_override_and_independent_acquisition_costs(desk):
+    s = desk
+    path = BASE+f"/{submit(s)}"
+    plan = dict(rootME=0,rootTE=0,componentME=0,componentTE=0,modes={},efficiencies={},times={},copies={},
+                selected=[f"s:{s.station.id}"],destination="",manual=[
+                    dict(product=638,output=1,inputs=[dict(id=34,quantity=70)])])
+    rate = dict(price="",market="4.15",source="Jita 4-4 · sell",stock_cost="2",purchase_cost="3.75")
+    def share(rev):
+        return s.c.put(path+"/plan",json=dict(revision=rev,plan=plan,invoice=dict(prices={"34":rate},charges=[]),
+            publish_quantities={"34":140},publish_stock={"34":100}))
+    for field in ("price","market","stock_cost","purchase_cost"):
+        previous = rate[field]
+        rate[field] = "-1"
+        assert share(1).status_code == 422
+        rate[field] = previous
+    first = share(1).json()["shared"]
+    assert first["total"] == "58100"
+    assert first["lines"][0]["benchmark"] == "Jita 4-4 · sell"
+    rate.update(price="0",source="Private source")
+    assert share(2).json()["shared"]["total"] == "0"
+    rate.update(price="4")
+    shared = share(3).json()["shared"]
+    assert shared["total"] == "56000"
+    assert shared["lines"][0] == dict(name="Tritanium",quantity=140,on_hand=100,unit="400",
+        total="56000",market="415",stock_cost="200",purchase_cost="375")
+    assert shared["actual"]["stock"] == "20000"
+    assert s.c.get(path+"/plan").json()["invoice"]["prices"]["34"] == rate
+    token = s.c.post(path+"/tracking/create",json={"revision":4}).json()["job"]["token"]
+    receipt = s.c.post(path+"/purchases",json=dict(revision=5,entries=[dict(index=0,quantity=40,paid="150.01")]))
+    assert receipt.status_code == 200
+    invoice = s.c.post(BASE+"/public/tracking",json={"token":token}).json()["invoice"]
+    assert invoice["actual"]["total"] == "35001" and invoice["total"] == "56000"
+    assert invoice["lines"] == shared["lines"] and "Private source" not in str(invoice)
+
+
 def test_purchase_proof_totals_and_access(desk):
     import base64
     from io import BytesIO

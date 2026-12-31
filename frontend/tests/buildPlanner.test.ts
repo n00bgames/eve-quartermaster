@@ -1,7 +1,21 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { calculate, initialSettings, manifest, required, volume } from "../src/features/manufacturing/buildPlanner.ts";
-import {orderPreview,cents,money,materialGroups} from "../src/features/industry/shipOrders/invoice.ts";
+import {orderPreview,cents,money,materialGroups,priceDifference,pricing} from "../src/features/industry/shipOrders/invoice.ts";
+
+test("charge variance uses market as denominator, exact cents and no invented quotes",()=>{
+  assert.equal(priceDifference(420n,415n),"1.20% overcharge");
+  assert.equal(priceDifference(400n,415n),"3.61% discount");
+  assert.equal(priceDifference(0n,415n),"100.00% discount");
+  assert.equal(priceDifference(415n,415n),"0.00% · At market");
+  assert.equal(priceDifference(1n,0n),null);
+  assert.equal(priceDifference(1n,null),null);
+  assert.equal(priceDifference(null,10n),null);
+  assert.equal(priceDifference(99999999999999999n,100000000000000000n),"<0.01% discount");
+  assert.equal(pricing({price:"4.15",source:"Jita 4-4 · sell"}).market,"4.15");
+  assert.equal(pricing({price:"4.15",source:"Jita 4-4 · sell"}).price,"");
+  assert.equal(pricing({price:"4.15",source:""}).price,"4.15");
+});
 import {splitHulls,hullBuilds,editHull} from "../src/features/industry/shipOrders/hullBuilds.ts";
 
 function item(id: number, quantity = 0, output = 1) {

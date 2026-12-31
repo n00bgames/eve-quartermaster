@@ -180,7 +180,7 @@ export function PurchasePanel({invoice,owner,token}:Props){
     </div>
     {invoice.hidden&&<small>Estimate and purchases are hidden from the customer.</small>}
     <div className="purchase-totals">
-      <div className="so-row"><span>On hand at estimated rates</span><b>{isk(a.stock)}</b></div>
+      <div className="so-row"><span>On-hand supplies</span><b>{isk(a.stock)}</b></div>
       <div className="so-row"><span>Confirmed purchases</span><b>{isk(a.purchased)}</b></div>
       <div className="so-row"><span>Other charges</span><b>{isk(a.extras)}</b></div>
       <div className="so-row inv-total"><strong>{a.complete?"Final actual total":"Actual so far"}</strong><b>{isk(a.total)}</b></div>

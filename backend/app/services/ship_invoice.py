@@ -7,13 +7,22 @@ from typing import Annotated
 from fastapi import HTTPException
 from pydantic import BaseModel, Field, StringConstraints
 
+from app.services.market import TRADE_HUBS
+
+QUOTE_LABELS = {f"{hub.label} · {basis}" for hub in TRADE_HUBS.values() for basis in ("sell", "buy", "split")}
+
 Amount = Annotated[str, StringConstraints(pattern=r"^([0-9]{1,15}(\.[0-9]{1,2})?)?$")]
 TypeKey = Annotated[str, StringConstraints(pattern=r"^[1-9][0-9]{0,9}$")]
 Quantities = dict[TypeKey, Annotated[int, Field(strict=True, gt=0, le=2**53-1)]]
 
 
 class Rate(BaseModel, extra="forbid"):
+    # A blank override follows the latest successful appraisal. Pre-2.8.9
+    # drafts stored the effective price alone, with source set for quotes.
     price: Amount
+    market: Amount | None = None
+    stock_cost: Amount = ""
+    purchase_cost: Amount = ""
     source: str = Field(default="", max_length=160)
 
 
@@ -113,12 +122,22 @@ def publish(row, plan, items, stock, draft, quantities, expected_stock):
     units = {}
     for key in sorted(billed, key=lambda k: by_id[k]["name"].casefold()):
         rate = draft.prices.get(str(key))
-        if not rate or not rate.price:
+        if not rate or not (rate.price or rate.market):
             raise HTTPException(422, "Price every material before sharing.")
-        unit = cents(rate.price)
+        unit = cents(rate.price or rate.market)
         units[key] = unit
-        lines.append(dict(name=by_id[key]["name"], quantity=billed[key], on_hand=used[key],
-                          unit=str(unit), total=str(unit*billed[key])))
+        line = dict(name=by_id[key]["name"], quantity=billed[key], on_hand=used[key],
+                    unit=str(unit), total=str(unit*billed[key]))
+        market = rate.market if rate.market is not None else (rate.price if rate.source else "")
+        if market:
+            line["market"] = str(cents(market))
+            if rate.source in QUOTE_LABELS:
+                line["benchmark"] = rate.source
+        if used[key] and rate.stock_cost:
+            line["stock_cost"] = str(cents(rate.stock_cost))
+        if billed[key] > used[key] and rate.purchase_cost:
+            line["purchase_cost"] = str(cents(rate.purchase_cost))
+        lines.append(line)
     hull_totals = []
     # Allocate a shared batch across its consumers. Informational only.
     for index, (amounts, builds, need) in enumerate(batches, 1):

@@ -67,7 +67,8 @@ export function OrderPlan({orderId,blueprints,exit,onMarket}:Props){
     if(!order)return;
     setBusy(true);setError("");
     try{
-      const prices=Object.fromEntries(Object.entries(draft.prices).filter(([k,r])=>r.price&&snapshot?.items.some(i=>i.id===Number(k))));
+      const prices=Object.fromEntries(Object.entries(draft.prices).filter(([k,r])=>
+        (r.price||r.market||r.stock_cost||r.purchase_cost)&&snapshot?.items.some(i=>i.id===Number(k))));
       const res=await api<Pick<Order,"revision"|"job">&{shared:Invoice|null}>(url+"/plan",{method:"PUT",
         body:JSON.stringify({revision:order.revision,plan:saved,invoice:{...draft,prices},publish_quantities,publish_stock})});
       setOrder({...order,revision:res.revision,job:res.job});setShared(res.shared);setDirty(false);

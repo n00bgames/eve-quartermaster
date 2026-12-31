@@ -1,8 +1,11 @@
 import type {calculate} from "../../manufacturing/buildPlanner";
 
 export type Chain = ReturnType<typeof calculate>;
+export type Rate = {
+  price:string;source:string;market?:string|null;stock_cost?:string;purchase_cost?:string;
+};
 export type Draft = {
-  prices: Record<number,{price:string;source:string}>;
+  prices: Record<number,Rate>;
   charges: {label:string;amount:string}[];
 };
 export type Build = {name:string;quantity:number;total:string|null};
@@ -13,7 +16,8 @@ export type Actual = {
 };
 export type Invoice = {
   actual?:Actual;hidden?:boolean;
-  lines: {name:string;quantity:number;on_hand?:number;unit:string;total:string}[];
+  lines: {name:string;quantity:number;on_hand?:number;unit:string;total:string;
+    market?:string;benchmark?:string;stock_cost?:string;purchase_cost?:string}[];
   charges: {name:string;total:string}[];
   builds: Build[];
   materials:string;total:string;shared_at:string;hull_totals:string[];
@@ -31,13 +35,30 @@ export function money(value:bigint|string){
   return (n/100n).toLocaleString("en-US")+"."+(n%100n).toString().padStart(2,"0");
 }
 
+// Round the magnitude to the nearest basis point without converting ISK to floats.
+export function priceDifference(unit:bigint|null,market:bigint|null){
+  if(unit===null||!market)return null;
+  if(unit===market)return "0.00% · At market";
+  const discount=unit<market;
+  const gap=discount?market-unit:unit-market;
+  const points=(gap*10000n+market/2n)/market;
+  return (points?money(points):"<0.01")+"% "+(discount?"discount":"overcharge");
+}
+
+// Older drafts used source to distinguish a fetched price from a manual one.
+export function pricing(rate?:Rate){
+  const legacyQuote=rate?.market==null&&!!rate?.source;
+  return {...rate,source:rate?.source??"",market:legacyQuote?rate!.price:rate?.market??"",
+    price:legacyQuote?"":rate?.price??""};
+}
+
 export function preview(chain:Chain,draft:Draft){
   const costs=new Map<number,bigint|null>();
   const needs=new Map(chain.rows.map(row=>[row.item.id,BigInt(row.quantity)]));
   const lines=chain.rows.filter(row=>row.used+row.purchase>0).map(({item,used,purchase})=>{
     const quantity=used+purchase;
-    const rate=draft.prices[item.id];
-    const unit=cents(rate?.price??"");
+    const rate=pricing(draft.prices[item.id]);
+    const unit=cents(rate.price||rate.market);
     const total=unit===null?null:unit*BigInt(quantity);
     costs.set(item.id,total);
     return {item,quantity,on_hand:used,unit,rate,total};
@@ -64,7 +85,7 @@ export function preview(chain:Chain,draft:Draft){
   const extras=charges.reduce((sum,c)=>sum+(cents(c.amount)??0n),0n);
   const missing=lines.filter(l=>l.total===null).length;
   const unnamed=charges.some(c=>!c.label.trim());
-  const invalid=Object.values(draft.prices).some(r=>r.price&&cents(r.price)===null)
+  const invalid=Object.values(draft.prices).some(r=>[r.price,r.market,r.stock_cost,r.purchase_cost].some(v=>v&&cents(v)===null))
     ||charges.some(c=>cents(c.amount)===null);
   const unresolved=chain.rows.some(r=>r.mode==="build"&&!r.item.recipe&&r.quantity>r.used);
   return {lines,builds,materials,extras,total:materials+extras,missing,invalid,unnamed,unresolved,

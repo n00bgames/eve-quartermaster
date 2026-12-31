@@ -69,11 +69,21 @@ In **Component checklist**, set each ship to Queued, Building, Finished or Deliv
 ### Pricing and sharing
 
 1. Jump to **Invoice** at the bottom of the plan. Buy prices the part directly. Build prices its inputs after ME, BPC rounding and stock allocation. Stock used counts at the same rate as purchased units. Exclude leaves that branch off the bill. Expand **Built components** to see the input cost for each build. These overlapping costs are informational.
-2. Choose a hub and the lowest sell, highest buy or buy/sell split. **Pull appraisal** uses EQM’s manufacturing appraisal with SDE item matches and ESI orders. Quotes are unit prices and do not account for market depth. Pull again after changing sourcing. Missing quotes leave existing prices in place. Check the source on each row. Enter a manual price to lock it, clear it to appraise again, or enter 0 to waive the line.
+2. Choose a hub and the lowest sell, highest buy or buy/sell split. **Pull appraisal** uses EQM’s manufacturing appraisal with SDE item matches and ESI orders. Quotes are unit prices and do not account for market depth. Missing quotes leave existing prices in place. Review the source on each row.
 3. Enter flat amounts for BPC packs, labor or other charges. Rename or add rows as needed. Empty amounts are omitted. The same unit prices apply to every ship. The invoice shows materials per hull and charges extras once per order.
 4. **Save draft** and **Save plan** save the plan and leave the shared estimate unchanged. The draft recalculates with available stock. **Save & share estimate** saves a fixed copy for the order’s customer link. If needed, choose **Create customer link** above. Changes to stock or market prices never reprice that copy. Use **Update customer estimate** to replace it before recording purchases.
 
-Anyone with the link can see the shared item names, quantities, rates, built-component costs, extra charges and totals. Invoice sharing is independent of component checklist visibility. Check the descriptions before sharing. Storage locations, BPC identifiers, appraisal sources and unpriced notes stay private.
+Anyone with the link can see shared prices, quantities, built-component costs, extra charges and totals. Invoice sharing is independent of component checklist visibility. Storage locations, BPC identifiers and unpriced notes stay private.
+
+### Comparing unit prices (2.8.9)
+
+The builder and customer see the same three prices after sharing.
+
+- **Acquisition Cost** is the cost of one unit. Enter stock and planned purchase costs separately. Blank stock costs use the quoted charge. As purchases come in, the purchased row shows the average paid for confirmed units. Actual totals use the exact amounts paid, even if the displayed average is rounded.
+- **Market Price** shows the last successful appraisal for each item. Jita 4-4 lowest sell is the default. The shared benchmark identifies the trade hub and price basis.
+- **Charge to Customer** sets the estimate. It follows market until edited. An override survives reappraisal. Choose **Use market** to follow current and future quotes again. Zero waives the item.
+
+The difference is 100 × (charge − market) / market. A 304,000 ISK charge against a 320,000 ISK quote is a 5% discount. Above-market charges show an overcharge. A missing or zero quote has no percentage. Existing shared copies without market data keep their original charges. Before purchases are recorded, appraise and update the estimate to add comparisons.
 
 ### Stock on the invoice (2.8.7)
 
@@ -91,6 +101,6 @@ Choose **Save & share estimate** to fix the quoted prices, stock quantities and 
 2. Choose **Read wallet screenshot** to scan locally. EQM suggests matching wallet debits for outstanding items. Check the item, quantity and **total paid** for each row. Use **Add item** for additional lines on the same screenshot. You can also enter amounts manually without a screenshot.
 3. Choose **Record & share** to save the purchase. The customer sees it on refresh or the next one-minute check. Partial purchases are supported. Only the remaining units can be recorded.
 
-**Actual so far** includes confirmed purchases, the original value of stock supplied and the estimate’s other charges (including BPCs and labor) once. Outstanding quantities remain pending. Once all purchases are covered, **Final actual total** shows the difference from the original estimate. An order supplied entirely from stock needs no purchase entries.
+**Actual so far** includes confirmed purchases, stock at its saved acquisition cost or quoted rate, and other charges (including BPCs and labor) once. Planned purchase costs stay out of this total. Once all purchases are covered, **Final actual total** shows the difference from the original estimate. An order supplied entirely from stock needs no purchase entries.
 
 The estimate stays fixed while purchase records exist. You can still save a private plan draft. **Remove purchase** deletes that record and its attachment and recalculates the total. Re-enter corrected lines as needed. **Hide estimate & purchases** hides both amounts and supporting images without deleting them. Revoking or replacing the customer link disables the previous link’s access to images too.

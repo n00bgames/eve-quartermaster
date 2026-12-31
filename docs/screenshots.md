@@ -1,5 +1,15 @@
 # EQM screenshot gallery
 
+## Ship invoice pricing · 2.8.9
+
+Synthetic order, market quotes, stock and receipts. [Guide](ship-orders.md) · [Release notes](releases/v2.8.9.md) · [Capture receipt](../static/ss/v2.8.9/capture-receipt.json)
+
+![Builder overriding customer charges after a Jita appraisal](../static/ss/v2.8.9/pricing-builder.png)
+
+![Customer comparing acquisition rates, market prices and per-item discounts or overcharges](../static/ss/v2.8.9/pricing-customer.png)
+
+![Customer reading the item prices and estimated total on a phone](../static/ss/v2.8.9/pricing-mobile.png)
+
 ## Purchase records and actual costs · 2.8.8
 
 Synthetic ship order, inventory, prices and wallet row. [Guide](ship-orders.md) · [Release notes](releases/v2.8.8.md) · [Capture receipt](../static/ss/v2.8.8/capture-receipt.json)

@@ -2,7 +2,7 @@ import {useState} from "react";
 import {EyeOff,Plus,ReceiptText,RefreshCw,X} from "lucide-react";
 import {api} from "../../../lib/api";
 import {BUILTIN_MARKET_HUBS,type MarketAppraisal} from "../../../types/market";
-import {materialGroups,money,orderPreview,type Build,type Chain,type Draft,type Invoice} from "./invoice";
+import {cents,materialGroups,money,orderPreview,priceDifference,type Build,type Chain,type Draft,type Invoice,type Rate} from "./invoice";
 import type {Order} from "./ShipOrders";
 import "./invoice.css";
 
@@ -32,16 +32,79 @@ function SourceHeading({label,subtotal}:{label:string;subtotal:bigint|null}){
   </div>;
 }
 
+function PriceHeading(){
+  return <div className="inv-line inv-label">
+    <span>Material · quantity</span><span>Acquisition Cost</span><span>Market Price</span>
+    <span>Charge to Customer</span><span>Line total</span>
+  </div>;
+}
+
+type PaidRate={average:bigint;bought:number};
+function paidRates(invoice:Invoice|null){
+  const rates=new Map<string,PaidRate>();
+  if(!invoice?.actual)return rates;
+  for(const line of invoice.actual.lines){
+    if(!line.bought)continue;
+    const n=BigInt(line.bought);
+    rates.set(invoice.lines[line.index].name,{bought:line.bought,average:(BigInt(line.paid)+n/2n)/n});
+  }
+  return rates;
+}
+
+type PriceProps={
+  name:string;group:string;quantity:number;amount:bigint|null;unit:bigint|null;
+  market:bigint|null;source?:string;cost:bigint|null;paid?:PaidRate;
+  editor?:{rate:Rate;change:(patch:Partial<Rate>)=>void};
+};
+
+function PriceRow({name,group,quantity,amount,unit,market,source,cost,paid,editor}:PriceProps){
+  const stock=group==="On hand";
+  const costKey=stock?"stock_cost":"purchase_cost";
+  const difference=priceDifference(unit,market);
+  const [cleared,setCleared]=useState(false);
+  const label=(field:string)=>name+" "+field+" · "+group;
+  return <div className="inv-line">
+    <div>{name}<small>× {quantity.toLocaleString()}</small></div>
+    <div data-label="Acquisition Cost">
+      {paid?<>{money(paid.average)}<small>Avg. · {paid.bought.toLocaleString()} bought</small></>:
+        editor?<input aria-label={label("Acquisition Cost")} inputMode="decimal" maxLength={22}
+          placeholder={stock&&unit!==null?money(unit):"Optional"} value={editor.rate[costKey]??""}
+          onChange={e=>editor.change({[costKey]:clean(e.target.value)})}/>:
+        cost!==null?money(cost):stock&&unit!==null?money(unit):"—"}
+      {!paid&&stock&&cost===null&&unit!==null&&<small>Quoted rate</small>}
+      {!paid&&!stock&&cost!==null&&<small>Planned</small>}
+    </div>
+    <div data-label="Market Price">
+      {market===null?"—":money(market)}
+      {market!==null&&source&&<small>{source}</small>}
+    </div>
+    <div data-label="Charge to Customer">
+      {editor?<><input aria-label={label("Charge to Customer")} placeholder="Unit price" inputMode="decimal"
+        value={cleared?"":editor.rate.price||editor.rate.market||""} maxLength={22}
+        onFocus={e=>e.currentTarget.select()} onBlur={()=>setCleared(false)}
+        onChange={e=>{const price=clean(e.target.value);setCleared(!price);editor.change({price});}}/>
+        {editor.rate.price&&market!==null&&<button className="inv-reset" aria-label={label("Use market")}
+          onClick={()=>editor.change({price:""})}>Use market</button>}</>:money(unit!)}
+      {difference&&<small className={unit!<market!?"inv-discount":unit!>market!?"inv-over":""}>{difference}</small>}
+    </div>
+    <b data-label="Line total">{amount===null?"—":money(amount)}</b>
+  </div>;
+}
+
 export function CustomerInvoice({invoice,order}:{invoice:Invoice;order:Pick<Order,"reference"|"quantity"|"hull">}){
+  const paid=paidRates(invoice);
   return <section className="inv inv-customer">
     <div className="so-row"><h3><ReceiptText size={18}/>Estimate</h3><span className="so-kicker">{order.reference}</span></div>
-    <small>{order.quantity} × {order.hull} · Shared {stamp(invoice.shared_at)}</small>
+    <small>{order.quantity} × {order.hull} · Shared {stamp(invoice.shared_at)} · Prices in ISK per unit</small>
     {materialGroups(invoice.lines).map(group=><section key={group.label} aria-label={group.label}>
       <SourceHeading {...group}/>
-      {group.rows.map(({line,quantity,amount})=><div className="so-row inv-item" key={line.name}>
-        <div>{line.name}<small>{quantity.toLocaleString()} × {money(line.unit)} ISK</small></div>
-        <b>{money(amount!)}</b>
-      </div>)}
+      <PriceHeading/>
+      {group.rows.map(({line,quantity,amount})=>{
+        const cost=group.label==="On hand"?line.stock_cost:line.purchase_cost;
+        return <PriceRow key={line.name} name={line.name} group={group.label} quantity={quantity} amount={amount}
+          unit={BigInt(line.unit)} market={line.market?BigInt(line.market):null} source={line.benchmark}
+          cost={cost?BigInt(cost):null} paid={group.label==="To buy"?paid.get(line.name):undefined}/>;
+      })}
     </section>)}
     <div className="so-row inv-sub"><span>Materials subtotal</span><strong>{money(invoice.materials)}</strong></div>
     <HullTotals totals={invoice.hull_totals}/>
@@ -66,7 +129,8 @@ export function InvoiceEditor({chains,order,draft,shared,busy,setBusy,update,sav
   const [feedback,message]=useState("");
   const bill=orderPreview(chains,draft);
   const {charges,prices}=draft;
-  const targets=bill.lines.filter(l=>!l.rate?.price||l.rate.source);
+  const targets=bill.lines;
+  const paid=paidRates(shared);
   function change(next:Partial<Draft>){message("");update({...draft,...next});}
   async function appraise(){
     setBusy(true);
@@ -79,10 +143,12 @@ export function InvoiceEditor({chains,order,draft,shared,busy,setBusy,update,sav
         const batch=targets.slice(offset,offset+25);
         const items=batch.map(({item,quantity})=>({item_name:item.name,quantity}));
         const result=await api<MarketAppraisal>("/manufacturing/appraise",{method:"POST",body:JSON.stringify({items,hub_keys:[hub]})});
-        for(const {item} of batch){
+        for(const {item,rate} of batch){
           const quote=result.items.find(q=>q.matched&&q.type_id===item.id)?.hubs[hub]?.[basis];
           if(quote!=null&&Number.isFinite(quote)&&quote>0){
-            next[item.id]={price:quote.toLocaleString("en-US",{useGrouping:false,minimumFractionDigits:2,maximumFractionDigits:2}),source};
+            const market=quote.toLocaleString("en-US",{useGrouping:false,minimumFractionDigits:2,maximumFractionDigits:2});
+            if(!cents(market))continue;
+            next[item.id]={...rate,market,source};
             count++;
           }
         }
@@ -111,19 +177,18 @@ export function InvoiceEditor({chains,order,draft,shared,busy,setBusy,update,sav
         <button onClick={appraise} disabled={!targets.length}><RefreshCw size={15}/>Pull appraisal</button>
       </div>
     </div>
-    <small>Choose stock sources in the manufacturing chain. Only the quantities used are billed. Each item has one unit price across both sections. Manual prices stay fixed until cleared.</small>
+    <small>Prices are in ISK per unit. Customer charges follow the appraisal for each item across both sections. Choose Use market to clear an override. All three prices appear on the customer link when shared.</small>
+    <small>Blank stock costs use the quoted charge. Confirmed purchases show the average paid per unit and replace planned costs.</small>
     {feedback&&<small role="status">{feedback}</small>}
     <div>
       {materialGroups(bill.lines).map(group=><section key={group.label} aria-label={group.label}>
         <SourceHeading {...group}/>
-        <div className="inv-line inv-label"><span>Materials & components</span><span>Quantity</span><span>ISK per unit</span><span>Amount (ISK)</span></div>
-        {group.rows.map(({line:{item,rate},quantity,amount})=><div className="inv-line" key={item.id}>
-          <div>{item.name}<small>{rate?.source||(rate?.price?"Manual":"Awaiting price")}</small></div>
-          <span>× {quantity.toLocaleString()}</span>
-          <input aria-label={item.name+" ISK per unit · "+group.label} placeholder="Unit price" inputMode="decimal" value={rate?.price??""} maxLength={22}
-            onChange={e=>change({prices:{...prices,[item.id]:{price:clean(e.target.value),source:""}}})}/>
-          <b>{amount===null?"—":money(amount)}</b>
-        </div>)}
+        <PriceHeading/>
+        {group.rows.map(({line:{item,rate,unit},quantity,amount})=><PriceRow key={item.id}
+          name={item.name} group={group.label} quantity={quantity} amount={amount} unit={unit}
+          source={rate.source} market={cents(rate.market)} cost={cents((group.label==="On hand"?rate.stock_cost:rate.purchase_cost)??"")}
+          paid={group.label==="To buy"?paid.get(item.name):undefined}
+          editor={{rate,change:patch=>change({prices:{...prices,[item.id]:{...rate,...patch}}})}}/>)}
       </section>)}
       <div className="so-row inv-sub"><span>Materials subtotal</span><strong>{money(bill.materials)} ISK</strong></div>
     </div>
