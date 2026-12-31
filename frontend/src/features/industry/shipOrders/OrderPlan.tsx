@@ -62,13 +62,13 @@ export function OrderPlan({orderId,blueprints,exit,onMarket}:Props){
   const builds=useMemo(()=>snapshot?hullBuilds(snapshot,saved,order?.quantity??1):[],[snapshot,saved,order?.quantity]);
   const active=builds[index],result=active?.result;
   const valid=!!builds.length&&builds.every(b=>b.result);
-  async function save(publish_quantities?:Record<number,number>){
+  async function save(publish_quantities?:Record<number,number>,publish_stock?:Record<number,number>){
     if(!order)return;
     setBusy(true);setError("");
     try{
       const prices=Object.fromEntries(Object.entries(draft.prices).filter(([k,r])=>r.price&&snapshot?.items.some(i=>i.id===Number(k))));
       const res=await api<Pick<Order,"revision"|"job">&{shared:Invoice|null}>(url+"/plan",{method:"PUT",
-        body:JSON.stringify({revision:order.revision,plan:saved,invoice:{...draft,prices},publish_quantities})});
+        body:JSON.stringify({revision:order.revision,plan:saved,invoice:{...draft,prices},publish_quantities,publish_stock})});
       setOrder({...order,revision:res.revision,job:res.job});setShared(res.shared);setDirty(false);
       notify(publish_quantities?"Invoice saved for the customer link.":"Plan saved for this order.");
     }catch(e){setError(problem(e));}finally{setBusy(false);}

@@ -92,18 +92,22 @@ def cents(value):
     return int(Decimal(value) * 100)
 
 
-def publish(row, plan, items, stock, draft, quantities):
+def publish(row, plan, items, stock, draft, quantities, expected_stock):
     by_id = {i["id"]: i for i in items}
     available = Counter()
     for bucket in stock:
         if set(plan.selected).intersection(bucket["keys"]):
             available.update(bucket["items"])
+    initial = available.copy()
     batches = [material_lines(row.product_id, 1 if plan.other_builds else row.quantity, build, by_id, available)
                for build in [plan, *plan.other_builds]]
     billed = Counter()
     for amounts, _, _ in batches:
         billed.update(amounts)
-    if {str(k): v for k, v in billed.items()} != quantities:
+    # The total needed for a bought item stays constant even when stock changes.
+    used = initial - available
+    if ({str(k): v for k, v in billed.items()} != quantities
+            or {str(k): v for k, v in used.items()} != expected_stock):
         raise HTTPException(409, "Materials changed. Refresh stock and check the invoice before sharing.")
     lines, extras, breakdown = [], [], []
     units = {}
@@ -113,7 +117,8 @@ def publish(row, plan, items, stock, draft, quantities):
             raise HTTPException(422, "Price every material before sharing.")
         unit = cents(rate.price)
         units[key] = unit
-        lines.append(dict(name=by_id[key]["name"], quantity=billed[key], unit=str(unit), total=str(unit*billed[key])))
+        lines.append(dict(name=by_id[key]["name"], quantity=billed[key], on_hand=used[key],
+                          unit=str(unit), total=str(unit*billed[key])))
     hull_totals = []
     # Allocate a shared batch across its consumers. Informational only.
     for index, (amounts, builds, need) in enumerate(batches, 1):

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { calculate, initialSettings, manifest, required, volume } from "../src/features/manufacturing/buildPlanner.ts";
-import {orderPreview,cents,money} from "../src/features/industry/shipOrders/invoice.ts";
+import {orderPreview,cents,money,materialGroups} from "../src/features/industry/shipOrders/invoice.ts";
 import {splitHulls,hullBuilds,editHull} from "../src/features/industry/shipOrders/hullBuilds.ts";
 
 function item(id: number, quantity = 0, output = 1) {
@@ -49,6 +49,12 @@ test("independent copies, shared stock consumed once, extras billed once",()=>{
   const invoice=orderPreview(chains,{prices,charges});
   assert.deepEqual(invoice.hullTotals,["670","1200"]);
   assert.equal(invoice.total,1881n);
+  const groups=materialGroups(invoice.lines);
+  assert.deepEqual(groups.map(g=>[g.label,g.subtotal]),[["On hand",400n],["To buy",1470n]]);
+  assert.deepEqual(groups[1].rows.map(r=>r.quantity),[12,27]);
+  assert.equal(materialGroups([{quantity:4,unit:"100"}])[0].label,"Materials & components");
+  assert.equal(materialGroups([{quantity:4,on_hand:4,unit:0n}])[0].subtotal,0n);
+  assert.equal(materialGroups([{quantity:4,on_hand:2,unit:null}])[1].subtotal,null);
   assert.equal(invoice.builds[0].total,"270");
   assert.equal(invoice.builds[1].total,"210");
   assert.equal(orderPreview(chains,{prices:{},charges}).ready,false);

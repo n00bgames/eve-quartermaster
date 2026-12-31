@@ -1,5 +1,15 @@
 # EQM screenshot gallery
 
+## Stock on ship invoices · 2.8.7
+
+Synthetic inventory, market quotes and order. [Guide](ship-orders.md) · [Release notes](releases/v2.8.7.md) · [Capture receipt](../static/ss/v2.8.7/capture-receipt.json)
+
+![Builder invoice with one unit price per item across stock and purchases](../static/ss/v2.8.7/stock-builder.png)
+
+![Customer view of materials supplied from stock and purchases](../static/ss/v2.8.7/stock-customer.png)
+
+![Mobile invoice with separate ISK subtotals](../static/ss/v2.8.7/stock-mobile.png)
+
 ## Individual ships and invoices · 2.8.6
 
 Synthetic three-ship order with example market quotes, manual pricing and independent hull progress. [Guide](ship-orders.md) · [Release notes](releases/v2.8.6.md) · [Capture receipt](../static/ss/v2.8.6/capture-receipt.json)

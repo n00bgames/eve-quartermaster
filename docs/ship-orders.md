@@ -74,3 +74,11 @@ In **Component checklist**, set each ship to Queued, Building, Finished or Deliv
 4. **Save draft** and **Save plan** save the entire plan privately and leave the last shared invoice unchanged. The draft recalculates with available stock. **Save & share invoice** saves a fixed copy for the order’s customer link. If needed, choose **Create customer link** above. Changes to stock or market prices never reprice that copy. Use **Update customer invoice** to replace it or **Hide invoice** to remove it while keeping your draft.
 
 Anyone with the link can see the shared item names, quantities, rates, built-component costs, extra charges and totals. Invoice sharing is independent of component checklist visibility. Check the descriptions before sharing. Storage locations, BPC identifiers, appraisal sources and unpriced notes stay private.
+
+### Stock on the invoice (2.8.7)
+
+Select your stock sources in the manufacturing chain. **On hand** shows the minerals and finished components used from those sources. **To buy** shows the remaining purchases. Each section has its own ISK subtotal. A partially stocked item appears in both sections at one shared unit price. Changing the rate in either section updates both.
+
+For example, if the plan needs 12 plates and you have three, **Buy** bills three from stock and nine to buy. **Build** bills the three stocked plates and the inputs used to make the other nine. The build breakdown is informational. Each unit is charged once.
+
+The customer sees the amounts used from stock. Remaining balances and locations stay private. If stock allocation changes before sharing, refresh stock and review the updated amounts. Older shared invoices keep their combined lines until you choose **Update customer invoice**.

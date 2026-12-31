@@ -7,7 +7,7 @@ from contextlib import contextmanager
 
 from app.api import manufacturing, ship_orders
 from app.services import market
-from app.models import EsiToken, EveGroup, EveType, IndustryActivity, IndustryActivityInput, ResearchProject
+from app.models import Asset, EsiToken, EveGroup, EveType, IndustryActivity, IndustryActivityInput, ResearchProject
 from app.models.enums import ActivityKind
 from tests.test_industry_inventory import stock
 from tests.test_local_scan import env
@@ -39,6 +39,9 @@ def seed(s):
     ]:
         db.add(EveType(type_id=key, name=name, group_id=group, volume=1, published=True))
     db.flush()
+    s.assets["mineral"].quantity = 12000
+    db.add(Asset(ownership_entity_id=s.owner.id, type_id=7001, quantity=3,
+                 location_id=s.station.id, location_flag="Hangar"))
     for product, bp, seconds, materials in [
         (638,1004,14400,[(7001,10),(7003,4),(7008,500)]),
         (7001,7002,1800,[(7005,3),(34,1550),(7007,85)]),

@@ -2,7 +2,7 @@ import {useState} from "react";
 import {EyeOff,Plus,ReceiptText,RefreshCw,X} from "lucide-react";
 import {api} from "../../../lib/api";
 import {BUILTIN_MARKET_HUBS,type MarketAppraisal} from "../../../types/market";
-import {money,orderPreview,type Build,type Chain,type Draft,type Invoice} from "./invoice";
+import {materialGroups,money,orderPreview,type Build,type Chain,type Draft,type Invoice} from "./invoice";
 import type {Order} from "./ShipOrders";
 import "./invoice.css";
 
@@ -26,15 +26,23 @@ function stamp(iso:string){
   return <time dateTime={iso}>{new Date(iso).toISOString().slice(0,16).replace("T"," ")} UTC</time>;
 }
 
+function SourceHeading({label,subtotal}:{label:string;subtotal:bigint|null}){
+  return <div className="so-row inv-source">
+    <strong>{label}</strong><b>{subtotal===null?"Awaiting prices":money(subtotal)+" ISK"}</b>
+  </div>;
+}
+
 export function CustomerInvoice({invoice,order}:{invoice:Invoice;order:Pick<Order,"reference"|"quantity"|"hull">}){
   return <section className="inv inv-customer">
     <div className="so-row"><h3><ReceiptText size={18}/>Invoice</h3><span className="so-kicker">{order.reference}</span></div>
     <small>{order.quantity} × {order.hull} · Shared {stamp(invoice.shared_at)}</small>
-    <div className="so-row inv-heading"><span>Materials & components</span><span>Amount (ISK)</span></div>
-    {invoice.lines.map(line=><div className="so-row inv-item" key={line.name}>
-      <div>{line.name}<small>{line.quantity.toLocaleString()} × {money(line.unit)} ISK</small></div>
-      <b>{money(line.total)}</b>
-    </div>)}
+    {materialGroups(invoice.lines).map(group=><section key={group.label} aria-label={group.label}>
+      <SourceHeading {...group}/>
+      {group.rows.map(({line,quantity,amount})=><div className="so-row inv-item" key={line.name}>
+        <div>{line.name}<small>{quantity.toLocaleString()} × {money(line.unit)} ISK</small></div>
+        <b>{money(amount!)}</b>
+      </div>)}
+    </section>)}
     <div className="so-row inv-sub"><span>Materials subtotal</span><strong>{money(invoice.materials)}</strong></div>
     <HullTotals totals={invoice.hull_totals}/>
     <BuildCosts builds={invoice.builds}/>
@@ -47,7 +55,7 @@ export function CustomerInvoice({invoice,order}:{invoice:Invoice;order:Pick<Orde
 type Props={
   chains:Chain[];order:Order;draft:Draft;shared:Invoice|null;
   busy:boolean;setBusy:(value:boolean)=>void;update:(draft:Draft)=>void;
-  save:(quantities?:Record<number,number>)=>void;hide:()=>void;
+  save:(quantities?:Record<number,number>,stock?:Record<number,number>)=>void;hide:()=>void;
 };
 type Basis="sell"|"buy"|"split";
 const clean=(s:string)=>s.replace(/,/g,"").trim();
@@ -103,17 +111,20 @@ export function InvoiceEditor({chains,order,draft,shared,busy,setBusy,update,sav
         <button onClick={appraise} disabled={!targets.length}><RefreshCw size={15}/>Pull appraisal</button>
       </div>
     </div>
-    <small>ESI prices use the plan’s SDE items. Manual prices stay fixed until cleared. Stock used is billed at the same rate as a purchase. Excluded items are omitted.</small>
+    <small>Choose stock sources in the manufacturing chain. Only the quantities used are billed. Each item has one unit price across both sections. Manual prices stay fixed until cleared.</small>
     {feedback&&<small role="status">{feedback}</small>}
     <div>
-      <div className="inv-line inv-label"><span>Materials & components</span><span>Quantity</span><span>ISK per unit</span><span>Amount (ISK)</span></div>
-      {bill.lines.map(({item,quantity,rate,total})=><div className="inv-line" key={item.id}>
-        <div>{item.name}<small>{rate?.source||(rate?.price?"Manual":"Awaiting price")}</small></div>
-        <span>× {quantity.toLocaleString()}</span>
-        <input aria-label={item.name+" ISK per unit"} placeholder="Unit price" inputMode="decimal" value={rate?.price??""} maxLength={22}
-          onChange={e=>change({prices:{...prices,[item.id]:{price:clean(e.target.value),source:""}}})}/>
-        <b>{total===null?"—":money(total)}</b>
-      </div>)}
+      {materialGroups(bill.lines).map(group=><section key={group.label} aria-label={group.label}>
+        <SourceHeading {...group}/>
+        <div className="inv-line inv-label"><span>Materials & components</span><span>Quantity</span><span>ISK per unit</span><span>Amount (ISK)</span></div>
+        {group.rows.map(({line:{item,rate},quantity,amount})=><div className="inv-line" key={item.id}>
+          <div>{item.name}<small>{rate?.source||(rate?.price?"Manual":"Awaiting price")}</small></div>
+          <span>× {quantity.toLocaleString()}</span>
+          <input aria-label={item.name+" ISK per unit · "+group.label} placeholder="Unit price" inputMode="decimal" value={rate?.price??""} maxLength={22}
+            onChange={e=>change({prices:{...prices,[item.id]:{price:clean(e.target.value),source:""}}})}/>
+          <b>{amount===null?"—":money(amount)}</b>
+        </div>)}
+      </section>)}
       <div className="so-row inv-sub"><span>Materials subtotal</span><strong>{money(bill.materials)} ISK</strong></div>
     </div>
     <HullTotals totals={bill.hullTotals}/>
@@ -142,7 +153,9 @@ export function InvoiceEditor({chains,order,draft,shared,busy,setBusy,update,sav
       <div className="so-tools">
         {shared&&<button onClick={hide}><EyeOff size={15}/>Hide invoice</button>}
         <button disabled={bill.invalid} onClick={()=>save()}>Save draft</button>
-        <button className="so-gold" disabled={!bill.ready} onClick={()=>save(Object.fromEntries(bill.lines.map(l=>[l.item.id,l.quantity])))}>
+        <button className="so-gold" disabled={!bill.ready} onClick={()=>save(
+          Object.fromEntries(bill.lines.map(l=>[l.item.id,l.quantity])),
+          Object.fromEntries(bill.lines.filter(l=>l.on_hand).map(l=>[l.item.id,l.on_hand])))}>
           {shared?"Update customer invoice":"Save & share invoice"}</button>
       </div>
     </div>

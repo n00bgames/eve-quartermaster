@@ -4,6 +4,12 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.8.7] - 2026-12-31
+
+- Separate stock used from purchases on ship invoices. Each section shows quantities and an ISK subtotal. Both use the same unit price per item.
+- Check the stock allocation again before sharing. Previously shared invoices keep their original figures until updated.
+- Android build 74. No new database migration.
+
 ## [2.8.6] - 2026-12-31
 
 - Split a ship order into individual builds with separate BPCs, efficiencies, sourcing, customer progress and timestamped checklists.

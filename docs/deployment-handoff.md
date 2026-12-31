@@ -1,5 +1,9 @@
 # EQM deployment handoff
 
+## Stock on ship invoices · 2.8.7
+
+Keep the database at 0134_ship_invoices. Deploy the frontend and backend together. New invoice copies include on_hand counts. Previously shared copies keep combined lines until explicitly updated. Verify stock allocation and stale inventory rejection with synthetic plans. Preserve existing customer copies during recovery.
+
 ## Individual builds and invoices · 2.8.6
 
 Back up PostgreSQL before updating all application services together. Migration 0134_ship_invoices follows 0132_ship_components. It adds nullable invoice_draft, customer_invoice and hull_progress fields on manufacturing_jobs and hull_number on manufacturing_job_items. Existing plans stay in batch mode. Verify all four fields, anonymous access denial and the served bundle. Preserve split plans, timestamps and both invoice copies during recovery. Earlier planner versions cannot safely resave split orders.

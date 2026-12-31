@@ -7,7 +7,7 @@ export type Draft = {
 };
 export type Build = {name:string;quantity:number;total:string|null};
 export type Invoice = {
-  lines: {name:string;quantity:number;unit:string;total:string}[];
+  lines: {name:string;quantity:number;on_hand?:number;unit:string;total:string}[];
   charges: {name:string;total:string}[];
   builds: Build[];
   materials:string;total:string;shared_at:string;hull_totals:string[];
@@ -34,7 +34,7 @@ export function preview(chain:Chain,draft:Draft){
     const unit=cents(rate?.price??"");
     const total=unit===null?null:unit*BigInt(quantity);
     costs.set(item.id,total);
-    return {item,quantity,rate,total};
+    return {item,quantity,on_hand:used,unit,rate,total};
   }).sort((a,b)=>a.item.name.localeCompare(b.item.name));
   const builds:Build[]=[];
   // Children first. Spread the full batch cost across all consumers of that type.
@@ -73,6 +73,7 @@ export function orderPreview(chains:Chain[],draft:Draft){
     if(!prev)combined.set(line.item.id,{...line});
     else{
       prev.quantity+=line.quantity;
+      prev.on_hand+=line.on_hand;
       if(prev.total!==null&&line.total!==null)prev.total+=line.total;
     }
   }
@@ -85,4 +86,20 @@ export function orderPreview(chains:Chain[],draft:Draft){
   const {extras,invalid,unnamed}=parts[0];
   const ready=!!(lines.length||draft.charges.some(c=>c.amount))&&!missing&&!invalid&&!unnamed&&!unresolved;
   return {lines,builds,hullTotals,materials,extras,total:materials+extras,missing,invalid,unnamed,unresolved,ready};
+}
+
+// Keep one rate and appraisal per type. Older shared copies never recorded stock use.
+export function materialGroups<T extends {quantity:number;on_hand?:number;unit:bigint|string|null}>(lines:T[]){
+  const legacy=lines.some(line=>line.on_hand===undefined);
+  const groups=legacy?["Materials & components"]:["On hand","To buy"];
+  return groups.map((label,index)=>{
+    const rows=lines.flatMap(line=>{
+      const quantity=legacy?line.quantity:index===0?line.on_hand!:line.quantity-line.on_hand!;
+      if(!quantity)return [];
+      const amount=line.unit===null?null:BigInt(line.unit)*BigInt(quantity);
+      return [{line,quantity,amount}];
+    });
+    const subtotal=rows.some(r=>r.amount===null)?null:rows.reduce((sum,r)=>sum+r.amount!,0n);
+    return {label,rows,subtotal};
+  }).filter(group=>group.rows.length);
 }

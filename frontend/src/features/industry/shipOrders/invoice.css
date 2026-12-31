@@ -7,6 +7,9 @@
 .inv .inv-label,.inv .inv-heading {font-size:13px;color:var(--sub);font-weight:600}
 .inv .inv-heading {margin:20px 0 0;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .inv .inv-sub {padding-top:14px;font-size:15px}
+.inv .inv-source {background:var(--base);padding:10px 12px;border-radius:6px;margin-top:16px}
+.inv-editor section:first-child .inv-source {margin-top:0}
+.inv .inv-source strong {color:var(--accent)}
 .inv .inv-costs {font-size:13px;padding:12px;background:var(--base);border-radius:7px}
 .inv .inv-costs summary {cursor:pointer;color:var(--accent)}
 .inv .inv-costs[open] summary,.inv .inv-costs small {margin-bottom:10px}

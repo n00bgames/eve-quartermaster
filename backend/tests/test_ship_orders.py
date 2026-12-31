@@ -404,6 +404,40 @@ def test_split_builds_and_customer_invoice(desk):
     assert "components" not in public() and public()["hulls"] == first["hulls"]
 
 
+def test_invoice_on_hand_reconciles_stock_and_freezes_the_split(desk):
+    s = desk
+    path = BASE+f"/{submit(s)}"
+    station = f"s:{s.station.id}"
+    plan = dict(rootME=0,rootTE=0,componentME=0,componentTE=0,modes={},efficiencies={},times={},copies={},
+                selected=[station],destination=station,manual=[
+                    dict(product=638,output=1,inputs=[dict(id=34,quantity=60),dict(id=1001,quantity=30)]),
+                    dict(product=1001,output=1,inputs=[dict(id=34,quantity=4)])])
+    draft = dict(prices={"34":dict(price="4.15"),"1001":dict(price="100")},charges=[])
+    def share(rev, trit):
+        return s.c.put(path+"/plan",json=dict(revision=rev,plan=plan,invoice=draft,
+            publish_quantities={"34":160,"1001":50}, publish_stock={"34":trit,"1001":50}))
+    assert share(1,99).status_code == 409
+    res = share(1,100)
+    assert res.status_code == 200, res.text
+    token = s.c.post(path+"/tracking/create",json={"revision":2}).json()["job"]["token"]
+    def public():
+        return s.c.post(BASE+"/public/tracking",json={"token":token}).json()["invoice"]
+    original = public()
+    assert original["total"] == "566400"
+    assert original["lines"] == [
+        dict(name="Antimatter Charge",quantity=50,on_hand=50,unit="10000",total="500000"),
+        dict(name="Tritanium",quantity=160,on_hand=100,unit="415",total="66400")]
+    assert original["builds"][0]["quantity"] == 10
+    assert station not in str(original) and s.station.name not in str(original)
+    s.assets["mineral"].quantity = 500
+    s.db.commit()
+    assert share(3,100).status_code == 409
+    assert public() == original
+    assert share(3,160).status_code == 200
+    assert public()["lines"][1]["on_hand"] == 160
+    assert public()["total"] == original["total"]
+
+
 def test_split_keeps_matching_batch_checks(desk):
     s = desk
     path = BASE+f"/{submit(s)}"

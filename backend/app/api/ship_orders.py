@@ -469,6 +469,7 @@ class Save(Payload):
     plan: Plan
     invoice: ship_invoice.Draft | None = None
     publish_quantities: ship_invoice.Quantities | None = Field(default=None, max_length=2000)
+    publish_stock: ship_invoice.Quantities = Field(default_factory=dict, max_length=2000)
 
 
 def chain(db, product, manual):
@@ -593,7 +594,8 @@ def save_plan(order_id: int, data: Save, user=Depends(planner), db: Session = De
         if not data.invoice:
             raise HTTPException(422, "Include invoice prices before sharing.")
         stock = build_planner.with_inventory(db, user, row.product_id, items)["stock"] if data.plan.selected else []
-        shared = ship_invoice.publish(row, data.plan, items, stock, data.invoice, data.publish_quantities)
+        shared = ship_invoice.publish(row, data.plan, items, stock, data.invoice,
+                                      data.publish_quantities, data.publish_stock)
     job = save_job(db, row, data.plan, items)
     if data.invoice is not None:
         job.invoice_draft = data.invoice.model_dump(mode="json")
