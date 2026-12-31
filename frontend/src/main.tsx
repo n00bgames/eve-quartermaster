@@ -46,6 +46,7 @@ import { MarketAppraisalPage } from "./features/market/MarketAppraisalPage";
 import {ReceiptsPage} from "./features/receipts/ReceiptsPage";
 import {PublicReceiptPage} from "./features/receipts/ReceiptResults";
 import {ShipOrders, PublicShipOrder} from "./features/industry/shipOrders/ShipOrders";
+import {CustomerJob, IndustryJobs} from "./features/industry/shipOrders/ShipJobs";
 import {SharedInventory} from "./features/sharedInventory/SharedInventory";
 import {ShipsPage} from "./features/ships/ShipsPage";
 import {Ship as ShipIcon} from "lucide-react";
@@ -566,14 +567,14 @@ function App() {
         : ["waypoint", "destination", "structures", "navigation"].includes(esiMode ?? "") ? "navigation" : "esi";
 
     const esiError = params.get("esi_error");
-    if (window.location.hash.startsWith("#order-a-ship/")) { setAuthReady(true); return; }
+    if (window.location.hash.startsWith("#order-a-ship/") || window.location.hash.startsWith("#ship-job/")) { setAuthReady(true); return; }
     if (window.location.hash.startsWith("#journey-view/") || window.location.hash.startsWith("#intel-report/") || window.location.hash.startsWith("#receipt/") || window.location.hash.startsWith("#local-scan/") || window.location.hash.startsWith("#d-scan/") || window.location.hash.startsWith("#industry-report/")) { setAuthReady(true); return; }
 
     if (window.location.hash === "#eqmcom") setActiveTab("eqmcom");
     else if (window.location.hash === "#navigation") setActiveTab("navigation");
     else if (window.location.hash === "#structures") setActiveTab("structures");
     else if (window.location.hash === "#receipts") setActiveTab("receipts");
-    else if (window.location.hash === "#ship-orders") setActiveTab("ship_orders");
+    else if (/^#ship-orders(\/\d+)?$/.test(window.location.hash)) setActiveTab("ship_orders");
     else if (window.location.hash === "#industry") setActiveTab("industry");
     else if (window.location.hash === "#shared-inventory") setActiveTab("shared_inventory");
     else if (window.location.hash === "#ships") setActiveTab("ships");
@@ -642,7 +643,7 @@ function App() {
 
   useEffect(() => {
     if (locationHash.startsWith("#events")) setActiveTab("calendar_events");
-    else if (locationHash === "#ship-orders") setActiveTab("ship_orders");
+    else if (/^#ship-orders(\/\d+)?$/.test(locationHash)) setActiveTab("ship_orders");
     else if (locationHash === "#industry") setActiveTab("industry");
     else if (locationHash === "#shared-inventory") setActiveTab("shared_inventory");
     else if (locationHash === "#ships") setActiveTab("ships");
@@ -726,6 +727,7 @@ function App() {
   const inviteToken = new URLSearchParams(window.location.search).get("invite");
 
   if (locationHash.startsWith("#order-a-ship/")) return <PublicShipOrder key={locationHash} token={locationHash.slice("#order-a-ship/".length)}/>;
+  if (locationHash.startsWith("#ship-job/")) return <CustomerJob key={locationHash} token={locationHash.slice("#ship-job/".length)}/>;
   const publicRecruiting = locationHash === "#recruiting" || locationHash === "#apply";
   const publicExchangeId = locationHash.startsWith("#exchange/") ? locationHash.slice("#exchange/".length) : null;
   const publicJourneyToken = locationHash.startsWith("#journey-view/") ? locationHash.slice("#journey-view/".length) : null;
@@ -981,11 +983,11 @@ function App() {
 
         {activeTab === "assets" && canView("assets") && <Assets data={data} seed={assetSeed} submit={submit} ownerOptions={ownerOptions} typeOptions={typeOptions} locationOptions={locationOptions} api={api} onOpenFittings={(itemName) => { setFittingSeed({ text: itemName, nonce: Date.now() }); setActiveTab("fittings"); }} onOpenMarket={(text) => { setMarketSeed({ text, nonce: Date.now() }); setActiveTab("market"); }} />}
 
-        {activeTab === "industry" && canView("industry") && <Industry data={data} submit={submit} ownerOptions={ownerOptions} typeOptions={typeOptions} locationOptions={locationOptions} activityOptions={activityOptions} api={api} onOpenMarket={(text) => { setMarketSeed({ text, nonce: Date.now() }); setActiveTab("market"); }} onOpenAssets={(itemName) => { setAssetSeed({ key: "item", value: itemName, mode: "exact", nonce: Date.now() }); setActiveTab("assets"); }} />}
+        {activeTab === "industry" && canView("industry") && <Industry key={user.id} canPlan={canView("manufacturing")} data={data} submit={submit} ownerOptions={ownerOptions} typeOptions={typeOptions} locationOptions={locationOptions} activityOptions={activityOptions} api={api} onOpenMarket={(text) => { setMarketSeed({ text, nonce: Date.now() }); setActiveTab("market"); }} onOpenAssets={(itemName) => { setAssetSeed({ key: "item", value: itemName, mode: "exact", nonce: Date.now() }); setActiveTab("assets"); }} />}
 
         {activeTab === "esi" && canView("esi") && <EsiSyncPage load={load} currentUser={user} api={api} ManagedForm={ManagedForm} Metric={Metric} CharacterHoverName={CharacterHoverName} />}
 
-        {activeTab === "ship_orders" && canView("industry") && <ShipOrders key={user.id} blueprints={data.blueprints} onMarket={canView("market") ? text=>{setMarketSeed({text,nonce:Date.now()});setActiveTab("market");} : undefined}/>}
+        {activeTab === "ship_orders" && canView("industry") && <ShipOrders orderId={Number(locationHash.split("/")[1])||undefined} key={user.id} blueprints={data.blueprints} onMarket={canView("market") ? text=>{setMarketSeed({text,nonce:Date.now()});setActiveTab("market");} : undefined}/>}
         {activeTab === "shared_inventory" && canView("assets") && <SharedInventory key={user.id} />}
         {activeTab === "ships" && canView("assets") && <ShipsPage key={user.id} />}
         {activeTab === "ship_reports" && canView("ship_reports") && shipReportsAvailable && <InventoryReportPage api={api} ships/>}
@@ -1309,7 +1311,7 @@ function Assets({ data, seed, submit, ownerOptions, typeOptions, locationOptions
 
 
 
-function Industry({ data, submit, ownerOptions, typeOptions, locationOptions, activityOptions, api, onOpenMarket, onOpenAssets }: { data: AppData; submit: (path: string, body: Record<string, unknown>, success: string) => Promise<void>; ownerOptions: React.ReactNode; typeOptions: React.ReactNode; locationOptions: React.ReactNode; activityOptions: React.ReactNode; api: ApiClient; onOpenMarket: (text: string) => void; onOpenAssets: (itemName: string) => void }) {
+function Industry({ canPlan, data, submit, ownerOptions, typeOptions, locationOptions, activityOptions, api, onOpenMarket, onOpenAssets }: { canPlan:boolean; data: AppData; submit: (path: string, body: Record<string, unknown>, success: string) => Promise<void>; ownerOptions: React.ReactNode; typeOptions: React.ReactNode; locationOptions: React.ReactNode; activityOptions: React.ReactNode; api: ApiClient; onOpenMarket: (text: string) => void; onOpenAssets: (itemName: string) => void }) {
 
   const recipePageSize = 250;
 
@@ -1370,6 +1372,7 @@ function Industry({ data, submit, ownerOptions, typeOptions, locationOptions, ac
     <>
     <div className="panel section-heading"><div><h3>Order a Ship</h3><p>Manage coalition requests, component copies and build priority.</p></div>
       <button onClick={()=>{window.location.hash="ship-orders";}}><ShipIcon size={16}/> Open ship queue</button></div>
+    {canPlan&&<IndustryJobs/>}
     <LayoutRegion region="industry" className="two-column">
 
       <section key="industry-1" data-layout-id="industry-1" data-layout-label="Blueprints" className="panel"><h3>Blueprints</h3><BlueprintList blueprints={data.blueprints} assets={data.assets} renderExportControls={(filters) => <InventoryExportControls api={api} endpoint="/quartermaster/blueprints-export" kind="blueprints" filters={filters} />} missingBlueprints={<MissingBlueprintPane onOpenMarket={onOpenMarket} onOpenAssets={onOpenAssets} />} onOpenMarket={onOpenMarket} onOpenAssets={onOpenAssets} /></section>

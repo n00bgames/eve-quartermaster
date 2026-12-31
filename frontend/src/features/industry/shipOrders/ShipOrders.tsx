@@ -6,7 +6,7 @@ import {OrderPlan} from "./OrderPlan";
 import "./orders.css";
 
 export type Order = {id:number;reference:string;status:string;product_id:number;hull:string;quantity:number;
-  requester:string;contact:string;notes:string;created:string;revision:number};
+  requester:string;contact:string;notes:string;created:string;revision:number;job:{id:number;token:string|null}|null};
 type Desk = {token:string|null; paused:boolean; can_plan:boolean; orders:Order[]};
 type Hull = {id:number;name:string;group:string};
 const root="/ship-orders";
@@ -72,9 +72,8 @@ export function PublicShipOrder({token}:{token:string}){
   </main>;
 }
 
-export function ShipOrders({blueprints,onMarket}:{blueprints:Blueprint[];onMarket?:(text:string)=>void}){
+export function ShipOrders({orderId,blueprints,onMarket}:{orderId?:number;blueprints:Blueprint[];onMarket?:(text:string)=>void}){
   const [desk,setDesk]=useState<Desk>();
-  const [order,setOrder]=useState<Order>();
   const [history,setHistory]=useState(false);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
@@ -84,12 +83,12 @@ export function ShipOrders({blueprints,onMarket}:{blueprints:Blueprint[];onMarke
     try{setDesk(await api<Desk>(root+path,{method,body:body?JSON.stringify(body):undefined}));}
     catch(e){setError(message(e));}finally{setBusy(false);}
   }
-  useEffect(()=>{void load();},[]);
+  useEffect(()=>{if(!orderId)void load();},[orderId]);
   useEffect(()=>{
-    if(order||busy||error)return;
+    if(orderId||busy||error)return;
     const timer=window.setInterval(()=>{if(!document.hidden)void load();},60000);
     return ()=>clearInterval(timer);
-  },[order,busy,error]);
+  },[orderId,busy,error]);
   const url=desk?.token?window.location.origin+window.location.pathname+"#order-a-ship/"+desk.token:"";
   const active=desk?.orders.filter(o=>!closed(o))??[];
   const rows=history?desk?.orders.filter(closed)??[]:active;
@@ -98,8 +97,8 @@ export function ShipOrders({blueprints,onMarket}:{blueprints:Blueprint[];onMarke
     ids.splice(destination,0,...ids.splice(i,1));
     void load("/priority","PUT",{previous,ids});
   }
-  if(order)return <OrderPlan order={order} blueprints={blueprints} onMarket={onMarket}
-    exit={()=>{setOrder(undefined);void load();}}/>;
+  if(orderId)return <OrderPlan key={orderId} orderId={orderId} blueprints={blueprints} onMarket={onMarket}
+    exit={()=>{window.location.hash="ship-orders";}}/>;
   return <div className="so so-stack">
     <section className="so-box so-stack">
       <div className="so-row"><h3><Link2 size={18}/> Coalition order link</h3>
@@ -132,11 +131,12 @@ export function ShipOrders({blueprints,onMarket}:{blueprints:Blueprint[];onMarke
         </div>}
         <div className="so-description"><h3>{o.quantity} × {o.hull}</h3><div>{o.requester}{o.contact&&" · "+o.contact}</div>
           <small>{o.reference} · {new Date(o.created).toISOString().slice(0,16).replace("T"," ")} UTC</small>
+          {o.job&&<small className="so-kicker">Industry job #{o.job.id} · {o.job.token?"Customer link active":"Private"}</small>}
           {o.notes&&<p>{o.notes}</p>}</div>
         <div className="so-tools"><select disabled={busy} aria-label={o.hull+" status"} value={o.status}
           onChange={e=>load("/"+o.id+"/status","PUT",{status:e.target.value,revision:o.revision})}>
           {stages.map(s=><option key={s} value={s}>{s[0].toUpperCase()+s.slice(1)}</option>)}</select>
-          {desk?.can_plan&&<button className="so-gold" disabled={busy} onClick={()=>setOrder(o)}><Factory size={16}/>Plan build</button>}
+          {desk?.can_plan&&<button className="so-gold" disabled={busy} onClick={()=>{window.location.hash="ship-orders/"+o.id;}}><Factory size={16}/>{o.job?"Open job":"Plan build"}</button>}
         </div>
       </article>)}
       {desk&&!desk.can_plan&&<p>Manufacturing access is required for build plans.</p>}

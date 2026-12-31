@@ -4,6 +4,12 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.8.3] - 2026-12-31
+
+- Saving a ship plan creates or updates one private job in Industry and Manufacturing. Build status stays in sync with the queue.
+- Share one customer’s order through a read-only, revocable progress link. [Screenshots and guide](docs/releases/v2.8.3.md)
+- Apply migration `0128_ship_jobs` after `0126_ship_orders`. Updated Android to build 70 and restored the original frontend tslib dependency pin.
+
 ## [2.8.2] - 2026-12-31
 
 - Accept ship requests with a public link and manage a private, reorderable Industry queue. Pause or replace the link and track requests through delivery.

@@ -6,21 +6,22 @@ import {calculate,initialSettings,type BlueprintCopy,type Settings,type Snapshot
 import {Storage,Results,durationText} from "../../manufacturing/BlueprintCalculator";
 import {RecipeEditor,problem,type Manual} from "./RecipeEditor";
 import type {Order} from "./ShipOrders";
+import {JobAccess} from "./ShipJobs";
 
 type Plan=Omit<Settings,"runs"|"deep"|"split">&{manual:Manual[];rootTE:number;componentTE:number;copies:Record<number,BlueprintCopy[]>;times:Record<number,number>};
-type Loaded={data:Snapshot;revision:number;plan:Plan|null};
-type Props={order:Order;blueprints:Blueprint[];exit:()=>void;onMarket?:(text:string)=>void};
+type Loaded={data:Snapshot;order:Order;plan:Plan|null};
+type Props={orderId:number;blueprints:Blueprint[];exit:()=>void;onMarket?:(text:string)=>void};
 const defaults:Plan={rootME:0,rootTE:0,componentME:0,componentTE:0,selected:[],destination:"",modes:{},times:{},efficiencies:{},copies:{},manual:[]};
 const pct=(label:string,n:number,max:number,set:(n:number)=>void)=><label>{label}
   <select value={n} onChange={e=>set(Number(e.target.value))}>{Array.from({length:max+1},(_,v)=><option key={v} value={v}>{v}%</option>)}</select></label>;
 
-export function OrderPlan({order,blueprints,exit,onMarket}:Props){
-  const url="/ship-orders/"+order.id;
+export function OrderPlan({orderId,blueprints,exit,onMarket}:Props){
+  const url="/ship-orders/"+orderId;
   const editor=useRef<HTMLElement>(null);
   const [snapshot,setSnapshot]=useState<Snapshot>();
   const [plan,setPlan]=useState<Plan>(defaults);
-  const [revision,setRevision]=useState(order.revision);
-  const [selected,select]=useState(order.product_id);
+  const [order,setOrder]=useState<Order>();
+  const [selected,select]=useState(0);
   const [editing,edit]=useState(false);
   const [dirty,setDirty]=useState(false);
   const [busy,setBusy]=useState(false);
@@ -39,7 +40,7 @@ export function OrderPlan({order,blueprints,exit,onMarket}:Props){
   useEffect(()=>{
     const ac=new AbortController();
     api<Loaded>(url+"/plan",{signal:ac.signal}).then(r=>{
-      if(!ac.signal.aborted){load(r.data,r.plan??defaults);setRevision(r.revision);}
+      if(!ac.signal.aborted){load(r.data,r.plan??defaults);setOrder(r.order);select(r.order.product_id);}
     }).catch(e=>{if(!ac.signal.aborted)setError(problem(e));});
     return ()=>ac.abort();
   },[url]);
@@ -50,16 +51,17 @@ export function OrderPlan({order,blueprints,exit,onMarket}:Props){
     return ()=>window.removeEventListener("beforeunload",warn);
   },[dirty,editing]);
   const root=snapshot?.items.find(i=>i.id===snapshot.root);
-  const settings=useMemo(()=>({...initialSettings,...plan,runs:Math.ceil(order.quantity/(root?.recipe?.output??1))}),[plan,root,order.quantity]);
+  const settings=useMemo(()=>({...initialSettings,...plan,runs:Math.ceil((order?.quantity??1)/(root?.recipe?.output??1))}),[plan,root,order?.quantity]);
   const result=useMemo(()=>{
     if(!snapshot||!root?.recipe)return;
     try{return calculate(snapshot,settings);}catch{return;}
   },[snapshot,settings,root]);
   async function save(){
+    if(!order)return;
     setBusy(true);setError("");
     try{
-      const res=await api<{revision:number}>(url+"/plan",{method:"PUT",body:JSON.stringify({revision,plan})});
-      setRevision(res.revision);setDirty(false);notify("Plan saved for this order.");
+      const res=await api<Pick<Order,"revision"|"job">>(url+"/plan",{method:"PUT",body:JSON.stringify({revision:order.revision,plan})});
+      setOrder({...order,...res});setDirty(false);notify("Plan saved for this order.");
     }catch(e){setError(problem(e));}finally{setBusy(false);}
   }
   async function rebuild(next:Plan){
@@ -69,7 +71,7 @@ export function OrderPlan({order,blueprints,exit,onMarket}:Props){
   const confirmExit=()=>!(dirty||editing)||window.confirm("Leave this plan and discard unsaved changes?");
   const back=<button disabled={busy} onClick={()=>{if(confirmExit())exit();}}><ArrowLeft size={16}/>Queue</button>;
   const item=snapshot?.items.find(i=>i.id===selected);
-  if(!snapshot||!root||!item)return <div className="so so-box">{back}<p role="status">{error||"Loading the manufacturing chain…"}</p></div>;
+  if(!snapshot||!root||!item||!order)return <div className="so so-box">{back}<p role="status">{error||"Loading the manufacturing chain…"}</p></div>;
   const isRoot=item.id===root.id;
   const id=item.id;
   const copies=plan.copies[id]??[];
@@ -104,6 +106,11 @@ export function OrderPlan({order,blueprints,exit,onMarket}:Props){
     </header>
     {error&&<p role="alert">{error}</p>}
     {notice&&<p role="status">{notice}</p>}
+    {order.job?<section className="so-box so-stack">
+      <div className="so-row"><h3>Industry job #{order.job.id} · {order.status}</h3>
+        <button disabled={busy} onClick={()=>{if(confirmExit())window.location.hash="industry";}}>Open Industry</button></div>
+      <JobAccess order={order} onChange={setOrder} disabled={busy}/>
+    </section>:<small>Saving creates a private Industry job. You can share its status after saving.</small>}
     <section className="so-box so-stack" ref={editor} style={{scrollMarginTop:150}}>
       <div className="so-row"><h3>Blueprints & recipes</h3><small>{dirty?"Unsaved changes":"Order settings"} · {items.filter(i=>i.recipe).length} recipes · {plan.manual.length} manual</small></div>
       {!root.recipe&&<p role="alert">No manufacturing recipe was found for {root.name}. Enter the base inputs below to start the chain.</p>}

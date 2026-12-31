@@ -1,6 +1,6 @@
 import type { MarketAppraisal } from "./market";
 
-export type ManufacturingJobStatus = "draft" | "running" | "completed";
+export type ManufacturingJobStatus = "draft" | "running" | "completed" | "cancelled";
 export type ManufacturingOutputDisposition = "pending" | "sold" | "kept";
 export type ManufacturingActivityFlag = "manufacturing" | "me" | "te" | "invention" | "copy" | "reaction";
 
@@ -24,6 +24,7 @@ export type ManufacturingLineItem = {
 
 export type ManufacturingJob = {
   id: number;
+  ship_order_id?: number | null;
   name: string;
   facility?: string | null;
   output_type_id?: number | null;

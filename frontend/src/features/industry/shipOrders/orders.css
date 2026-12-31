@@ -52,6 +52,24 @@
 .so [role=alert],.so .bp-warning {color:#ffab82}
 .so [role=status] {color:var(--accent)}
 .so .table-wrap {max-width:100%;overflow:auto}
+.so .so-jobs {margin-bottom:18px}
+.so .so-job {border-top:1px solid var(--line);padding-top:15px}
+.so .so-access {padding:14px;background:var(--base);border-radius:8px}
+.so .so-access strong {display:flex;align-items:center;gap:7px;font-size:14px}
+.so .so-jobs input[placeholder] {width:200px}
+.so .so-tracker h1 {margin:0 0 6px}
+.so .so-tracker footer {border-top:1px solid var(--line);margin-top:22px;padding-top:16px}
+.so .so-tracker [role=alert] {margin:28px 0}
+.so .so-update {background:var(--base);border-radius:8px;padding:15px 18px}
+.so .so-update h2 {color:var(--accent);margin:0 0 5px}
+.so .so-progress {display:flex;list-style:none;padding:0;margin:12px 0 7px}
+.so .so-progress li {position:relative;flex:1;display:grid;justify-items:center;gap:8px;color:var(--sub);font-size:clamp(11px,3vw,14px)}
+.so .so-progress li::before {content:"";position:absolute;height:2px;top:15px;left:calc(16px - 50%);width:calc(100% - 32px);background:var(--line)}
+.so .so-progress li:first-child::before {display:none}
+.so .so-progress b {display:grid;place-items:center;position:relative;width:32px;height:32px;background:var(--base);border:2px solid var(--line);border-radius:50%}
+.so .so-progress :is(.done,[aria-current]) {color:var(--accent);font-weight:600}
+.so .so-progress :is(.done,[aria-current])::before {background:var(--accent)}
+.so .so-progress :is(.done,[aria-current]) b {color:#131922;border-color:var(--accent);background:var(--accent)}
 @media(max-width:680px){
  .so .so-box {padding:14px}
  .so .so-tools {gap:7px}

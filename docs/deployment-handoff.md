@@ -1,5 +1,9 @@
 # EQM deployment handoff
 
+## Private ship jobs · 2.8.3
+
+Back up PostgreSQL before updating all app services. Migration `0128_ship_jobs` follows `0126_ship_orders`. Verify the nullable order key and unique tracking token in manufacturing_jobs, anonymous rejection for the jobs list, invalid tracking link rejection, and the frontend bundle. Existing plans link on their next save. No new ESI scopes are needed. Preserve private jobs during recovery. Older code cannot enforce their visibility, so never run it against a database containing linked jobs.
+
 ## Order a Ship · 2.8.2
 
 Back up PostgreSQL before updating the API, frontend and workers. Startup applies `0126_ship_orders` directly after `0124_shared_inventory`. Check the two new tables, private queue authentication, rejection of invalid public links and matching frontend assets. No public link exists until an Industry account creates one. Manufacturing access enables planning. No additional ESI scopes are required. [Operator and user guide](ship-orders.md)

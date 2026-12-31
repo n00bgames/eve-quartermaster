@@ -27,4 +27,14 @@ Select a material in the table or use the **Hull, component or material** picker
 - **Apply recipe** recalculates the chain. Newly introduced inputs with manufacturing recipes expand automatically. Inputs without recipes default to Buy. Add another manual recipe for any of them as needed. Reaction and PI recipes do not expand automatically. Circular and disconnected overrides are rejected. Remove a child override before removing its last parent.
 - **Save plan** preserves the order’s choices, copies and recipe overrides. Reopening uses current stock and SDE data. **Restore SDE recipe** removes an override. The shared SDE and actual Industry blueprint records are unchanged.
 
-Operator note: the standalone migration `0126_ship_orders` follows `0124_shared_inventory`. No new ESI scope is required.
+## Ship jobs and customer access (2.8.3)
+
+**Save plan** links one job to the order. Save a pre-2.8.3 plan once to create its job. Later saves update the same job and keep its tracking link. The Manufacturing ledger records gross hull inputs rounded by copy. Open the plan for the full component chain, current stock and purchases. EQM tracks the work locally. You still install the build in EVE.
+
+**Industry → Ship jobs** lists active builds and shared history. Filter by pilot, hull or reference. Open the plan or change the order status. Starting a linked ledger job sets Building and completing it sets Ready. Mark it Delivered after handoff. Cancel or reopen orders through the queue. Closed private jobs leave the Industry list and remain in queue history subject to its 100-order limit.
+
+On a saved plan, choose **Create customer link** and **Copy customer link**. For multiple jobs in Industry, expand **Share job** or **Manage link** first. Anyone with the URL can read the pilot name, hull, quantity, reference and status for that job, without signing in. No contact information, notes, plans, pricing or other orders are included. Updates reflect builder actions and refresh every minute while visible.
+
+**Replace link** invalidates the previous URL. **Revoke link** stops future access. These controls are independent of public order intake. Closing an order or pausing intake leaves its customer link usable until revoked.
+
+The standalone migration `0128_ship_jobs` follows `0126_ship_orders`. No new ESI scope is required.

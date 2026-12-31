@@ -84,6 +84,7 @@ def manufacturing_analytics(db: Session, days: int) -> dict[str, Any]:
         select(ManufacturingJob)
         .options(selectinload(ManufacturingJob.output_type), selectinload(ManufacturingJob.items))
         .where(
+            ManufacturingJob.ship_order_id.is_(None),  # Private customer orders never enter shared analytics.
             or_(
                 ManufacturingJob.date_started >= cutoff.date(),
                 and_(ManufacturingJob.date_started.is_(None), ManufacturingJob.created_at >= cutoff),

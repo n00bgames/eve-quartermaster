@@ -10,10 +10,10 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.api.auth import get_current_user
 from app.db.session import get_db
-from app.models import EveType, ManufacturingJob, ManufacturingJobItem, User
+from app.models import EveType, ManufacturingJob, ManufacturingJobItem, ShipOrder, User
 from app.services.market import DEFAULT_HUB_KEYS, appraise_market
 from app.services import build_planner, manufacturing_pdf
-from app.services.permissions import can_view_section
+from app.services.permissions import can_view_section, quartermaster_read_only
 
 router = APIRouter(prefix="/manufacturing", tags=["manufacturing"])
 
@@ -156,6 +156,7 @@ def serialize_job(job: ManufacturingJob) -> dict[str, Any]:
         category_paid_totals[item["category"]] = category_paid_totals.get(item["category"], 0) + (item["quantity"] or 0) * (item["price_paid"] or 0)
     return {
         "id": job.id,
+        "ship_order_id": job.ship_order_id,
         "name": job.name,
         "facility": job.facility,
         "output_type_id": job.output_type_id,
@@ -192,8 +193,11 @@ def serialize_job(job: ManufacturingJob) -> dict[str, Any]:
     }
 
 
-def job_query():
-    return select(ManufacturingJob).options(
+def job_query(db, user):
+    visible = ManufacturingJob.ship_order_id.is_(None)
+    if not user.deleted_at and can_view_section(user, "industry", db) and not quartermaster_read_only(user, db):
+        visible |= ManufacturingJob.created_by_user_id == user.id
+    return select(ManufacturingJob).where(visible).options(
         selectinload(ManufacturingJob.output_type),
         selectinload(ManufacturingJob.created_by_user),
         selectinload(ManufacturingJob.items).selectinload(ManufacturingJobItem.item_type),
@@ -217,8 +221,8 @@ def manufacturing_categories(_: User = Depends(require_manufacturing)) -> dict[s
 
 
 @router.get("/jobs")
-def list_manufacturing_jobs(_: User = Depends(require_manufacturing), db: Session = Depends(get_db)) -> dict[str, Any]:
-    jobs = db.scalars(job_query().order_by(ManufacturingJob.created_at.desc(), ManufacturingJob.id.desc()).limit(100)).all()
+def list_manufacturing_jobs(user: User = Depends(require_manufacturing), db: Session = Depends(get_db)) -> dict[str, Any]:
+    jobs = db.scalars(job_query(db, user).order_by(ManufacturingJob.created_at.desc(), ManufacturingJob.id.desc()).limit(100)).all()
     return {"categories": MANUFACTURING_CATEGORIES, "jobs": [serialize_job(job) for job in jobs]}
 
 
@@ -228,8 +232,8 @@ def export_purchases(data: manufacturing_pdf.Purchases, _: User = Depends(requir
 
 
 @router.get("/jobs/pdf")
-def export_jobs(job_id: int | None = None, _: User = Depends(require_manufacturing), db: Session = Depends(get_db)):
-    query = job_query()
+def export_jobs(job_id: int | None = None, user: User = Depends(require_manufacturing), db: Session = Depends(get_db)):
+    query = job_query(db, user)
     if job_id is not None:
         query = query.where(ManufacturingJob.id == job_id)
     jobs = db.scalars(query.order_by(ManufacturingJob.created_at.desc(), ManufacturingJob.id.desc()).limit(100)).all()
@@ -307,19 +311,30 @@ def create_manufacturing_job(payload: dict[str, Any], current_user: User = Depen
     if not job.items:
         raise HTTPException(status_code=400, detail="Add at least one valid manufacturing line item.")
     db.commit()
-    job = db.scalar(job_query().where(ManufacturingJob.id == job.id))
+    job = db.scalar(job_query(db, current_user).where(ManufacturingJob.id == job.id))
     return serialize_job(job)
 
+
+
+def sync_order(db, job, status):
+    if job.ship_order_id is None:
+        return
+    order = db.scalar(select(ShipOrder).where(ShipOrder.id == job.ship_order_id,
+        ShipOrder.owner_id == job.created_by_user_id).with_for_update())
+    if not order or order.status in ("delivered", "cancelled"):
+        raise HTTPException(409, "Reopen the ship order in Industry first.")
+    order.status = {"draft": "queued", "running": "building", "completed": "ready"}[status]
+    order.revision += 1
 
 
 @router.post("/jobs/{job_id}/start")
 def start_manufacturing_job(
     job_id: int,
     payload: dict[str, Any],
-    _: User = Depends(require_manufacturing),
+    user: User = Depends(require_manufacturing),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
-    job = db.scalar(job_query().where(ManufacturingJob.id == job_id))
+    job = db.scalar(job_query(db, user).where(ManufacturingJob.id == job_id))
     if job is None:
         raise HTTPException(status_code=404, detail="Manufacturing job not found.")
     if job.status != "draft":
@@ -328,22 +343,25 @@ def start_manufacturing_job(
     time_started = parse_time(payload.get("time_started"))
     if date_started is None or time_started is None:
         raise HTTPException(status_code=400, detail="Current start date and time are required.")
+    sync_order(db, job, "running")
     job.status = "running"
     job.date_started = date_started
     job.time_started = time_started
     db.commit()
-    job = db.scalar(job_query().where(ManufacturingJob.id == job_id))
+    job = db.scalar(job_query(db, user).where(ManufacturingJob.id == job_id))
     return serialize_job(job)
 
 @router.patch("/jobs/{job_id}")
-def update_manufacturing_job(job_id: int, payload: dict[str, Any], _: User = Depends(require_manufacturing), db: Session = Depends(get_db)) -> dict[str, Any]:
-    job = db.scalar(job_query().where(ManufacturingJob.id == job_id))
+def update_manufacturing_job(job_id: int, payload: dict[str, Any], user: User = Depends(require_manufacturing), db: Session = Depends(get_db)) -> dict[str, Any]:
+    job = db.scalar(job_query(db, user).where(ManufacturingJob.id == job_id))
     if job is None:
         raise HTTPException(status_code=404, detail="Manufacturing job not found.")
+    if "status" in payload:
+        status = clean_status(payload.get("status"))
+        sync_order(db, job, status)
+        job.status = status
     if "facility" in payload:
         job.facility = clean_facility(payload.get("facility"))
-    if "status" in payload:
-        job.status = clean_status(payload.get("status"))
     if "activity_flags" in payload:
         job.activity_flags = clean_activity_flags(payload.get("activity_flags"))
     for field in ["research_runs", "me_start", "me_target", "te_start", "te_target", "copy_runs", "invention_runs", "invention_successes"]:
@@ -356,14 +374,16 @@ def update_manufacturing_job(job_id: int, payload: dict[str, Any], _: User = Dep
     if "output_sale_notes" in payload:
         job.output_sale_notes = str(payload.get("output_sale_notes") or "").strip() or None
     db.commit()
-    job = db.scalar(job_query().where(ManufacturingJob.id == job_id))
+    job = db.scalar(job_query(db, user).where(ManufacturingJob.id == job_id))
     return serialize_job(job)
 
 @router.delete("/jobs/{job_id}")
-def delete_manufacturing_job(job_id: int, _: User = Depends(require_manufacturing), db: Session = Depends(get_db)) -> dict[str, Any]:
-    job = db.get(ManufacturingJob, job_id)
+def delete_manufacturing_job(job_id: int, user: User = Depends(require_manufacturing), db: Session = Depends(get_db)) -> dict[str, Any]:
+    job = db.scalar(job_query(db, user).where(ManufacturingJob.id == job_id))
     if job is None:
         raise HTTPException(status_code=404, detail="Manufacturing job not found.")
+    if job.ship_order_id is not None:
+        raise HTTPException(409, "Cancel the linked ship order in Industry instead.")
     db.delete(job)
     db.commit()
     return {"status": "deleted", "id": job_id}

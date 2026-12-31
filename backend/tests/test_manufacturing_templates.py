@@ -12,13 +12,13 @@ from sqlalchemy.pool import StaticPool
 
 from app.api import manufacturing
 from app.db.session import get_db
-from app.models import Base, EveType, ManufacturingJob, ManufacturingJobItem, User
+from app.models import Base, ManufacturingJob, User
 
 
 @pytest.fixture
 def client():
     engine = create_engine('sqlite+pysqlite:///:memory:', connect_args={'check_same_thread': False}, poolclass=StaticPool)
-    Base.metadata.create_all(engine, tables=[User.__table__, EveType.__table__, ManufacturingJob.__table__, ManufacturingJobItem.__table__])
+    Base.metadata.create_all(engine)
     with Session(engine) as db:
         user = User(id=1, email='industry@example.test', display_name='Industrialist', role='host')
         db.add(user)

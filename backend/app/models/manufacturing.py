@@ -11,6 +11,8 @@ class ManufacturingJob(Base):
     __tablename__ = "manufacturing_jobs"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    ship_order_id: Mapped[int | None] = mapped_column(ForeignKey("ship_orders.id"), unique=True)
+    tracking_token: Mapped[str | None] = mapped_column(String(64), unique=True)
     name: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
     facility: Mapped[str | None] = mapped_column(String(255))
     output_type_id: Mapped[int | None] = mapped_column(ForeignKey("eve_types.type_id"), index=True)

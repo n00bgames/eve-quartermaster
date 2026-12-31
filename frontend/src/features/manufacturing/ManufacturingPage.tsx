@@ -212,6 +212,7 @@ function applyStatusDefaults(draft: DraftJob, status: ManufacturingJobStatus, fo
   };
 }
 function statusLabel(status?: ManufacturingJobStatus | null): string {
+  if (status === "cancelled") return "Cancelled";
   if (status === "completed") return "Completed";
   if (status === "running") return "Running";
   return "Draft";
@@ -320,21 +321,24 @@ function JobLedger({ jobs, selectedId, now, onSelect, onDuplicate, duplicateDisa
 
   return <div className="manufacturing-ledger-list">
     {jobs.map((job) => <article key={job.id} className={selectedId === job.id ? "active" : ""}>
-      <button type="button" onClick={() => onSelect(job)}>
+      <button type="button" onClick={() => {
+        if (job.ship_order_id) window.location.hash="ship-orders/"+job.ship_order_id;
+        else onSelect(job);
+      }}>
         <strong>{job.name}</strong>
         <span>{job.output_quantity.toLocaleString()} x {job.output_type_name ?? job.output_type_id ?? "output"}</span>
         <small>Added by {job.created_by_display_name ?? "Unknown user"} · {formatDateTime(job.created_at)} · {job.items.length} row{job.items.length === 1 ? "" : "s"}</small>
         <small>{(job.activity_flags?.length ? job.activity_flags : ["manufacturing"]).map((flag) => activityLabel(flag as ManufacturingActivityFlag)).join(" · ")}</small>
         {job.facility && <small>Facility: {job.facility}</small>}
         <small><span className={`manufacturing-status-badge status-${job.status}`}>{statusLabel(job.status)}</span> <span className={`manufacturing-status-badge output-${job.output_disposition}`}>{outputDispositionLabel(job.output_disposition)}</span></small>
-        <small>{jobCountdownText(job, now)}</small>
+        <small>{job.ship_order_id ? "Private ship job · Open plan" : jobCountdownText(job, now)}</small>
       </button>
       <div className="manufacturing-ledger-actions">
         <ReportDownload path={"/manufacturing/jobs/pdf?job_id=" + job.id} label="Job PDF" className="manufacturing-pdf" filename={"eqm-job-" + job.id + ".pdf"}/>
-        {(job.status === "draft" || job.status === "completed") && <button type="button" className="compact-icon-button" onClick={() => onDuplicate(job)} disabled={duplicateDisabled} aria-label="Duplicate as draft" title={`Duplicate ${job.name} as draft`}><Copy size={15} /></button>}
+        {!job.ship_order_id && (job.status === "draft" || job.status === "completed") && <button type="button" className="compact-icon-button" onClick={() => onDuplicate(job)} disabled={duplicateDisabled} aria-label="Duplicate as draft" title={`Duplicate ${job.name} as draft`}><Copy size={15} /></button>}
         {job.status === "draft" && <button type="button" className="manufacturing-start-button" onClick={() => onStart(job)} title="Start job now"><Play size={14} /> Start Job</button>}
         {job.status === "running" && <button type="button" className="compact-icon-button" onClick={() => onSetStatus(job, "completed")} title="Mark completed"><CheckCircle2 size={15} /></button>}
-        <button type="button" className="danger compact-icon-button" onClick={() => onDelete(job)} title="Delete job"><Trash2 size={15} /></button>
+        {!job.ship_order_id && <button type="button" className="danger compact-icon-button" onClick={() => onDelete(job)} title="Delete job"><Trash2 size={15} /></button>}
       </div>
     </article>)}
   </div>;

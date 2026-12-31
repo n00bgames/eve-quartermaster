@@ -1,5 +1,15 @@
 # EQM screenshot gallery
 
+## Ship jobs and customer tracking · 2.8.3
+
+Development captures using synthetic orders and discarded test links. [Guide](ship-orders.md) · [Release notes](releases/v2.8.3.md) · [Capture receipt](../static/ss/v2.8.3/capture-receipt.json)
+
+![Builder's private Industry jobs and sharing controls](../static/ss/v2.8.3/jobs.png)
+
+![Customer view of one ship order](../static/ss/v2.8.3/tracking.png)
+
+![Mobile customer progress](../static/ss/v2.8.3/tracking-mobile.png)
+
 ## Order a Ship · 2.8.2
 
 Captured during development of 2.8.2. All pilots, links, quantities and recipes are examples. [Guide](ship-orders.md) · [Release notes](releases/v2.8.2.md) · [Capture receipt](../static/ss/v2.8.2/capture-receipt.json)

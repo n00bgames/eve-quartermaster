@@ -6,7 +6,7 @@ from alembic.migration import MigrationContext
 from alembic.operations import Operations
 from sqlalchemy import create_engine, inspect
 
-from app.api import ship_orders
+from app.api import manufacturing, ship_orders
 from app.models import IndustryActivity, IndustryActivityInput, UserSectionPermission, ShipOrder
 from app.models.enums import ActivityKind
 from tests.test_industry_inventory import env, stock
@@ -18,6 +18,7 @@ BASE = "/api/ship-orders"
 def desk(stock):
     s = stock
     s.env.app.include_router(ship_orders.router, prefix="/api")
+    s.env.app.include_router(manufacturing.router, prefix="/api")
     s.c = s.env.client
     assert s.c.get(BASE).json()["token"] is None
     link = s.c.post(BASE+"/link/create")
@@ -130,6 +131,107 @@ def test_limit(desk):
     for _ in range(10):
         assert desk.c.post(BASE+"/public/request",json=desk.req).status_code == 201
     assert desk.c.post(BASE+"/public/request",json=desk.req).status_code == 429
+
+
+def test_private_job_and_link_lifecycle(desk):
+    s = desk
+    order = submit(s)
+    other = submit(s)
+    path = BASE+f"/{order}"
+    ledger = "/api/manufacturing/jobs"
+    def share(action, revision):
+        return s.c.post(path+"/tracking/"+action, json={"revision":revision})
+    def track(token):
+        return s.c.post(BASE+"/public/tracking", json={"token":token})
+    assert share("create", 1).status_code == 409
+    assert track(s.token).status_code == 404
+    plan = dict(rootME=10, rootTE=10, componentME=0, componentTE=0, modes={}, efficiencies={},
+                times={}, copies={}, selected=[], destination="", manual=[])
+    def save(revision):
+        return s.c.put(path+"/plan", json={"revision":revision, "plan":plan})
+    assert save(1).status_code == 422
+    plan["manual"] = [dict(product=638,output=1,inputs=[dict(id=34,quantity=15)])]
+    result = save(1).json()
+    job = result["job"]
+    assert job["token"] is None and result["revision"] == 2
+    assert s.c.get(ledger).json()["jobs"][0]["items"][0]["quantity"] == 27
+    assert share("create",1).status_code == 409
+    token = share("create",2).json()["job"]["token"]
+    assert token != s.token and len(token) == 43
+    assert s.c.post(BASE+"/public/catalog",json={"token":token}).status_code == 404
+    assert s.c.post(BASE+f"/{other}/tracking/create",json={"revision":1}).status_code == 409
+    plan["copies"] = {"638":[dict(runs=1,me=10,te=2),dict(runs=1,me=10,te=2)]}
+    assert save(3).json()["job"] == {"id":job["id"],"token":token}
+    jobs = s.c.get(ledger).json()["jobs"]
+    assert len(jobs) == 1 and jobs[0]["items"][0]["quantity"] == 28
+    assert jobs[0]["ship_order_id"] == order and token not in str(jobs)
+    entry = ledger+f"/{job['id']}"
+    assert s.c.delete(entry).status_code == 409
+    assert s.c.post(entry+"/start",json={"date_started":"2026-12-31","time_started":"18:20"}).status_code == 200
+    reference = s.c.get(BASE+"/jobs").json()[0]["reference"]
+    s.env.current[0] = None
+    public = track(token)
+    assert public.json() == dict(reference=reference,requester="Sample Pilot",hull="Raven",quantity=2,status="building")
+    assert "no-store" in public.headers["cache-control"]
+    assert s.c.get(BASE+"/jobs").status_code == share("revoke",5).status_code == 401
+    s.env.current[0] = s.env.users["admin"]
+    assert s.c.get(BASE+"/jobs").json() == []
+    assert s.c.get(ledger).json()["jobs"] == []
+    assert s.c.get(ledger+f"/pdf?job_id={job['id']}").status_code == 404
+    assert s.c.delete(entry).status_code == s.c.patch(entry,json={"status":"completed"}).status_code == 404
+    assert s.c.post(entry+"/start",json={}).status_code == 404
+    assert share("rotate",5).status_code == 404
+    s.env.current[0] = s.env.users["member"]
+    assert s.c.patch(entry,json={"status":"completed"}).status_code == 200
+    assert track(token).json()["status"] == "ready"
+    assert s.c.put(path+"/status",json={"revision":6,"status":"delivered"}).status_code == 200
+    assert s.c.patch(entry,json={"status":"running"}).status_code == 409
+    assert s.c.post(BASE+"/link/pause").status_code == 200
+    new = share("rotate",7).json()["job"]["token"]
+    assert track(token).status_code == 404 and track(new).json()["status"] == "delivered"
+    assert share("revoke",8).status_code == 200
+    assert track(new).status_code == 404 and s.c.get(BASE+"/jobs").json() == []
+    assert s.c.put(path+"/status",json={"revision":9,"status":"queued"}).status_code == 200
+    assert s.c.get(ledger).json()["jobs"][0]["status"] == "draft"
+    token = share("create",10).json()["job"]["token"]
+    s.db.add(UserSectionPermission(user_id=s.env.users["member"].id,section="industry",can_view=False))
+    s.db.commit()
+    assert track(token).status_code == 404
+    assert s.c.get(ledger).json()["jobs"] == []
+
+
+def test_resave_legacy_order(desk):
+    s = desk
+    order = submit(s)
+    row = s.db.get(ShipOrder, order)
+    original = dict(rootME=3,rootTE=8,componentME=4,componentTE=10,modes={},efficiencies={},times={},
+        copies={},selected=["stock"],destination="stock",
+        manual=[dict(product=638,blueprint_id=None,output=1,seconds=300,inputs=[dict(id=34,quantity=12)])])
+    row.plan, row.revision = original, 2
+    s.db.commit()
+    path = BASE+f"/{order}/plan"
+    current = s.c.get(path).json()
+    assert current["order"]["job"] is None
+    linked = s.c.put(path, json={"revision":2,"plan":current["plan"]}).json()
+    assert linked["job"]["id"] and linked["job"]["token"] is None
+    assert s.c.get(path).json()["plan"] == original
+    assert row.status == "queued" and row.position == 1
+
+
+def test_job_migration():
+    spec=spec_from_file_location("jobs",Path(__file__).parents[1]/"alembic/versions/0128_ship_jobs.py")
+    revision=module_from_spec(spec)
+    spec.loader.exec_module(revision)
+    with create_engine("sqlite://").begin() as conn:
+        conn.exec_driver_sql("CREATE TABLE ship_orders (id INTEGER PRIMARY KEY)")
+        conn.exec_driver_sql("CREATE TABLE manufacturing_jobs (id INTEGER PRIMARY KEY)")
+        conn.exec_driver_sql("INSERT INTO manufacturing_jobs VALUES (7)")
+        revision.op=Operations(MigrationContext.configure(conn))
+        revision.upgrade()
+        assert conn.exec_driver_sql("SELECT * FROM manufacturing_jobs").one() == (7,None,None)
+        assert len(inspect(conn).get_unique_constraints("manufacturing_jobs")) == 2
+        revision.downgrade()
+        assert conn.exec_driver_sql("SELECT * FROM manufacturing_jobs").one() == (7,)
 
 
 def test_migration():

@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/n00bgames/eve-quartermaster"><img alt="Project" src="https://img.shields.io/badge/project-eve--quartermaster-e8b84d?style=for-the-badge"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.8.2-4fb3c7?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.8.3-4fb3c7?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-70c894?style=for-the-badge">
 </p>
 
@@ -18,6 +18,12 @@
 </p>
 
 # EVE Quartermaster
+
+## Industry · Ship jobs and customer tracking (2.8.3)
+
+Save a plan to create a private job. Give your customer a read-only progress link for that order and revoke it whenever needed. [Guide](docs/ship-orders.md) · [Screenshots](docs/screenshots.md)
+
+![Customer progress for a synthetic order](static/ss/v2.8.3/tracking.png)
 
 ## Industry · Order a Ship (2.8.2)
 
@@ -51,7 +57,7 @@ Run a corporation or alliance Intel Report to compare 180, 90, 60 and 30 days of
 
 ![Recurring ship combinations in synthetic engagements](static/ss/v2.8.0/compositions.png)
 
-The current version is **v2.8.2**. [Release notes](docs/releases/v2.8.2.md) · [Changelog](CHANGELOG.md) · [Android APK 2.8.2 / build 69](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.8.2/EQM.apk). Order a Ship adds migration 0126 after 0124. The fitting module remains in development.
+The current version is **v2.8.3**. [Release notes](docs/releases/v2.8.3.md) · [Changelog](CHANGELOG.md) · [Android APK 2.8.3 / build 70](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.8.3/EQM.apk). Ship jobs add migration 0128 after 0126. The fitting module remains in development.
 
 ### Ships
 

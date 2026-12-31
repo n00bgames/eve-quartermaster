@@ -47,6 +47,7 @@ await page.route("**/*",async route=>{
   if(p.startsWith("/api/appearance/"))return ok({preferences:{}});
   if(p==="/api/structure-timers/alerts")return ok({rows:[]});
   if(p==="/api/notifications")return ok({items:[],unread_count:0});
+  if(p==="/api/quartermaster/missing-blueprints")return ok({total_missing:0,owned_bpos:0,categories:[]});
   if(p==="/api/quartermaster/blueprints")return ok([{id:31,blueprint_type_id:7002,is_copy:true,
     runs_remaining:12,owner_name:"Orion Foundry",blueprint_type_name:"Fleet Armor Plate Blueprint",
     material_efficiency:8,time_efficiency:14}]);
@@ -109,13 +110,64 @@ try{
   await page.getByText("Plan saved for this order.").waitFor();
   await capture("chain");
   await click("Queue");
-  await click("Plan build");
+  await click("Open job");
   await page.getByText("1 manual",{exact:false}).waitFor();
   await page.getByLabel("Hull, component or material").selectOption("7001");
   assert.equal(await page.getByLabel("BPC 2 runs").inputValue(),"18");
   await click("Multibuy");
   assert.match(await page.getByLabel("EVE multibuy").inputValue(),/Tritanium/);
+  await click("Open Industry");
+  await page.getByText("Private job",{exact:true}).waitFor();
+  await page.getByLabel("Raven job status").selectOption("building");
+  await click("Create customer link");
+  const address=()=>page.getByLabel("Customer job link").inputValue();
+  const original=await address();
+  assert(original.startsWith(base+"/#ship-job/"));
+  assert.notEqual(original.split("/").pop(),token);
+  const tempest=(await send(prefix)).json.orders.find(o=>o.hull==="Tempest");
+  const second=await send(prefix+"/"+tempest.id+"/plan","PUT",{revision:tempest.revision,plan:{
+    rootME:8,rootTE:10,componentME:0,componentTE:0,modes:{},efficiencies:{},times:{},copies:{},
+    selected:[],destination:"",manual:[{product:tempest.product_id,output:1,inputs:[{id:34,quantity:2000}]}]
+  }});
+  assert.equal(second.status,200);
+  await click("Refresh");
+  await click("Manage link");
+  await page.getByText("1 × Tempest").first().waitFor();
+  await capture("jobs",".so-jobs");
+  await page.getByRole("link",{name:"Open plan",exact:true}).first().click();
+  await click("Save plan");
+  await page.getByText("Plan saved for this order.").waitFor();
+  assert.equal(await address(),original);
+  assert.equal((await send(prefix+"/jobs")).json.length,2);
+  await click("Open Industry");
+  await click("Manage link");
+  page.once("dialog",dialog=>dialog.accept());
+  await click("Replace link");
+  await page.waitForFunction(old=>document.querySelector('[aria-label="Customer job link"]')?.value!==old,original);
+  const current=await address();
+  assert.equal((await send(prefix+"/public/tracking","POST",{token:original.split("/").pop()})).status,404);
+  await page.goto(current);
+  await page.reload();
+  await page.getByText("For Quill Vale").waitFor();
+  await page.getByRole("heading",{name:"Building",exact:true}).waitFor();
+  assert.doesNotMatch(await page.locator("body").innerText(),/Tritanium|staging|EVE mail|Vega Marsh|Rin Alder/);
+  await capture("tracking",".so-tracker");
+  await page.setViewportSize({width:390,height:850});
+  assert(await page.locator(".so-tracker").evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+  await capture("tracking-mobile",".so-tracker");
+  const [order]=(await send(prefix+"/jobs")).json;
+  await send(prefix+"/"+order.id+"/status","PUT",{status:"ready",revision:order.revision});
+  await click("Refresh");
+  await page.getByRole("heading",{name:"Ready",exact:true}).waitFor();
+  await page.goto(base+"/#industry");
+  await page.reload();
+  await click("Manage link");
+  page.once("dialog",dialog=>dialog.accept());
+  await click("Revoke link");
+  await page.getByText("Private job",{exact:true}).waitFor();
+  await page.goto(current);
+  await page.getByRole("alert").filter({hasText:"This job is unavailable"}).waitFor();
   assert.deepEqual(errors,[]);
-  console.log("Public request, queue, SDE lookup, custom recipes, BPCs, save/reopen and multibuy passed");
+  console.log("Ship order, recipes, BPCs, save/reopen, multibuy, job link, replacement, status and revocation passed");
 }catch(e){console.error(errors,(await page.locator("body").innerText()).slice(-1450));throw e;}
 finally{bridge.stdin.end();await browser.close();}

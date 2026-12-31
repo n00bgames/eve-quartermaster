@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session, defer
 
 from app.api.auth import get_current_user
 from app.db.session import get_db
-from app.models import EveGroup, EveType, ShipDesk, ShipOrder, User
+from app.models import EveGroup, EveType, ManufacturingJob, ManufacturingJobItem, ShipDesk, ShipOrder, User
 from app.services import build_planner
 from app.services.permissions import can_view_section, quartermaster_read_only
 from app.services.ship_hulls import CAPSULE_GROUP
@@ -25,6 +25,8 @@ Id = Annotated[int, Field(strict=True, gt=0, le=2147483647)]
 ME = Annotated[int, Field(strict=True, ge=0, le=10)]
 TE = Annotated[int, Field(strict=True, ge=0, le=20)]
 ACTIVE = ("queued", "building", "ready")
+JOB_STATUS = {"queued": "draft", "building": "running", "ready": "completed",
+              "delivered": "completed", "cancelled": "cancelled"}
 
 
 class Payload(BaseModel, extra="forbid"):
@@ -114,25 +116,65 @@ def submit(data: RequestShip, db: Session = Depends(get_db)):
     return {"reference": reference}
 
 
+def job_info(job):
+    if job:
+        return {"id": job.id, "token": job.tracking_token}
+
+
+def order_info(row, job):
+    values = {key: getattr(row, key) for key in ("id", "reference", "product_id", "hull", "quantity",
+              "requester", "contact", "notes", "status", "revision")}
+    values["created"] = row.created if row.created.tzinfo else row.created.replace(tzinfo=timezone.utc)
+    return {**values, "job": job_info(job)}
+
+
 def overview(db, user):
     desk = db.get(ShipDesk, user.id)
     orders = []
+    can_plan = can_view_section(user, "manufacturing", db)
     if desk:
         query = select(ShipOrder).where(ShipOrder.owner_id == user.id).options(defer(ShipOrder.plan))
         rows = db.scalars(query.where(ShipOrder.status.in_(ACTIVE)).order_by(ShipOrder.position, ShipOrder.id)).all()
         rows += db.scalars(query.where(ShipOrder.status.notin_(ACTIVE)).order_by(ShipOrder.id.desc()).limit(100)).all()
-        for row in rows:
-            values = {key: getattr(row, key) for key in ("id", "reference", "product_id", "hull", "quantity",
-                      "requester", "contact", "notes", "status", "revision")}
-            values["created"] = row.created if row.created.tzinfo else row.created.replace(tzinfo=timezone.utc)
-            orders.append(values)
+        jobs = {job.ship_order_id: job for job in db.scalars(select(ManufacturingJob).where(
+            ManufacturingJob.ship_order_id.in_([row.id for row in rows]),
+            ManufacturingJob.created_by_user_id == user.id))} if can_plan else {}
+        orders = [order_info(row, jobs.get(row.id)) for row in rows]
     return {"token": desk.token if desk else None, "paused": bool(desk and desk.paused), "orders": orders,
-            "can_plan": can_view_section(user, "manufacturing", db)}
+            "can_plan": can_plan}
 
 
 @router.get("")
 def queue(user=Depends(owner), db: Session = Depends(get_db)):
     return overview(db, user)
+
+
+@router.get("/jobs")
+def industry_jobs(user=Depends(planner), db: Session = Depends(get_db)):
+    # Include older closed jobs with active links so access can always be revoked.
+    query = (select(ShipOrder, ManufacturingJob).join(ManufacturingJob, ManufacturingJob.ship_order_id == ShipOrder.id)
+             .options(defer(ShipOrder.plan)).where(ShipOrder.owner_id == user.id,
+                 ManufacturingJob.created_by_user_id == user.id,
+                 ShipOrder.status.in_(ACTIVE) | ManufacturingJob.tracking_token.is_not(None))
+             .order_by(ShipOrder.status.in_(ACTIVE).desc(), ShipOrder.position, ShipOrder.id))
+    return [order_info(row, job) for row, job in db.execute(query)]
+
+
+def linked_job(db, row):
+    return db.scalar(select(ManufacturingJob).where(ManufacturingJob.ship_order_id == row.id,
+                     ManufacturingJob.created_by_user_id == row.owner_id))
+
+
+@router.post("/public/tracking")
+def track(data: Link, db: Session = Depends(get_db)):
+    row = db.scalar(select(ShipOrder).join(ManufacturingJob, ManufacturingJob.ship_order_id == ShipOrder.id)
+                    .where(ManufacturingJob.tracking_token == data.token,
+                           ManufacturingJob.created_by_user_id == ShipOrder.owner_id)
+                    .options(defer(ShipOrder.plan)))
+    user = db.get(User, row.owner_id) if row else None
+    if not permitted(user, db) or not can_view_section(user, "manufacturing", db):
+        raise HTTPException(404, "This job link is unavailable.")
+    return {key: getattr(row, key) for key in ("reference", "requester", "hull", "quantity", "status")}
 
 
 @router.post("/link/{action}")
@@ -179,6 +221,26 @@ def order_for(db, user, order_id, revision=None):
     return row
 
 
+class Sharing(Payload):
+    revision: Id
+
+
+@router.post("/{order_id}/tracking/{action}")
+def sharing(order_id: int, action: Literal["create", "rotate", "revoke"], data: Sharing,
+            user=Depends(planner), db: Session = Depends(get_db)):
+    row = order_for(db, user, order_id, data.revision)
+    job = linked_job(db, row)
+    if not job:
+        raise HTTPException(409, "Save the plan before sharing this job.")
+    if action == "revoke":
+        job.tracking_token = None
+    elif action == "rotate" or not job.tracking_token:
+        job.tracking_token = secrets.token_urlsafe(32)
+    row.revision += 1
+    db.commit()
+    return order_info(row, job)
+
+
 class Status(Payload):
     status: Literal["queued", "building", "ready", "delivered", "cancelled"]
     revision: Id
@@ -193,6 +255,9 @@ def status(order_id: int, data: Status, user=Depends(owner), db: Session = Depen
             raise HTTPException(409, "The active queue is full.")
         row.position = tail(db, user.id)
     row.status = data.status
+    job = linked_job(db, row)
+    if job:
+        job.status = JOB_STATUS[row.status]
     row.revision += 1
     db.commit()
     return overview(db, user)
@@ -319,7 +384,8 @@ def snapshot(db, user, row, recipes):
 def load_plan(order_id: int, user=Depends(planner), db: Session = Depends(get_db)):
     row = order_for(db, user, order_id)
     plan = Plan.model_validate(row.plan) if row.plan else None
-    return {"revision": row.revision, "plan": plan, "data": snapshot(db, user, row, plan.manual if plan else [])}
+    return {"revision": row.revision, "order": order_info(row, linked_job(db, row)),
+            "plan": plan, "data": snapshot(db, user, row, plan.manual if plan else [])}
 
 
 @router.post("/{order_id}/chain")
@@ -328,13 +394,44 @@ def preview_chain(order_id: int, data: Recipes, user=Depends(planner), db: Sessi
     return snapshot(db, user, row, data.manual)
 
 
+def save_job(db, row, plan, items):
+    by_id = {item["id"]: item for item in items}
+    recipe = by_id[row.product_id]["recipe"]
+    if not recipe:
+        raise HTTPException(422, "Enter a hull recipe before saving a manufacturing job.")
+    job = linked_job(db, row)
+    if not job:
+        job = ManufacturingJob(ship_order_id=row.id, created_by_user_id=row.owner_id,
+            output_type_id=row.product_id, output_quantity=row.quantity, status=JOB_STATUS[row.status],
+            name=f"{row.reference} · {row.hull}"[:255])
+        db.add(job)
+    # The ledger records gross hull inputs. The linked plan handles sub-builds and stock.
+    remaining = (row.quantity + recipe["output"] - 1) // recipe["output"]
+    copies = plan.copies.get(row.product_id, [])
+    lots = []
+    for copy in copies:
+        take = min(remaining, copy.runs)
+        lots.append((take, copy.me))
+        remaining -= take
+        if not remaining:
+            break
+    if remaining:
+        lots.append((remaining, 0 if copies else plan.rootME))
+    job.items = [ManufacturingJobItem(category="component" if by_id[line["id"]]["recipe"] else "item",
+        item_type_id=line["id"], item_name=by_id[line["id"]]["name"],
+        quantity=sum(max(runs, (line["quantity"] * runs * (100 - me) + 99) // 100) for runs, me in lots))
+        for line in recipe["inputs"]]
+    return job
+
+
 @router.put("/{order_id}/plan")
 def save_plan(order_id: int, data: Save, user=Depends(planner), db: Session = Depends(get_db)):
     row = order_for(db, user, order_id, data.revision)
     if sum(map(len, data.plan.copies.values())) > 500 or len(set(data.plan.selected)) != len(data.plan.selected):
         raise HTTPException(422, "Use distinct stock sources and at most 500 copies.")
-    chain(db, row.product_id, data.plan.manual)
+    _, items = chain(db, row.product_id, data.plan.manual)
+    job = save_job(db, row, data.plan, items)
     row.plan = data.plan.model_dump(mode="json")
     row.revision += 1
     db.commit()
-    return {"revision": row.revision}
+    return {"revision": row.revision, "job": job_info(job)}

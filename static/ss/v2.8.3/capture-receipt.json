@@ -1,0 +1,33 @@
+{
+  "application_version": "2.8.2",
+  "status": "Ship jobs development captures for release 2.8.3.",
+  "captured_at": "2026-12-31T06:51:42.5098136Z",
+  "source_commit": "2429185476a34d48d0bac72b49ab5c78e6f16c22",
+  "working_tree": "Ship jobs working tree on 2.8.2 before release.",
+  "method": "Production Vite bundle in headless Edge. frontend/tests/shipOrders.browser.test.mjs captures private jobs and the customer tracker at 1512x1810 and a phone tracker at 390x850.",
+  "provenance": "Real order endpoints connected to backend/tests/ship_orders_preview.py in isolated Docker via stdin and TestClient. Synthetic SQLite data and local fixture login, blueprint list, ships, materials, recipe values and order requests. The link is a discarded test capability on eqm.test.",
+  "limitations": "Simulated viewport, identity and non-order responses. No external service, production database, live ESI or real coalition accounts. Prices and in-game quantities are not represented.",
+  "files": [
+    {
+      "filename": "jobs.png",
+      "bytes": 60312,
+      "width": 1184,
+      "height": 463,
+      "sha256": "1b82fb03f95742f0ccc6d84203fe51d0055b751190ef1728d01c01d47f465020"
+    },
+    {
+      "filename": "tracking-mobile.png",
+      "bytes": 28428,
+      "width": 362,
+      "height": 486,
+      "sha256": "c446af12dd42c3d811a9702cb1db9af8e198397a577f7d8ed8686a6f7657799a"
+    },
+    {
+      "filename": "tracking.png",
+      "bytes": 31557,
+      "width": 640,
+      "height": 490,
+      "sha256": "2192b4e10e60d5af1213f80385ebea59ce197f259a03e16cd666277daace1434"
+    }
+  ]
+}
