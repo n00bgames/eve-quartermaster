@@ -1,5 +1,9 @@
 # EQM deployment handoff
 
+## Yearly Wrap images · 2.8.12
+
+Keep schema 0136_ship_purchases. PNG export runs in the browser and uses the existing private report. Verify that pilot names default to hidden and that only selected stats appear in downloads. Clipboard support depends on the browser and a secure context.
+
 ## Yearly Wrap · 2.8.11
 
 Keep schema 0136_ship_purchases. Deploy the API and frontend together. Verify anonymous denial on /api/analytics/yearly-wrap, owner-only results, the UTC year boundary and the monthly totals. The report reads existing records and requires no new ESI scopes.

@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, RefreshCw } from "lucide-react";
+import { WrapShare } from "./WrapShare";
 import "./yearlyWrap.css";
 
 type Cell = { value: number | string; unit: string };
 type Side = "kills" | "losses";
 type Mode = "Killmail value" | "Destroyed only" | "Ships";
 type Highlight = { id: number; name: string; value: number; day: string };
-type Sheet = {
+export type Sheet = {
   id: number | null;
   name: string;
   sections: Record<string, Record<string, Cell>>;
@@ -128,7 +129,7 @@ export function YearlyWrap({ api }: { api: Api }) {
   const current = new Date().getUTCFullYear();
   const [year, setYear] = useState(current - 1);
   const [pilot, setPilot] = useState<number | null>(null);
-  const [view, setView] = useState<"Overview" | "All stats" | "Pilots">("Overview");
+  const [view, setView] = useState<"Overview" | "All stats" | "Pilots" | "Share image">("Overview");
   const [report, setReport] = useState<Report>();
   const [error, setError] = useState(false);
   const [reload, setReload] = useState(0);
@@ -146,7 +147,7 @@ export function YearlyWrap({ api }: { api: Api }) {
   }, [year, reload]);
   const data = report?.year === year ? report : undefined;
   const sheet = data?.pilots.find(p => p.id === pilot) ?? data?.account;
-  const select = (id: number | null) => { setPilot(id); setView("Overview"); };
+  const select = (id: number | null) => { setPilot(id); if (view !== "Share image") setView("Overview"); };
   const summary = metrics.filter(([group, label]) => sheet?.sections[group]?.[label]);
   return <div className="yw">
     <div className="yw-flex yw-head">
@@ -167,11 +168,12 @@ export function YearlyWrap({ api }: { api: Api }) {
     {error ? <p role="alert">Couldn’t load the wrap. <button type="button" onClick={() => setReload(n => n+1)}>Retry</button></p>
       : !data || !sheet ? <p role="status">Reading {year} history…</p> : <>
         <div className="yw-flex">
-          <Controls choices={["Overview", "All stats", "Pilots"]} selected={view} choose={setView} />
+          <Controls choices={["Overview", "All stats", "Pilots", "Share image"]} selected={view} choose={setView} />
           <span className="yw-caption">Calculated {data.generated_at.slice(0,16).replace("T", " ")} UTC</span>
         </div>
         {view === "Pilots" ? <PilotTable report={data} select={select} />
           : !Object.keys(sheet.sections).length ? <p>No records available for {sheet.name} in {year}.</p>
+          : view === "Share image" ? <WrapShare key={year + ":" + sheet.id} sheet={sheet} year={year} generated={data.generated_at} />
           : view === "Overview" ? <>
             {data.sources.includes("Killboard") && <Battle key={year + ":" + sheet.id} sheet={sheet} />}
             {!!summary.length && <div className="yw-summary">{summary.map(([group, label, title]) => {

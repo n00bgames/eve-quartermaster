@@ -1,5 +1,15 @@
 # EQM screenshot gallery
 
+## Yearly Wrap · Share image (2.8.12)
+
+Synthetic account and pilots. [Release notes](releases/v2.8.12.md) · [Capture receipt](../static/ss/v2.8.12/capture-receipt.json)
+
+![Choosing combat stats and previewing a Discord image](../static/ss/v2.8.12/wrap-editor.png)
+
+![Downloaded PNG with mining and industry stats added](../static/ss/v2.8.12/wrap-discord.png)
+
+![Mobile preview with a fictional pilot name explicitly enabled](../static/ss/v2.8.12/wrap-editor-mobile.png)
+
 ## Yearly Wrap · 2.8.11
 
 Synthetic pilots, killmails and activity. [Release notes](releases/v2.8.11.md) · [Capture receipt](../static/ss/v2.8.11/capture-receipt.json)

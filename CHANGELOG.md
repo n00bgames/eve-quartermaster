@@ -4,6 +4,10 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.8.12] - 2027-01-01
+
+- Choose stats in **Analytics → Yearly Wrap → Share image** and preview up to 12 per page. Download a PNG or copy the image in supported browsers. Pilot names are hidden by default. Images are generated locally.
+
 ## [2.8.11] - 2027-01-01
 
 - Open **Analytics → Yearly Wrap** to explore a UTC year across your own pilots or select one character. The default is the last completed year.

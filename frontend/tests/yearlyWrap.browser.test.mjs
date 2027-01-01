@@ -1,7 +1,7 @@
 // Run after npm run build. Optional WRAP_CAPTURE saves synthetic UI previews.
 import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
-import {mkdir} from "node:fs/promises";
+import {mkdir,readFile} from "node:fs/promises";
 import {createRequire} from "node:module";
 import path from "node:path";
 const {chromium}=createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE||"playwright");
@@ -13,7 +13,13 @@ const page=await browser.newPage({viewport:{width:1512,height:1350}});
 page.setDefaultTimeout(7000);
 const errors=[];
 page.on("pageerror",e=>errors.push(e.stack));
-const base="http://eqm.test";
+const base="https://eqm.test";
+// Keep the real system clipboard untouched, even during local test runs.
+await page.addInitScript(()=>{
+  Object.defineProperty(navigator,"clipboard",{value:{
+    write:async ([item])=>{window.lastImage=await item.getType("image/png");}
+  }});
+});
 let fail=false, calls=0;
 await page.route("**/*",async route=>{
   const u=new URL(route.request().url()), p=u.pathname;
@@ -63,6 +69,53 @@ try {
   await header.click();
   await wrap.getByText("ISK efficiency").waitFor();
   await capture("yearly-account");
+  await click("Share image");
+  const canvas=wrap.locator("canvas");
+  const preview=()=>canvas.getAttribute("aria-label");
+  const check=label=>wrap.getByRole("checkbox",{name:label,exact:true});
+  const save=async name=>{
+    const [file]=await Promise.all([page.waitForEvent("download"),click("Download PNG")]);
+    assert.equal(file.suggestedFilename(),`EQM-Yearly-Wrap-${report.year}.png`);
+    const bytes=await readFile(await file.path());
+    assert.equal(bytes.readUInt32BE(16),1200);
+    const shown=await canvas.evaluate(el=>el.toDataURL().split(",")[1]);
+    assert(bytes.equals(Buffer.from(shown,"base64")),"Download differs from the preview");
+    if(process.env.WRAP_CAPTURE&&name)await file.saveAs(path.join(process.env.WRAP_CAPTURE,name+".png"));
+    return bytes;
+  };
+  assert.match(await preview(),/Account.*Ship kills Ships 122.*Ship losses Ships 29/);
+  assert.doesNotMatch(await preview(),/Cobalt|Wallet|Mining/);
+  await capture("wrap-editor");
+  await check("Mining · Recovered").check();
+  await check("Industry · Jobs started").check();
+  assert.match(await preview(),/Mining Recovered 750K m³.*Industry Jobs started 3/);
+  await save("wrap-discord");
+  await click("Copy image");
+  await wrap.getByText(/Image copied/).waitFor();
+  assert.equal(await page.evaluate(()=>window.lastImage.type),"image/png");
+  await click("Clear");
+  assert.equal(await canvas.count(),0);
+  assert(await wrap.getByRole("button",{name:"Download PNG"}).isDisabled());
+  const search=wrap.getByLabel("Find a stat");
+  await search.fill("Net flow");
+  await check("Wallet · Net flow").check();
+  await search.fill("");
+  assert.match(await preview(),/Wallet Net flow 5.94B ISK/);
+  assert.doesNotMatch(await preview(),/kills|losses|Ship combat/);
+  const wallet=await save();
+  await check("Mining · Recovered").check();
+  assert.match(await preview(),/Mining Recovered/);
+  await check("Mining · Recovered").uncheck();
+  assert(wallet.equals(await save()),"Unchecked mining stat changed wallet-only image");
+  await click("Reset");
+  const unchecked=wrap.locator(".yws-list input:not(:checked)");
+  for(let i=0;i<7;i++)await unchecked.first().check();
+  await click("Previous");
+  await click("Next");
+  assert(await wrap.getByRole("button",{name:"Next"}).isDisabled());
+  await click("Reset");
+  assert.equal(calls,1);
+  await click("Overview");
   const normal=await wrap.locator(".yw-score").innerText();
   await click("Destroyed only");
   assert.notEqual(await wrap.locator(".yw-score").innerText(),normal);
@@ -82,6 +135,22 @@ try {
   // Leave room for the app's sticky navigation above a full-panel capture.
   await page.setViewportSize({width:390,height:1580});
   await capture("yearly-pilot-mobile");
+  await click("Share image");
+  const name=check("Include pilot name");
+  assert.doesNotMatch(await preview(),/Cobalt/);
+  const anonymous=await save();
+  await name.check();
+  assert.match(await preview(),/Cobalt Finch/);
+  assert(!anonymous.equals(await save()));
+  await name.uncheck();
+  assert(anonymous.equals(await save()),"Name toggle did not restore the anonymous image");
+  await name.check();
+  await capture("wrap-editor-mobile");
+  await wrap.getByLabel("Wrap pilot").selectOption("1001");
+  assert(!await name.isChecked());
+  assert.doesNotMatch(await preview(),/Cobalt|Aster/);
+  await wrap.getByLabel("Wrap pilot").selectOption("1002");
+  await click("Overview");
   const year=wrap.getByLabel("EVE year");
   await year.selectOption(String(report.year-1));
   await wrap.getByText(/No records available for Cobalt/).waitFor();

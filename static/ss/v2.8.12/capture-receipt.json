@@ -1,0 +1,33 @@
+{
+  "application_version": "2.8.11",
+  "status": "Unreleased preview for 2.8.12.",
+  "captured_at": "2027-01-01T13:46:26.2550385Z",
+  "source_commit": "6e2c1911f29fbf7d9d9514e06669f26a2e7c49aa",
+  "working_tree": "Local Yearly Wrap share image changes on 2.8.11 before release.",
+  "method": "Production Vite bundle in headless Edge using frontend/tests/yearlyWrap.browser.test.mjs. wrap-discord.png is the actual downloaded canvas PNG after selecting mining and industry. Desktop at 1512x1350. Mobile checked at 390x850 and captured at 390x1580 to clear sticky navigation.",
+  "provenance": "The Yearly Wrap endpoint ran with FastAPI TestClient and SQLite fixtures in backend/tests/test_yearly_wrap.py inside an isolated Docker container. The browser used that response for the completed year with synthetic login and unrelated modules stubbed.",
+  "limitations": "Synthetic characters, totals and killmails. Simulated viewports. Clipboard writes simulated. No external services, live accounts or production records.",
+  "files": [
+    {
+      "filename": "wrap-editor.png",
+      "bytes": 182651,
+      "width": 1116,
+      "height": 780,
+      "sha256": "f6dd89e5d4e548db01106e17c4adf5e784e9a6d1ea9b5dfde07264abca71d4f6"
+    },
+    {
+      "filename": "wrap-discord.png",
+      "bytes": 503005,
+      "width": 1200,
+      "height": 1016,
+      "sha256": "cf737f4830caeeea6ad8612bc9ca48e9188026da9759b440277cc588364985b1"
+    },
+    {
+      "filename": "wrap-editor-mobile.png",
+      "bytes": 91026,
+      "width": 318,
+      "height": 1030,
+      "sha256": "7f50e3ec81d6db599cf28f0e863bf31f472fc4a5c5bf5f12cd2bd45a48a0576c"
+    }
+  ]
+}
