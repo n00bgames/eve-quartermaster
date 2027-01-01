@@ -1,0 +1,33 @@
+{
+  "application_version": "2.8.10",
+  "status": "Unreleased preview for 2.8.11.",
+  "captured_at": "2027-01-01T13:09:02.8522518Z",
+  "source_commit": "dc3f509ac8f5c10512865ae5edc5c903854b2114",
+  "working_tree": "Local Yearly Wrap implementation on 2.8.10 before release.",
+  "method": "Production Vite bundle in headless Edge using frontend/tests/yearlyWrap.browser.test.mjs. Desktop at 1512x1350. Mobile checked at 390x850 and captured at 390x1580 to clear sticky navigation.",
+  "provenance": "The Yearly Wrap endpoint ran with FastAPI TestClient and SQLite fixtures in backend/tests/test_yearly_wrap.py inside an isolated Docker container. The browser used that response for the completed year with synthetic login and unrelated modules stubbed.",
+  "limitations": "Synthetic characters, totals and killmails. Simulated viewports. No external services, live accounts or production records.",
+  "files": [
+    {
+      "filename": "yearly-account.png",
+      "bytes": 82318,
+      "width": 1116,
+      "height": 802,
+      "sha256": "91c328eaaa8a1593d0b1afee48fb89ce99fefa5ba38edef43d50d96c56a8a73d"
+    },
+    {
+      "filename": "yearly-pilots.png",
+      "bytes": 55538,
+      "width": 1116,
+      "height": 466,
+      "sha256": "2655bc80cb7133b50e26724b209503b04495910c27be9a351970e257b69403fe"
+    },
+    {
+      "filename": "yearly-pilot-mobile.png",
+      "bytes": 76419,
+      "width": 318,
+      "height": 1105,
+      "sha256": "b94b30a7ba8abb9ef89e53b001910abb60500b9691102c84df42134137ce16de"
+    }
+  ]
+}

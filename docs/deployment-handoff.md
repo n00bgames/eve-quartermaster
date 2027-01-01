@@ -1,5 +1,9 @@
 # EQM deployment handoff
 
+## Yearly Wrap · 2.8.11
+
+Keep schema 0136_ship_purchases. Deploy the API and frontend together. Verify anonymous denial on /api/analytics/yearly-wrap, owner-only results, the UTC year boundary and the monthly totals. The report reads existing records and requires no new ESI scopes.
+
 ## Quote revisions · 2.8.10
 
 Keep the schema at 0136_ship_purchases. Update the frontend and backend together. When a quote changes, the backend matches purchase records to the revised lines in the same transaction. Preserve estimates and receipts together during recovery. Verify a revised estimate with a synthetic receipt and overlapping hangar stock.

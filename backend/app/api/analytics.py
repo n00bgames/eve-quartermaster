@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from fastapi.responses import StreamingResponse
 from sqlalchemy import and_, delete, func, or_, select
 from sqlalchemy.orm import Session, selectinload
@@ -31,6 +31,7 @@ from app.services.metric_registry import METRIC_CATALOG
 from app.services.permissions import ROLE_RANK, can_view_section, role_rank
 from app.services.research_projects import RESEARCH_ACTIVITY_NAMES
 from app.services.analytics_period import reporting_cutoff
+from app.services.yearly_wrap import yearly_wrap
 
 router = APIRouter(prefix="/analytics", tags=["analytics"])
 
@@ -56,6 +57,17 @@ def retention_settings_payload(db: Session, current_user: User) -> dict[str, Any
 def require_analytics(current_user: User, db: Session) -> None:
     if not can_view_section(current_user, "analytics", db):
         raise HTTPException(status_code=403, detail="analytics section access is required")
+
+
+@router.get("/yearly-wrap")
+def annual_report(response: Response, year: int = Query(..., ge=2003),
+                  current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    require_analytics(current_user, db)
+    now = datetime.now(timezone.utc)
+    if year > now.year:
+        raise HTTPException(422, "Choose a current or past EVE year.")
+    response.headers["Cache-Control"] = "private, no-store"
+    return yearly_wrap(db, current_user, year, now)
 
 
 def as_float(value: Any) -> float:

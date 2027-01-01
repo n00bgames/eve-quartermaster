@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/n00bgames/eve-quartermaster"><img alt="Project" src="https://img.shields.io/badge/project-eve--quartermaster-e8b84d?style=for-the-badge"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.8.10-4fb3c7?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.8.11-4fb3c7?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-70c894?style=for-the-badge">
 </p>
 
@@ -18,6 +18,14 @@
 </p>
 
 # EVE Quartermaster
+
+## Analytics · Yearly Wrap (2.8.11)
+
+Open **Analytics → Yearly Wrap** to compare ship kills and losses by UTC year for your own account or one pilot. Switch between full killmail value, destroyed ISK and ship counts. Select a month for exact figures or open **All stats** for wallet activity, training, industry and more.
+
+![Yearly Wrap with synthetic account data](static/ss/v2.8.11/yearly-account.png)
+
+[Pilot comparison and mobile preview](docs/screenshots.md) · [Release notes](docs/releases/v2.8.11.md)
 
 ## Industry · Revise a quote after purchases (2.8.10)
 
@@ -109,7 +117,7 @@ Run a corporation or alliance Intel Report to compare 180, 90, 60 and 30 days of
 
 ![Recurring ship combinations in synthetic engagements](static/ss/v2.8.0/compositions.png)
 
-The current version is **v2.8.10**. [Release notes](docs/releases/v2.8.10.md) · [Changelog](CHANGELOG.md) · [Android APK 2.8.10 / build 77](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.8.10/EQM.apk). Quote revisions use the existing 0136 schema. The fitting module remains in development.
+The current version is **v2.8.11**. [Release notes](docs/releases/v2.8.11.md) · [Changelog](CHANGELOG.md) · [Android APK 2.8.11 / build 78](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.8.11/EQM.apk). Yearly Wrap uses the existing 0136 schema. The fitting module remains in development.
 
 ### Ships
 

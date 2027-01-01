@@ -4,6 +4,12 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.8.11] - 2027-01-01
+
+- Open **Analytics → Yearly Wrap** to explore a UTC year across your own pilots or select one character. The default is the last completed year.
+- Compare ship counts, full killmail values and destroyed ISK by month. Shared kills count once per account. Capsules and other non-ships appear separately.
+- Review wallet flow, skill and asset changes, mining, production, travel and more from retained EQM history. Access and opt-outs apply. No database migration or new ESI scope is required.
+
 ## [2.8.10] - 2026-12-31
 
 - Use **Update customer estimate** after recording purchases. The existing customer link compares actual costs with the revised quote. **Save draft** keeps edits private, and hidden estimates stay hidden.

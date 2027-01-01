@@ -1,5 +1,15 @@
 # EQM screenshot gallery
 
+## Yearly Wrap · 2.8.11
+
+Synthetic pilots, killmails and activity. [Release notes](releases/v2.8.11.md) · [Capture receipt](../static/ss/v2.8.11/capture-receipt.json)
+
+![Account overview with monthly kills and losses](../static/ss/v2.8.11/yearly-account.png)
+
+![Individual pilots with shared kills counted once for the account](../static/ss/v2.8.11/yearly-pilots.png)
+
+![A single pilot’s year on mobile](../static/ss/v2.8.11/yearly-pilot-mobile.png)
+
 ## Revising a ship estimate · 2.8.10
 
 Synthetic ship order, market prices and wallet receipt. [Guide](ship-orders.md) · [Release notes](releases/v2.8.10.md) · [Capture receipt](../static/ss/v2.8.10/capture-receipt.json)
