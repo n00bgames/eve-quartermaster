@@ -11,14 +11,16 @@ def test_worker_waits_for_upgrade_before_accepting_jobs():
     with engine.begin() as conn:
         conn.execute(text("CREATE TABLE alembic_version (version_num VARCHAR(32) PRIMARY KEY)"))
         conn.execute(text("INSERT INTO alembic_version VALUES ('0110_structure_timers')"))
+    heads = required_heads()
+    assert len(heads) == 1
+    target, = heads
     sleeps = []
     def migrate(seconds):
         sleeps.append(seconds)
         with engine.begin() as conn:
-            conn.execute(text("UPDATE alembic_version SET version_num='0111_local_universe'"))
-    wait_for_schema(engine, required_heads(), clock=lambda: 0, sleep=migrate)
+            conn.execute(text("UPDATE alembic_version SET version_num=:head"), {"head": target})
+    wait_for_schema(engine, heads, timeout=4, clock=lambda: sum(sleeps), sleep=migrate)
     assert sleeps == [2]
-    assert required_heads() == {"0111_local_universe"}
     engine.dispose()
 
 
