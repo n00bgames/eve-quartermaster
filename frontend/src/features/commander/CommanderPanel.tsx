@@ -1,5 +1,6 @@
 import {useEffect, useMemo, useRef, useState} from 'react';
-import {Activity, Archive, Database, ChartNoAxesCombined, FolderOpen, Settings2} from 'lucide-react';
+import {FleetDashboard} from './FleetDashboard';
+import {LayoutDashboard, Activity, Archive, Database, ChartNoAxesCombined, FolderOpen, Settings2} from 'lucide-react';
 import {api} from '../../lib/api';
 import {CommanderLive} from '../journey/CommanderLive';
 import type {Settings} from '../journey/types';
@@ -8,8 +9,8 @@ import {DatabaseImporter} from './DatabaseImporter';
 import './commanderPanel.css';
 import './reportImport.css';
 
-const sections=['Resources','Reports','Statistics','Settings','Import'] as const;
-const icons=[Activity,Archive,ChartNoAxesCombined,Settings2,Database];
+const sections=['Dashboard','Resources','Reports','Statistics','Settings','Import'] as const;
+const icons=[LayoutDashboard,Activity,Archive,ChartNoAxesCombined,Settings2,Database];
 const time=(utc:string)=>new Date(utc).toISOString().slice(11,19);
 const gib=(n:number|null)=>n==null?'—':(n/1024).toFixed(1)+' GiB';
 const number=(n:number|null)=>n==null?'—':Math.round(n).toLocaleString();
@@ -94,7 +95,7 @@ function Statistics({frames}:{frames:Frame[]}) {
 }
 
 export function CommanderPanel({userId}:{userId:number}){
-  const [tab,setTab]=useState<typeof sections[number]>('Resources');
+  const [tab,setTab]=useState<typeof sections[number]>('Dashboard');
   const key='eqm.commander.target.'+userId;
   const [target,setTarget]=useState(()=>{try {return localStorage.getItem(key)==='12'?12:11;}catch{return 11;}});
   const [reports,setReports]=useState<Profile[]>([]);
@@ -140,12 +141,16 @@ export function CommanderPanel({userId}:{userId:number}){
     <div className="eqmc-actions"><div className="eqmc-tabs">{sections.map((s,i)=>{
       const Icon=icons[i];return <button key={s} aria-pressed={s===tab} onClick={()=>setTab(s)}><Icon size={16}/>{s}</button>;
     })}</div>
-      {tab!=='Import'&&<div className="eqmc-tabs"><input type="file" hidden ref={input} accept=".jsonl,.ndjson" onChange={e=>{
+      {tab!=='Import'&&tab!=='Dashboard'&&<div className="eqmc-tabs"><input type="file" hidden ref={input} accept=".jsonl,.ndjson" onChange={e=>{
         const file=e.target.files?.[0];if(file)void load(file);e.target.value='';
       }}/>
       {picker.showOpenFilePicker&&<button onClick={()=>handle?setHandle(null):void follow()}>{handle?'Stop following':'Follow file'}</button>}
       <button className="eqmc-open" onClick={()=>input.current?.click()}><FolderOpen size={17}/>Open report</button></div>}
     </div>
+    {tab==='Dashboard'&&<FleetDashboard open={(frames,name)=>{
+      setHandle(null);setReports(old=>[{name,frames},...old.filter(p=>p.name!==name)].slice(0,4));
+      setSelected(0);setError('');setTab('Statistics');
+    }}/>}
     {error&&<div role="alert" className="mini-alert">{error}</div>}
     {(tab==='Resources'||tab==='Statistics')&&(current?
       <><div className="eqmc-source"><strong>{handle?'Following local file':'Snapshot'}</strong> · {current.name} · Last sample {new Date(current.frames[current.frames.length-1].Utc).toISOString().slice(0,19).replace('T',' ')} UTC</div>
@@ -168,7 +173,7 @@ export function CommanderPanel({userId}:{userId:number}){
       }}><option value="11">11 clients · 10 miners + industrial command</option><option value="12">12 clients · add combat pilot</option></select></label>
       <p>This preference is saved in your browser. Resource monitoring never changes client memory or game settings.</p>
       <button disabled={!reports.length} onClick={()=>{setHandle(null);setReports([]);setSelected(0);setError('');}}>Clear reports from this page</button>
-      <p>For live links and combat recording preferences, open Reports and select a pilot.</p>
+      <p>Open Dashboard to pair the entire PC. For a separate combat recording link, open Reports and select a pilot.</p>
     </section>}
   </div>;
 }

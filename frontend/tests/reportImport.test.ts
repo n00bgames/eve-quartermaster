@@ -14,6 +14,10 @@ test('mining summaries only, no raw notes or incomplete sessions',()=>{
   const data={Schema:'eqmcom.moon.v1',Running:false,Report:{FromUtc:'2026-01-01T12:00:00Z',ActiveSeconds:32,
     Pilots:[{Pilot:'Alpha One',Role:'Lasers',Units:40}]}};
   assert.equal(parseReport(JSON.stringify(data)).kind,'Moon mining');
+  const speed={ActiveM3PerSecond:12.5,SessionM3PerSecond:8};
+  const pilot={...data.Report.Pilots[0],Rates:{Total:speed,ByOre:{Sylvite:speed}}};
+  const parsed=parseReport(JSON.stringify({...data,Report:{...data.Report,Pilots:[pilot]}}));
+  assert.ok(parsed.kind==='Moon mining'&&parsed.rows[0].detail.includes('Sylvite 12.50 / 8.00'));
   assert.throws(()=>parseReport(JSON.stringify({...data,Running:true})));
   const report=parseReport(JSON.stringify({Schema:'eqmcom.mining.v1',Current:{Name:'Op',EndUtc:'2026-01-01 01:02:03',Notes:'secret'},
     Totals:{ActiveSeconds:40,Pilots:{a:{Name:'Alpha One',IdleSeconds:2,LaserSeconds:80}}}}));

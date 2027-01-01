@@ -20,7 +20,7 @@ partial class MoonWindow : Window
     private static readonly Brush Teal = new SolidColorBrush(Color.FromRgb(99,225,213));
     private static readonly Brush Muted = new SolidColorBrush(Color.FromRgb(159,181,203));
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(2) };
-    private sealed record Row(CheckBox Drone, ComboBox Pilot, TextBlock Name, TextBox Cycle, TextBlock Period, TextBlock Recent, TextBlock Units, TextBlock Last,
+    private sealed record Row(CheckBox Drone, ComboBox Pilot, TextBlock Name, TextBox Cycle, TextBlock Period, TextBlock Recent, TextBlock Units, TextBlock Rate, TextBlock Last,
         TextBlock Up, TextBlock Down, TextBlock Percent);
     private readonly List<Row> rows = [];
     private readonly Dictionary<string,bool> roleEdits = new(StringComparer.OrdinalIgnoreCase);
@@ -36,7 +36,7 @@ partial class MoonWindow : Window
     private bool failed;
     internal void RefreshBoard()
     {
-        if (IsLoaded && rows.Count==6)
+        if ((IsLoaded || board.Docking) && rows.Count==6)
             board.ShowMoonRoster(rows.Select(r=>(r.Pilot.SelectedItem as MoonSource)?.Pilot).ToArray(),
                 rows.Select(r=>r.Drone.IsChecked == true).ToArray(), report, Running, failed);
     }
@@ -66,9 +66,11 @@ partial class MoonWindow : Window
 
     private void MinimizeTracker(object sender, RoutedEventArgs e)
     {
+        if(board.Docking){board.ShowHome();return;}
         WindowState = WindowState.Minimized;
         board.Activate();
     }
+    internal void StartDocked(){RefreshBoard(); Scan(this,new());}
 
     private async Task ChangeRole(int index)
     {
@@ -91,7 +93,7 @@ partial class MoonWindow : Window
     private void AddRow(int index)
     {
         var grid = new Grid { Margin = new Thickness(8,0,8,0), Height = index < 0 ? 29 : 49 };
-        foreach (var w in new[] { 67, 0, 70, 86, 96, 88, 87, 87, 75 })
+        foreach (var w in new[] { 58, 0, 66, 65, 80, 133, 79, 77, 77, 64 })
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = w == 0 ? new GridLength(1, GridUnitType.Star) : new GridLength(w) });
         Table.Children.Add(new Border { Child = grid, Background = index < 0 ? Brushes.Transparent :
             new SolidColorBrush(index%2 == 0 ? Color.FromRgb(17,28,43) : Color.FromRgb(20,34,51)) });
@@ -107,7 +109,7 @@ partial class MoonWindow : Window
             TextAlignment = col > 1 ? TextAlignment.Center : TextAlignment.Left, TextTrimming = TextTrimming.CharacterEllipsis });
         if (index < 0)
         {
-            string[] labels = ["DRONE","PILOT   /   LOG START UTC","CYCLE","RECENT","UNITS","LAST UTC","UP","DOWN","UPTIME"];
+            string[] labels = ["DRONE","PILOT   /   LOG START UTC","CYCLE","RECENT","UNITS","m³/s  ACT / SESSION","LAST UTC","UP","DOWN","UPTIME"];
             for (int i = 0; i < labels.Length; i++) Label(i, labels[i]);
             return;
         }
@@ -143,7 +145,7 @@ partial class MoonWindow : Window
         var name = Label(1);
         var period = Label(2);
         name.Visibility = period.Visibility = Visibility.Hidden;
-        rows.Add(new(drone,pilot,name,cycle,period,Label(3),Label(4),Label(5),Label(6),Label(7),Label(8)));
+        rows.Add(new(drone,pilot,name,cycle,period,Label(3),Label(4),Label(5),Label(6),Label(7),Label(8),Label(9)));
     }
 
     private void ResetDisplay()
@@ -153,8 +155,9 @@ partial class MoonWindow : Window
         Lasers.Text = Drones.Text = Total.Text = "0";
         Active.Text = "—";
         Ore.Text = "Waiting for mining yields";
+        OreRates.Text = "";
         foreach (var row in rows)
-            foreach (var label in new[] {row.Period,row.Recent,row.Units,row.Last,row.Up,row.Down,row.Percent})
+            foreach (var label in new[] {row.Period,row.Recent,row.Units,row.Rate,row.Last,row.Up,row.Down,row.Percent})
             {
                 label.Text = "—";
                 label.Foreground = Brushes.White;
@@ -199,7 +202,7 @@ partial class MoonWindow : Window
     {
         var picker = new OpenFileDialog { Title="Choose up to six Gamelogs", Multiselect=true,
             Filter="EVE Gamelogs|*.txt", InitialDirectory=Directory.Exists(Logs) ? Logs : "" };
-        if (picker.ShowDialog(this) == true) await Find(picker.FileNames);
+        if (picker.ShowDialog(board.Docking ? board : this) == true) await Find(picker.FileNames);
     }
 
     private async Task Find(string[]? files)
@@ -289,6 +292,7 @@ partial class MoonWindow : Window
     private void Finish()
     {
         Running = false;
+        if(report!=null)board.ReportMining(report,false);
         laserWarnings = null;
         timer.Stop();
         Resume.IsChecked = Earlier.IsChecked = false;
@@ -309,9 +313,10 @@ partial class MoonWindow : Window
                 return changed || report == null ? MoonSnapshot.Calculate(logs,since) : report;
             });
             dirty |= next != report;
-            report = next;
             var now = DateTimeOffset.UtcNow;
+            report = next = next.At(now);
             Display(next,now);
+            board.ReportMining(next,true);
             if (!stop && laserWarnings?.Poll(next,logs,now,LaserVoice.IsChecked == true) is string pilot)
                 board.WarnLaser(pilot);
             if (dirty || stop)
@@ -340,7 +345,7 @@ partial class MoonWindow : Window
         {
             failed=true;
             Notice($"Tracking or save failed. {ex.Message}",true);
-            if (stop && MessageBox.Show(this,"The final report could not be saved. Stop anyway and keep only the last successful save?",
+            if (stop && MessageBox.Show(board.Docking ? board : this,"The final report could not be saved. Stop anyway and keep only the last successful save?",
                 "Moon mining",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No) == MessageBoxResult.Yes)
             {
                 Finish();
@@ -375,8 +380,13 @@ partial class MoonWindow : Window
         Drones.Text = next.DroneUnits.ToString("N0");
         Active.Text = next.Pilots.Any(p=>p.Lasers != null) ? Duration(next.ActiveSeconds) : "—";
         var ores = next.Pilots.SelectMany(p => p.Ores).GroupBy(k => k.Key).OrderByDescending(g => g.Sum(k => k.Value));
-        Ore.Text = string.Join("      •      ",ores.Select(g => $"{g.Key}   {g.Sum(k => k.Value):N0}"));
+        Ore.Text = string.Join("      •      ",ores.Select(g =>
+            $"{g.Key}   {g.Sum(k => k.Value):N0}   ·   {next.Rates.ByOre[g.Key].Pair} m³/s"));
         if (Ore.Text.Length == 0) Ore.Text = "Waiting for mining yields";
+        static string Breakdown(MoonPilot p) => string.Join("\n",p.Ores.Select(k =>
+            $"{k.Key}   ·   {k.Value:N0} units   ·   {p.Rates.ByOre[k.Key].Pair} m³/s"));
+        OreRates.Text = string.Join("\n\n", next.Pilots.Where(p => p.Ores.Count > 0)
+            .Select(p => $"{board.Names.Label(p.Pilot)}\n{Breakdown(p)}"));
         for (int i = 0; i < next.Pilots.Length; i++)
         {
             var p = next.Pilots[i];
@@ -384,8 +394,10 @@ partial class MoonWindow : Window
             r.Name.Text = board.Names.Label(p.Pilot);
             r.Name.ToolTip = $"{p.Pilot}   •   Log started {p.LogStartUtc:u}";
             r.Units.Text = p.Units.ToString("N0");
+            r.Rate.Text = p.Rates.Total.Pair;
+            r.Rate.Foreground = Teal;
             r.Last.Text = p.Drops.LastOrDefault()?.At.ToString("HH:mm:ss",CultureInfo.InvariantCulture) ?? "—";
-            r.Units.ToolTip = string.Join("\n",p.Ores.Select(k => $"{k.Key}   {k.Value:N0}")) +
+            r.Rate.ToolTip = r.Units.ToolTip = $"Active / session    {p.Rates.Total.Pair} m³/s\n" + Breakdown(p) +
                 $"\nIncludes {p.BonusUnits:N0} critical units" +
                 (p.Lasers is {} t ? $"\nBoth lasers off   {Duration(t.AllOffSeconds)}" : "");
             if (p.Error != null) { r.Recent.Text = "Log error"; r.Recent.Foreground = Brushes.Orange; }

@@ -35,7 +35,7 @@
   <DockPanel>
    <Image x:Name="Badge" Width="60" Height="60" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality"/>
    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-    <Button Content="Record combat" Click="OpenCombat" Margin="0,0,8,0" Background="#64E1D6" Foreground="#081C22"/>
+    <Button x:Name="CombatButton" Content="Record combat" Click="OpenCombat" Margin="0,0,8,0" Background="#64E1D6" Foreground="#081C22"/>
     <Button Content="Mining report" Click="OpenMining" Margin="0,0,14,0"/>
     <Button x:Name="MoonButton" Content="Moon mining" Click="OpenMoon" Margin="0,0,14,0"/>
     <Button x:Name="Mute" Click="ToggleMute" Content="Mute voice" Width="116"/>
@@ -95,6 +95,8 @@
   </DockPanel>
   <DockPanel Margin="0,8,0,0">
    <TextBlock Text="VOICE OUTPUT" Style="{StaticResource Label}" Width="106"/>
+   <Button x:Name="FleetButton" DockPanel.Dock="Right" Click="OpenDashboard" Padding="12,6" Content="Dashboard" Margin="10,0,0,0"/>
+   <Button x:Name="HaulerButton" DockPanel.Dock="Right" Click="OpenHauler" Padding="12,6" Content="Recorder 2" ToolTip="Open another pilot in hauling mode" Margin="10,0,0,0"/>
    <Button DockPanel.Dock="Right" Click="RefreshOutputs" Padding="12,6" Content="Refresh devices" Margin="10,0,0,0"/>
    <ComboBox Name="AudioDevices" FontSize="14" Padding="8,5" VerticalContentAlignment="Center"
      ToolTip="Choose the Windows playback endpoint for Commander speech only." SelectionChanged="OutputChanged"/>

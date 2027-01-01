@@ -13,12 +13,21 @@ public partial class CombatWindow : Window
 {
     private static readonly string Folder = Path.Combine(AppContext.BaseDirectory, "Recordings");
     private readonly Board board;
+    internal int DashboardSlot {get; init;}=1;
     private readonly DispatcherTimer clock = new() { Interval = TimeSpan.FromSeconds(1) };
     private string? path;
     private Report? source, shown;
     private CombatRecorder? active;
     private LiveCombat? live;
     private bool busy;
+    internal bool SessionInProgress => busy || active!=null;
+    internal void RestoreWindow()
+    {
+        if(board.DockTool(this,$"Recorder {DashboardSlot}"))return;
+        if(!IsVisible) Show();
+        WindowState=WindowState.Normal;
+        Activate();
+    }
 
     internal CombatWindow(Board owner)
     {
@@ -36,7 +45,7 @@ public partial class CombatWindow : Window
     {
         if (active == null && !busy) return;
         e.Cancel = true;
-        Details.Text = "Use Stop and save before closing the recorder.";
+        if(board.Docking)board.ShowHome();else Hide();
     }
 
     private void UpdateControls()
@@ -49,6 +58,8 @@ public partial class CombatWindow : Window
         TravelControls(idle, active != null && !busy);
         Finish.IsEnabled = active != null;
         Review.IsEnabled = idle && shown != null;
+        if(DashboardSlot==1) board.CombatButton.Content=active!=null ? "● Recording" : "Record combat";
+        else board.HaulerButton.Content=active!=null ? "● Recorder 2" : "Recorder 2";
     }
 
     private void ChooseLog(object sender, RoutedEventArgs e)
@@ -59,7 +70,7 @@ public partial class CombatWindow : Window
             Filter = "EVE Gamelogs|*.txt",
             InitialDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), @"EVE\logs\Gamelogs")
         };
-        if (dialog.ShowDialog(this) != true) return;
+        if (dialog.ShowDialog(board.Docking ? board : this) != true) return;
         try
         {
             source = CombatRecorder.Identify(dialog.FileName);
@@ -77,7 +88,7 @@ public partial class CombatWindow : Window
             Location.Text = $"Private local saves   {Folder}";
             UpdateControls();
         }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, "Cannot read this Gamelog"); }
+        catch (Exception ex) { MessageBox.Show(board.Docking ? board : this, ex.Message, "Cannot read this Gamelog"); }
     }
 
     private async void StartRecording(object sender, RoutedEventArgs e)
@@ -93,7 +104,7 @@ public partial class CombatWindow : Window
             Code.Clear();
             live?.Dispose();
             live = null;
-            LinkStatus.Text = "Local only";
+            LinkStatus.Text = "No separate Journey link";
             if (code.Length > 0 || (Reuse.IsChecked == true && savedPair != null))
             {
                 live = new LiveCombat();
@@ -106,8 +117,11 @@ public partial class CombatWindow : Window
                 }
                 LinkStatus.Text = live.Status;
             }
+            if(board.AlreadyRecording(DashboardSlot,source.Listener))
+                throw new InvalidOperationException("This pilot is already active in the other recorder.");
             bool hauling = Mode.SelectedIndex == 1;
             active = await Task.Run(() => new CombatRecorder(path, source, include, Folder, hauling));
+            board.ReportRecording(DashboardSlot,active.LastSaved!);
             ShowStats(active.LastSaved!.Pilot);
             ShowTravel(active.LastSaved.Hauling);
             TravelLabel(live?.SaveHauling == true);
@@ -117,7 +131,7 @@ public partial class CombatWindow : Window
             Location.Text = $"Autosave   {active.Output}";
             clock.Start();
         }
-        catch (Exception ex) { live?.Dispose(); live = null; LinkStatus.Text = "Local only"; Status.Text = "Could not start"; Details.Text = ex.Message; }
+        catch (Exception ex) { live?.Dispose(); live = null; LinkStatus.Text = "No separate Journey link"; Status.Text = "Could not start"; Details.Text = ex.Message; }
         finally { busy = false; UpdateControls(); }
     }
 
@@ -137,6 +151,7 @@ public partial class CombatWindow : Window
         try
         {
             var result = await Task.Run(() => recorder.Poll(stop, marker));
+            board.ReportRecording(DashboardSlot,result);
             if (result.Hauling != displayedTravel) ShowTravel(result.Hauling);
             if (shown != result.Pilot) ShowStats(result.Pilot);
             if (live != null)
@@ -166,6 +181,7 @@ public partial class CombatWindow : Window
             Details.Text = ex.Message;
             try { await Task.Run(recorder.SaveInterrupted); }
             catch (Exception saveError) { Details.Text += $" Last save failed. {saveError.Message}"; }
+            if(recorder.LastSaved is {} checkpoint)board.ReportRecording(DashboardSlot,checkpoint with {State="Interrupted"});
             ShowStats(recorder.Snapshot());
             ShowTravel(recorder.LastSaved?.Hauling);
         }
@@ -193,7 +209,7 @@ public partial class CombatWindow : Window
             Filter = "Combat recording|*.json",
             InitialDirectory = Directory.Exists(Folder) ? Folder : AppContext.BaseDirectory
         };
-        if (dialog.ShowDialog(this) != true) return;
+        if (dialog.ShowDialog(board.Docking ? board : this) != true) return;
         try
         {
             var result = CombatRecorder.ReadRecording(dialog.FileName);
@@ -214,14 +230,14 @@ public partial class CombatWindow : Window
             Location.Text = dialog.FileName;
             UpdateControls();
         }
-        catch (Exception ex) { MessageBox.Show(this, ex.Message, "Cannot open recording"); }
+        catch (Exception ex) { MessageBox.Show(board.Docking ? board : this, ex.Message, "Cannot open recording"); }
     }
 
     private void ShowReview(object sender, RoutedEventArgs e)
     {
         if (shown == null) return;
         var review = board.CreateReview([shown], test: true);
-        review.Owner = this;
+        review.Owner = board.Docking ? board : this;
         review.ShowDialog();
     }
 }

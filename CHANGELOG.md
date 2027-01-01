@@ -4,6 +4,13 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.8.13] - 2027-01-01
+
+- Run two independent recorders, Moon mining and Resources in one Commander beta.5 window.
+- Pair a PC with the EQM dashboard for live monitoring and saved session playback. Compare CPU and memory samples across window states.
+- Track active and session m³/s by pilot and ore, including drone estimates and critical bonuses. Review totals in reports and fleet history.
+- Update the Android wrapper to build 80. Self-hosters should back up PostgreSQL before migrating to 0137_merge_purchase_dashboard.
+
 ## [2.8.12] - 2027-01-01
 
 - Choose stats in **Analytics → Yearly Wrap → Share image** and preview up to 12 per page. Download a PNG or copy the image in supported browsers. Pilot names are hidden by default. Images are generated locally.

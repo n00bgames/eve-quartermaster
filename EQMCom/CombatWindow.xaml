@@ -52,8 +52,8 @@
     <TextBlock x:Name="StorageNotice" Foreground="#FFBC72" TextWrapping="Wrap" Visibility="Collapsed"
      Text="Windows could not update the saved link. This session is paired. Revoke access in My Journey when finished."/>
     <TextBlock Style="{StaticResource Small}" Margin="0,6,0,0" TextWrapping="Wrap"
-     Text="For local only, leave the code blank and uncheck Reconnect if shown. Pairing sends the pilot and live totals to EQM. With Save combat history enabled, stopping also sends timestamped damage events. No raw logs or targets."/>
-    <TextBlock Name="LinkStatus" Foreground="#72DED9" Text="Local only" Margin="0,5,0,0"/>
+     Text="For local only, disconnect Dashboard, leave this blank and disable Reconnect. Pairing sends the pilot and live totals to EQM. With Save combat history enabled, stopping also sends timestamped damage events. No raw logs or targets."/>
+    <TextBlock Name="LinkStatus" Foreground="#72DED9" Text="No separate Journey link" Margin="0,5,0,0"/>
    </StackPanel>
   </Border>
   <DockPanel Margin="0,16,0,14">

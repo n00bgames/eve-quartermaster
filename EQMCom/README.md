@@ -1,6 +1,26 @@
-# EQM Commander 0.1.0-beta.4
+# EQM Commander 0.1.0-beta.5
 
 **Untested beta software.** Windows x64, .NET 10 Desktop Runtime. Local recording is available without an EQM account. Only use with English EVE Online game logs. The companion does not control game clients.
+
+## Moon mining rates
+
+Moon mining shows active and session m³/s beside each pilot. Expand **Ore by pilot** for individual ores. **Fleet by ore** combines everyone’s volume over the same clock. Critical bonuses add volume without adding cycles. Rates and their underlying volumes and durations are saved with the Moon report and sent to the paired dashboard.
+
+- Active time counts overlapping cycles once within each pilot, ore or fleet total. The laser uptime columns still count both lasers separately. For drones, returns within ten seconds of a flight’s first return are grouped together. Commander estimates flight length from the median interval between groups up to three minutes apart. A single return group has no measured speed.
+- Session averages include breaks from tracking start, or the pilot’s log start if later. Each ore uses the same session duration as its pilot, so those session rates add up to the pilot total before rounding.
+- A dash means there is no usable duration or volume. The offline volume list covers 247 English names from EVE static data. Unknown ores retain their unit counts and suppress affected totals. Earlier reports retain their original fields.
+
+## Fleet dashboard
+
+Use EQM 2.8.13 or later. **Tools** opens the drawer. Recorder 1 starts in combat mode and Recorder 2 starts in hauling mode. Choose a different pilot log in each. Open Moon mining and check the drone roles. Switching tabs and minimizing the board keep the recordings running. Stop and save each recorder independently.
+
+1. Sign in to EQM and open **EQMCom → Dashboard → Pair PC**. Keep the five-minute code private.
+2. In Commander open **Tools → EQM dashboard**, paste the code and connect. Each new connection replaces the previous PC for this account. The upload-only link lasts up to 12 hours and is held in memory.
+3. On your tablet or second monitor sign in to the same account and choose **Dashboard → Monitor**. Exit with the Exit button or Escape. If updates stop for more than 20 seconds, check the PC link. Network outages leave gaps in the time series. The next successful update includes current cumulative totals.
+4. Use **History** for playback. **Focus profile** opens Statistics for the selected session. Resources shows the trend and the existing 11 or 12 client estimate. Client numbers are local to this Commander process. No memory limits or game settings change.
+5. Disconnect from either end. Delete a stopped session in History to remove its saved dashboard samples. Closing the browser alone does not disconnect the PC.
+
+While connected the dashboard saves pilot names, ore totals, normal yield counts, laser estimates, combat and travel summaries, saved manual mining totals and resource snapshots about every five seconds. Extra counters expire after 20 seconds and are excluded from the database. Local files, raw logs, notes and targets stay on the PC. A dashboard link is separate from the optional per-pilot My Journey recording links. Disconnect both to stay local. Existing files are not automatically backfilled.
 
 ## Moon mining
 
@@ -12,7 +32,7 @@ Mining results are estimates from English logs. The roster and recordings contai
 
 ## Client resources
 
-Open **Resources** in Commander. Windows counters refresh every two seconds until you close the window. Focus and background means cover the latest 15 minutes. The numbered clients are anonymous within the window session. Recording is optional. **Record session** writes JSONL in the application's Recordings/Resources folder. Use **Stop recording** and **Open reports** to review the file. No process names, window titles, pilot identities or game input are recorded.
+Open **Resources** in Commander. The visible panel and local recorder sample every two seconds. Hidden panels without a local recording skip their own polls. The connected dashboard shares the probe. Focus and background means cover the latest 15 minutes. The numbered clients are anonymous within the window session. Recording is optional. **Record session** writes JSONL in the application's Recordings/Resources folder. Use **Stop recording** and **Open reports** to review the file. No process names, window titles, pilot identities or game input are recorded.
 
 In EQM open **EQMCom → Resources → Open report**. In browsers with local file access, **Follow file** refreshes the chosen recording every five seconds while the page is visible. Files stay on the device. Reopen a file after leaving the module. **Reports** also provides the existing combat and hauling links. **Statistics** compares each client's working set by window state. **Settings** selects the planning target on this browser.
 

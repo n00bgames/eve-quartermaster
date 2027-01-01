@@ -22,8 +22,9 @@ partial class Board
         {
             resourceWindow = new ResourceWindow(this) { Owner = this };
             resourceWindow.Closed += (_,_) => resourceWindow = null;
-            resourceWindow.Show();
+            if(!DockTool(resourceWindow,"Resources",resourceWindow.StartDocked))resourceWindow.Show();
         }
+        if(Docking){DockTool(resourceWindow,"Resources");return;}
         if (resourceWindow.WindowState == WindowState.Minimized) resourceWindow.WindowState = WindowState.Normal;
         resourceWindow.Activate();
     }
@@ -31,7 +32,7 @@ partial class Board
 
 internal sealed class ResourceWindow : Window
 {
-    private readonly ResourceProbe probe = new();
+    private readonly Board owner;
     private readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromSeconds(2) };
     private readonly Queue<ResourceFrame> history = new();
     private readonly TextBlock[] values = new TextBlock[4];
@@ -51,6 +52,7 @@ internal sealed class ResourceWindow : Window
 
     internal ResourceWindow(Board board, bool preview=false)
     {
+        owner=board;
         Title="EQM Commander   •   Client resources";
         Icon=board.Icon;
         Background=board.Background;
@@ -90,7 +92,7 @@ internal sealed class ResourceWindow : Window
         root.Children.Add(new Border { Child=detail, Background=Board.ColorOf("#142437"), Padding=new Thickness(9),
             CornerRadius=new CornerRadius(6),Margin=new Thickness(4,14,4,8)});
         root.Children.Add(Label("Focus averages use the last 15 minutes. Minimized windows are separate. CPU is a share of the whole PC. Faults include soft faults.",13));
-        root.Children.Add(Label("Recording writes anonymous samples to a local JSONL file for EQMCom in EQM. Close the window to end sampling.",13));
+        root.Children.Add(Label("Record session also writes local JSONL. Dashboard samples automatically while connected, even with this panel closed.",13));
         root.Children.Add(status);
         if (preview) return;
         timer.Tick+=async (_,_)=>await Sample();
@@ -98,7 +100,6 @@ internal sealed class ResourceWindow : Window
         Closed+=(_,_)=>{
             closed=true;timer.Stop();
             try { writer?.Dispose(); } catch(IOException) { }
-            if (!busy) probe.Dispose();
         };
     }
 
@@ -132,13 +133,14 @@ internal sealed class ResourceWindow : Window
         }
     }
 
+    internal async void StartDocked(){timer.Start();await Sample();}
     private async Task Sample()
     {
-        if(busy || closed)return;
+        if(busy || closed || (writer==null && owner.Docking && !owner.Selected(this)))return;
         busy=true;
         try
         {
-            var f=await Task.Run(probe.Sample);
+            var f=await owner.ReadResources();
             if(closed)return;
             ShowFrame(f);
             writer?.WriteLine(f.Line());
@@ -149,7 +151,7 @@ internal sealed class ResourceWindow : Window
             if (writer!=null) Toggle();
             status.Text=e.Message;
         }
-        finally {busy=false;if(closed)probe.Dispose();}
+        finally {busy=false;}
     }
 
     internal static void Verify(Board board, Action<Window,string,Size> render)

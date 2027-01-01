@@ -34,8 +34,9 @@ partial class Board
                 rendered=-1;
                 Draw();
             };
-            moon.Show();
+            if(!DockTool(moon,"Moon mining",moon.StartDocked))moon.Show();
         }
+        if(Docking){DockTool(moon,"Moon mining");return;}
         if (moon.WindowState == WindowState.Minimized) moon.WindowState = WindowState.Normal;
         moon.Activate();
     }
@@ -59,7 +60,7 @@ partial class Board
             var panel=new StackPanel { VerticalAlignment=VerticalAlignment.Center };
             panel.Children.Add(Text(drones[i] ? "DRONE ONLY" : "LASERS",12,MutedText,true));
             panel.Children.Add(Text(name==null?"Choose pilot":Names.Label(name),17,Brushes.White,true));
-            panel.Children.Add(Text(p==null?"Not recording":$"{p.Units:N0} units",19,p==null?MutedText:Brushes.Turquoise,true));
+            panel.Children.Add(Text(p==null?"Not recording":$"{p.Units:N0} units  ·  {MiningRate.Format(p.Rates.Total.SessionM3PerSecond)} m³/s avg",16,p==null?MutedText:Brushes.Turquoise,true));
             string last=p?.Drops.LastOrDefault() is {} d?$"Last yield  {d.At:HH:mm:ss} UTC":"Waiting for yield";
             panel.Children.Add(Text(p==null?"Start tracking in Moon mining":p.Error==null?last:"Check log",13,MutedText));
             if(p?.Lasers?.UptimePercent is double up)panel.Children.Add(Text($"Estimated uptime  {up:F1}%",13,MutedText));

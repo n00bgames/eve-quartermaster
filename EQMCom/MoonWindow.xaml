@@ -52,10 +52,15 @@
     Text="Cycle in seconds per laser. Leave Auto to learn from paired yields. Recent shows normal yields in the last cycle, capped at two."/>
    <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap"
     Text="Up and down are estimated time summed across both lasers. Shared breaks are excluded. Hover over a pilot’s totals for ore and all-off time."/>
-   <TextBlock Margin="0,15,0,6" Text="ORE BREAKDOWN   /   UNITS INCLUDING CRITICAL BONUSES" Style="{StaticResource Hint}"/>
+   <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap"
+    Text="m³/s shows active speed first, then the session average including breaks. Active time counts overlapping cycles once and estimates drone flights from returns."/>
+   <TextBlock Margin="0,12,0,6" Text="FLEET BY ORE   /   UNITS WITH BONUSES   ·   ACTIVE / SESSION m³/s" Style="{StaticResource Hint}"/>
    <Border Background="#111C2B" Padding="12,9" CornerRadius="6">
     <TextBlock x:Name="Ore" Text="Waiting for mining yields" TextWrapping="Wrap" LineHeight="22"/>
    </Border>
+   <Expander Margin="0,8,0,0" Foreground="#62DFD2" Header="Ore by pilot   ·   Active / session m³/s">
+    <TextBlock x:Name="OreRates" Margin="22,6,0,0" Foreground="#EBF4FF" TextWrapping="Wrap" LineHeight="21"/>
+   </Expander>
    <DockPanel Margin="0,12,0,0">
     <Button Content="Open reports" Click="OpenReports" DockPanel.Dock="Right" Padding="12,7"/>
     <TextBlock x:Name="Info" Margin="0,0,10,0" Style="{StaticResource Hint}" TextWrapping="Wrap"

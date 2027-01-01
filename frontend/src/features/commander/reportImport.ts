@@ -36,6 +36,17 @@ function name(value:unknown){
   if(typeof value!=='string'||!value.trim()||value.length>255)throw Error('Missing pilot or report name.');
   return value.trim();
 }
+function moonRates(rates:any){
+  if(rates==null)return '';
+  function speed(n:unknown){
+    if(n===null)return '—';
+    if(typeof n!=='number'||!Number.isFinite(n)||n<0)throw Error('Invalid mining rate.');
+    return n>0&&n<0.01?'<0.01':n.toFixed(2);
+  }
+  const pair=(r:any)=>speed(r?.ActiveM3PerSecond)+' / '+speed(r?.SessionM3PerSecond);
+  const ores=Object.entries(rates.ByOre??{}).map(([ore,r])=>name(ore)+' '+pair(r));
+  return ' · Active / session m³/s '+[pair(rates.Total),...ores].join(' · ');
+}
 function timestamp(value:unknown){
   if(typeof value!=='string'||!Number.isFinite(Date.parse(value)))throw Error('Invalid recording date.');
   return new Date(value).toISOString().slice(0,19).replace('T',' ')+' UTC';
@@ -49,9 +60,9 @@ function mining(data:any):Mining {
     const rows=r.Pilots.map((p:any)=>{
       if(!['Lasers','Drones'].includes(p.Role)||p.Error||p.UnparsedRows>0)throw Error('Check the moon pilot logs for errors.');
       units+=count(p.Units);
-      return {pilot:name(p.Pilot),detail:p.Role+' · '+p.Units.toLocaleString()+' units'};
+      return {pilot:name(p.Pilot),detail:p.Role+' · '+p.Units.toLocaleString()+' units'+moonRates(p.Rates)};
     });
-    return {kind:'Moon mining',title:timestamp(r.FromUtc),summary:units.toLocaleString()+' units · '+count(r.ActiveSeconds)+' active seconds',rows};
+    return {kind:'Moon mining',title:timestamp(r.FromUtc),summary:units.toLocaleString()+' units · '+count(r.ActiveSeconds)+' active seconds'+moonRates(r.Rates),rows};
   }
   const totals=data.Totals;
   const pilots=Object.values(totals?.Pilots??{});

@@ -1,0 +1,52 @@
+{
+  "date": "2027-01-01",
+  "version": "EQM 2.8.13 and Commander beta.5 release preparation",
+  "source": "2eaf47bb9d35ade89583c22b1175fb1b70795626 plus changes for 2.8.13 before and after version bump",
+  "method": "Public Commander WPF verification render and headless Edge using the compiled EQM web app with intercepted API responses.",
+  "provenance": "Synthetic six-pilot fixtures. The desktop and web examples use different simulated sessions.",
+  "limitations": "Emulated tablet. No production deployment or live gameplay.",
+  "files": [
+    {
+      "name": "commander-rates.png",
+      "caption": "Moon mining on Windows with five laser pilots and a drone pilot",
+      "bytes": 109313,
+      "sha256": "e8defa039b3287c66acb24c7c21f1f4d7223fe58be0ca1f10215e1e8e6b24ba7"
+    },
+    {
+      "name": "ore-rates.png",
+      "caption": "Moon mining dashboard with fleet and pilot ore details",
+      "bytes": 93219,
+      "sha256": "88505921155b10d0fb2a856ba504d0d6434bee5ebfca13c111096b5dddb9003e"
+    },
+    {
+      "name": "mining-tablet.png",
+      "caption": "Tablet monitor with active and session rates",
+      "bytes": 77660,
+      "sha256": "070df0f8af462a123d88b90f745d9684888f70584769217665533e69b0092451"
+    },
+    {
+      "sha256": "c376f3569cd607bab2ef0500d35570724d65c321c8344415a7117e67568676ed",
+      "bytes": 120096,
+      "caption": "Dual recorder drawer with mining and resources",
+      "name": "commander-drawer.png"
+    },
+    {
+      "sha256": "6d4a0affb457dae2f7e2e32e6977f1a4886d1b042501dcef18faacaf764bb986",
+      "bytes": 22971,
+      "caption": "Pairing from Commander",
+      "name": "commander-link.png"
+    },
+    {
+      "sha256": "2bee2ebbe33e2862b32eb6ca6fe670af70ee921f9fc24d019ae2c0cad380a336",
+      "bytes": 93293,
+      "caption": "Focus and background comparison for eight synthetic clients",
+      "name": "fleet-profile.png"
+    },
+    {
+      "sha256": "989b8e0d81eb03e3730d3e30bbf70053898e4956b4fd65e14c98f85da449ad9a",
+      "bytes": 89438,
+      "caption": "Playing a saved session",
+      "name": "fleet-history.png"
+    }
+  ]
+}

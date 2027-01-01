@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/n00bgames/eve-quartermaster"><img alt="Project" src="https://img.shields.io/badge/project-eve--quartermaster-e8b84d?style=for-the-badge"></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-2.8.12-4fb3c7?style=for-the-badge">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.8.13-4fb3c7?style=for-the-badge">
   <img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0--or--later-70c894?style=for-the-badge">
 </p>
 
@@ -125,7 +125,19 @@ Run a corporation or alliance Intel Report to compare 180, 90, 60 and 30 days of
 
 ![Recurring ship combinations in synthetic engagements](static/ss/v2.8.0/compositions.png)
 
-The current version is **v2.8.12**. [Release notes](docs/releases/v2.8.12.md) · [Changelog](CHANGELOG.md) · [Android APK 2.8.12 / build 79](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.8.12/EQM.apk). Yearly Wrap uses the existing 0136 schema. The fitting module remains in development.
+The current version is **v2.8.13**. [Release notes](docs/releases/v2.8.13.md) · [Changelog](CHANGELOG.md) · [Android APK 2.8.13 / build 80](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.8.13/EQM.apk) · [Windows Commander beta.5](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.8.13/EQMCom-0.1.0-beta.5-win-x64.zip). The fitting module remains in development.
+
+### Moon mining rates
+
+Track active and session m³/s for each pilot, then expand the ore breakdown to compare individual yields with fleet totals. [Calculation details](docs/releases/v2.8.13.md)
+
+![Mining rates in the EQM dashboard](static/ss/v2.8.13/ore-rates.png)
+
+### Fleet dashboard
+
+Run two pilot recorders alongside Moon mining in one Commander window. Pair the PC in EQMCom, monitor the fleet from a tablet and review saved resource profiles. [Setup](EQMCom/README.md#fleet-dashboard) · [Gallery](docs/screenshots.md)
+
+![Fleet dashboard with eight simulated clients](static/ss/v2.8.13/mining-tablet.png)
 
 ### Ships
 
@@ -163,7 +175,7 @@ Search the local SDE and choose up to five stations, personal hangars, corporati
 
 ![Blueprint calculator using synthetic inventory](static/ss/v2.7.11/planner/planner.png)
 
-[EQM Commander for Windows](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.7.13/EQMCom-0.1.0-beta.4-win-x64.zip) is **untested beta software**. Open **Pilot names** to choose local callsigns and preview pronunciations. EQM still pairs with the original character name. [Setup, privacy and build instructions](EQMCom/README.md) · [More screenshots](docs/screenshots.md)
+[EQM Commander for Windows](https://github.com/n00bgames/eve-quartermaster/releases/download/v2.8.13/EQMCom-0.1.0-beta.5-win-x64.zip) is **untested beta software**. Open **Pilot names** to choose local callsigns and preview pronunciations. EQM still pairs with the original character name. [Setup, privacy and build instructions](EQMCom/README.md) · [More screenshots](docs/screenshots.md)
 
 ![Commander pilot names](static/ss/v2.7.10/pilot-names.png)
 

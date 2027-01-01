@@ -195,3 +195,5 @@ api_router.include_router(market_orders_router)
 
 from app.api.commander import router as commander_router
 api_router.include_router(commander_router)
+from app.api.dashboard import router as dashboard_router
+api_router.include_router(dashboard_router)

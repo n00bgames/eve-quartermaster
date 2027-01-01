@@ -148,7 +148,78 @@ internal sealed record LaserTime(long UpSeconds, long DownSeconds, long AllOffSe
 }
 
 internal sealed record MoonPilot(string Pilot, string Role, DateTimeOffset LogStartUtc, long Units, long BonusUnits,
-    Dictionary<string,long> Ores, LaserTime? Lasers, int UnparsedRows, string? Error, OreDrop[] Drops);
+    Dictionary<string,long> Ores, MiningRates Rates, LaserTime? Lasers, int UnparsedRows, string? Error, OreDrop[] Drops);
+
+internal sealed record MiningRate(decimal? VolumeM3, long ActiveSeconds, long SessionSeconds)
+{
+    private decimal? PerSecond(long seconds) => seconds > 0 && VolumeM3 is decimal v ? Math.Round(v / seconds, 6) : null;
+    public decimal? ActiveM3PerSecond => PerSecond(ActiveSeconds);
+    public decimal? SessionM3PerSecond => PerSecond(SessionSeconds);
+    internal static string Format(decimal? rate) => rate is null ? "—" : rate is > 0 and < 0.01m ? "<0.01" : $"{rate:N2}";
+    internal string Pair => $"{Format(ActiveM3PerSecond)} / {Format(SessionM3PerSecond)}";
+}
+
+internal sealed record MiningRates(MiningRate Total, Dictionary<string,MiningRate> ByOre)
+{
+    internal MiningRates At(long seconds) => seconds == Total.SessionSeconds ? this :
+        new(Total with { SessionSeconds = seconds },
+            ByOre.ToDictionary(k => k.Key, k => k.Value with { SessionSeconds = seconds }));
+}
+
+// Only the union of overlapping intervals counts toward elapsed mining time.
+// Two lasers on different ores contribute time to both ores but only once to the pilot.
+internal sealed class MiningWindows
+{
+    private readonly List<(long Start, long End, string Ore)> windows = [];
+
+    internal void Include(MiningWindows pilot) => windows.AddRange(pilot.windows);
+
+    internal void Add(long start, long end, string ore)
+    {
+        if (end > start) windows.Add((start,end,ore));
+    }
+
+    internal void AddDrones(OreDrop[] drops, long floor)
+    {
+        // Cluster near-simultaneous returns. Infer a flight period from observed
+        // starts, ignoring long breaks. A single flight has no measurable cadence.
+        var flights = new List<(long Start, HashSet<string> Ores)>();
+        foreach (var drop in drops)
+        {
+            long at = drop.At.ToUnixTimeSeconds();
+            if (flights.Count == 0 || at - flights[^1].Start > 10) flights.Add((at, []));
+            flights[^1].Ores.Add(drop.Ore);
+        }
+        var gaps = flights.Zip(flights.Skip(1), (a,b) => b.Start - a.Start).Where(g => g <= 180).Order().ToArray();
+        if (gaps.Length == 0) return;
+        long period = gaps[(gaps.Length-1)/2];
+        foreach (var flight in flights)
+            foreach (var ore in flight.Ores)
+                Add(Math.Max(floor,flight.Start-period),flight.Start,ore);
+    }
+
+    private static long Duration(IEnumerable<(long Start, long End, string Ore)> sorted)
+    {
+        long seconds = 0, last = long.MinValue;
+        foreach (var w in sorted)
+        {
+            seconds += Math.Max(0, w.End - Math.Max(last,w.Start));
+            last = Math.Max(last,w.End);
+        }
+        return seconds;
+    }
+
+    internal MiningRates Rates(Dictionary<string,long> ores, long elapsed, bool complete)
+    {
+        var sorted = windows.OrderBy(w => w.Start).ToArray();
+        var durations = sorted.GroupBy(w => w.Ore).ToDictionary(g => g.Key,g => Duration(g));
+        var rates = ores.ToDictionary(k => k.Key, k => new MiningRate(
+            complete ? OreVolumes.Volume(k.Key,k.Value) : null, durations.GetValueOrDefault(k.Key), elapsed));
+        decimal? volume = complete ? 0m : null;
+        foreach (var rate in rates.Values) volume += rate.VolumeM3;
+        return new(new(volume, Duration(sorted), elapsed), rates);
+    }
+}
 
 // A log identifies completions, not laser slots. For two staggered lasers the
 // older of the last two ordinary yields is the next one due.
@@ -203,7 +274,7 @@ internal sealed class MoonWarnings(DateTimeOffset started)
     }
 }
 
-internal sealed record MoonSnapshot(DateTimeOffset FromUtc, long ActiveSeconds, MoonPilot[] Pilots)
+internal sealed record MoonSnapshot(DateTimeOffset FromUtc, long ActiveSeconds, MoonPilot[] Pilots, MiningRates Rates)
 {
     public long LaserUnits => Pilots.Where(p => p.Role == "Lasers").Sum(p => p.Units);
     public long DroneUnits => Pilots.Where(p => p.Role == "Drones").Sum(p => p.Units);
@@ -233,21 +304,38 @@ internal sealed record MoonSnapshot(DateTimeOffset FromUtc, long ActiveSeconds, 
         return result;
     }
 
-    internal static MoonSnapshot Calculate(MoonLog[] logs, DateTimeOffset since)
+    private static long Elapsed(DateTimeOffset now, DateTimeOffset since, DateTimeOffset session) =>
+        Math.Max(0, now.ToUnixTimeSeconds() - Math.Max(since.ToUnixTimeSeconds(),session.ToUnixTimeSeconds()));
+
+    // Refresh session averages during idle polls without reprocessing log rows.
+    internal MoonSnapshot At(DateTimeOffset now) => this with
+    {
+        Rates = Rates.At(Elapsed(now,FromUtc,FromUtc)),
+        Pilots = Pilots.Select(p => p with { Rates = p.Rates.At(Elapsed(now,FromUtc,p.LogStartUtc)) }).ToArray()
+    };
+
+    internal static MoonSnapshot Calculate(MoonLog[] logs, DateTimeOffset since, DateTimeOffset? asOf = null)
     {
         if (logs.Length == 0 || logs.Select(l => l.Source.Pilot).Distinct(StringComparer.OrdinalIgnoreCase).Count() != logs.Length)
             throw new InvalidDataException("Choose a different pilot for each slot.");
         var edges = new List<(long At, int Slot, int Delta)>();
         var clocks = new LaserTime?[logs.Length];
+        var windows = logs.Select(_ => new MiningWindows()).ToArray();
+        var now = asOf ?? DateTimeOffset.UtcNow;
         var first = Enumerable.Repeat(long.MaxValue, logs.Length).ToArray();
         for (int i = 0; i < logs.Length; i++)
         {
             var log = logs[i];
-            if (log.Drones) continue;
-            var hits = log.Drops.Where(d => !d.Bonus).Select(d => d.At.ToUnixTimeSeconds()).Order().ToArray();
+            long floor = Math.Max(since.ToUnixTimeSeconds(), log.Source.Session.ToUnixTimeSeconds());
+            var drops = log.Drops.Where(d => !d.Bonus).OrderBy(d => d.At).ToArray();
+            if (log.Drones)
+            {
+                windows[i].AddDrones(drops,floor);
+                continue;
+            }
+            var hits = drops.Select(d => d.At.ToUnixTimeSeconds()).ToArray();
             var cycles = Estimate(hits, log.Cycle, out var learned);
             clocks[i] = new(0,0,0,cycles.LastOrDefault(log.Cycle == 0 ? 20 : log.Cycle),learned);
-            long floor = Math.Max(since.ToUnixTimeSeconds(), log.Source.Session.ToUnixTimeSeconds());
             for (int j = 0; j < hits.Length; j++)
             {
                 int seconds = cycles[j];
@@ -256,6 +344,7 @@ internal sealed record MoonSnapshot(DateTimeOffset FromUtc, long ActiveSeconds, 
                 // Permit up to two seconds of timestamp jitter for continuous cycles.
                 if (j >= 2 && Math.Abs(end - hits[j - 2] - seconds) <= 2) start = Math.Max(floor, hits[j - 2]);
                 if (end <= start) continue;
+                windows[i].Add(start,end,drops[j].Ore);
                 first[i] = Math.Min(first[i], start);
                 edges.Add((start,i,1));
                 edges.Add((end,i,-1));
@@ -287,19 +376,24 @@ internal sealed record MoonSnapshot(DateTimeOffset FromUtc, long ActiveSeconds, 
         var pilots = logs.Select((log,i) =>
         {
             var laser = clocks[i] is { } c ? new LaserTime(up[i], down[i], off[i], c.CycleSeconds, c.Learned) : null;
+            var ores = log.Drops.GroupBy(d => d.Ore).ToDictionary(g => g.Key, g => g.Sum(d => d.Units));
             return new MoonPilot(log.Source.Pilot, log.Drones ? "Drones" : "Lasers", log.Source.Session,
                 log.Drops.Sum(d => d.Units), log.Drops.Where(d => d.Bonus).Sum(d => d.Units),
-                log.Drops.GroupBy(d => d.Ore).ToDictionary(g => g.Key, g => g.Sum(d => d.Units)),
+                ores, windows[i].Rates(ores,Elapsed(now,since,log.Source.Session),log.Error == null && log.Unparsed == 0),
                 laser, log.Unparsed, log.Error, log.Drops);
         }).ToArray();
-        return new(since,active,pilots);
+        var fleet = new MiningWindows();
+        foreach (var pilot in windows) fleet.Include(pilot);
+        var totals = pilots.SelectMany(p => p.Ores).GroupBy(k => k.Key).ToDictionary(g => g.Key,g => g.Sum(k => k.Value));
+        return new(since,active,pilots,fleet.Rates(totals,Elapsed(now,since,since),
+            logs.All(l => l.Error == null && l.Unparsed == 0)));
     }
 
     internal void Save(string path, bool running)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var data = new { Schema = "eqmcom.moon.v1", SavedUtc = DateTimeOffset.UtcNow, Running = running,
-            Timing = "Estimated paired laser-seconds after first cycle. Shared breaks excluded. Bonus units included.", Report = this };
+            Timing = "Laser uptime sums both lasers and excludes shared breaks. Active m³/s uses overlapping cycles once or estimated drone flights. Session m³/s includes breaks since tracking or log start, whichever is later. Both include bonuses.", Report = this };
         using (var temp = File.Create(path + ".tmp")) JsonSerializer.Serialize(temp, data);
         File.Move(path + ".tmp", path, true);
     }

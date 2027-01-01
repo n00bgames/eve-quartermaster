@@ -114,7 +114,7 @@ public partial class CombatWindow
         Reuse.Content = saved == null ? "" :
             $"Reconnect until {saved.Expires.ToLocalTime():g}  •  {(saved.Hauling ? "Combat + hauling" : saved.Archive ? "Save combat" : "Live totals only")}";
         SavedPanel.Visibility = saved == null ? Visibility.Collapsed : Visibility.Visible;
-        LinkStatus.Text = saved == null ? "Local only" : "Saved link available. A new code takes priority.";
+        LinkStatus.Text = saved == null ? "No separate Journey link" : "Saved link available. A new code takes priority.";
     }
 
     private void ForgetOnPC(object sender, RoutedEventArgs e)

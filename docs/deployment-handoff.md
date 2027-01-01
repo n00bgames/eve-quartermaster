@@ -1,5 +1,9 @@
 # EQM deployment handoff
 
+## Fleet dashboard · 2.8.13
+
+Back up PostgreSQL. Keep Redis available and deploy the API, both workers and frontend together. Starting at 0136_ship_purchases, Alembic applies the 0123 dashboard branch and merge revisions through 0137_merge_purchase_dashboard. Confirm one head, both commander_sessions and commander_frames, anonymous denial and worker readiness. No new ESI scopes are required. Plan for around 720 account-owned snapshots per connected hour. Retain the schema and history during recovery. Older workers check for a matching schema head, so use a compatible migration-aware build for recovery. Downgrading the dashboard tables would erase session history.
+
 ## Yearly Wrap images · 2.8.12
 
 Keep schema 0136_ship_purchases. PNG export runs in the browser and uses the existing private report. Verify that pilot names default to hidden and that only selected stats appear in downloads. Clipboard support depends on the browser and a secure context.

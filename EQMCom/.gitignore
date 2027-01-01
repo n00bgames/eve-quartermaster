@@ -28,6 +28,9 @@
 !ResourceProbe.cs
 !MoonBoard.cs
 !MoonMining.cs
+!OreVolumes.cs
 !MoonWindow.xaml
 !MoonWindow.xaml.cs
 !MoonVerification.cs
+!FleetDashboard.cs
+!MonitorDrawer.cs

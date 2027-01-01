@@ -1,5 +1,23 @@
 # EQM screenshot gallery
 
+## Commander and fleet dashboard · 2.8.13
+
+Synthetic six-pilot session with laser and drone mining. [Release notes](releases/v2.8.13.md) · [Capture receipt](../static/ss/v2.8.13/capture-receipt.json)
+
+![Commander with per-pilot m³/s and fleet totals by ore](../static/ss/v2.8.13/commander-rates.png)
+
+![Expanded dashboard with fleet and individual ore rates](../static/ss/v2.8.13/ore-rates.png)
+
+![Tablet monitor with mining rates beside both recorders](../static/ss/v2.8.13/mining-tablet.png)
+
+![One Commander window with two recorders](../static/ss/v2.8.13/commander-drawer.png)
+
+![Dashboard pairing screen](../static/ss/v2.8.13/commander-link.png)
+
+![Replaying an earlier session](../static/ss/v2.8.13/fleet-history.png)
+
+![Comparing focused and background samples](../static/ss/v2.8.13/fleet-profile.png)
+
 ## Yearly Wrap · Share image (2.8.12)
 
 Synthetic account and pilots. [Release notes](releases/v2.8.12.md) · [Capture receipt](../static/ss/v2.8.12/capture-receipt.json)

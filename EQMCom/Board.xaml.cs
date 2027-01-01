@@ -61,6 +61,33 @@ partial class Board : Window
         }
         Closing += (_, e) =>
         {
+            if(dashboard?.Connected==true && secondRecorder?.SessionInProgress!=true &&
+                combat?.SessionInProgress!=true && moon?.Running!=true)
+            {
+                e.Cancel=true;
+                if(!exitingDashboard)
+                {
+                    exitingDashboard=true;
+                    Dispatcher.InvokeAsync(async ()=>{
+                        if(dashboard!=null)await dashboard.FinishBeforeExit();
+                        exitingDashboard=false;
+                        Close();
+                    });
+                }
+                return;
+            }
+            if(secondRecorder?.SessionInProgress==true)
+            {
+                e.Cancel=true;
+                Dispatcher.InvokeAsync(()=>{Restore();secondRecorder?.RestoreWindow();});
+                return;
+            }
+            if(combat?.SessionInProgress==true)
+            {
+                e.Cancel=true;
+                Dispatcher.InvokeAsync(()=>{Restore();combat?.RestoreWindow();});
+                return;
+            }
             if (moon?.Running != true) return;
             e.Cancel = true;
             Dispatcher.InvokeAsync(() => { Restore(); OpenMoon(this, new()); });
@@ -77,6 +104,8 @@ partial class Board : Window
         Rate.ValueChanged += (_, _) => ConfigureVoice();
         LoadOutputs();
         ConfigureVoice();
+        if(!test)SetupDrawer();
+        Closed+=(_,_)=>ReleaseProbe();
         timer.Tick += (_, _) => Tick();
         Loaded += (_, _) => Draw();
         Track.SizeChanged += (_, _) => UpdateProgress();
@@ -130,8 +159,14 @@ partial class Board : Window
     {
         Pause();
         Draw();
-        new CombatWindow(this) { Owner = this }.ShowDialog();
+        if(combat==null)
+        {
+            combat=new CombatWindow(this){Owner=this};
+            combat.Closed+=(_,_)=>{combat=null;CombatButton.Content="Record combat";};
+        }
+        combat.RestoreWindow();
     }
+    private CombatWindow? combat;
 
     private static readonly string AudioFile = Path.Combine(AppContext.BaseDirectory, "voice-output.txt");
     private bool changingDevices;

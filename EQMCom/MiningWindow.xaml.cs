@@ -238,6 +238,7 @@ partial class MiningWindow : Window
             var temp = dialog.FileName + "." + Guid.NewGuid().ToString("N") + ".tmp";
             File.WriteAllText(temp, payload);
             File.Move(temp, dialog.FileName, true);
+            (Owner as Board)?.ReportManualMining(total);
             original = first;
             baseline = JsonSerializer.Serialize(op);
             Feedback.Text = "Report saved locally. Reopen the JSON file to review or edit.";

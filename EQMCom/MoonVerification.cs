@@ -87,7 +87,36 @@ static partial class Verification
                       saved.IsDrone(p.Pilot)==logs[i].Drones).All(ok=>ok), "independent drone roles, totals and persistence");
         }
         for (int i=0;i<6;i++) logs[i].Drones = setup.IsDrone(logs[i].Source.Pilot);
-        result = MoonSnapshot.Calculate(logs,since);
+        result = MoonSnapshot.Calculate(logs,since,since.AddSeconds(140));
+        var rates = result.Pilots[0].Rates;
+        Check(result.Rates.ByOre["Brimful Sylvite"] is { VolumeM3:23790m, ActiveSeconds:120, ActiveM3PerSecond:198.25m }
+            && result.Rates.Total.SessionSeconds==140,"fleet ore uses union across pilots and drone flights");
+        Check(rates.Total is { VolumeM3:15000m, ActiveSeconds:100, ActiveM3PerSecond:150m, SessionSeconds:140 } &&
+            rates.ByOre["Brimful Sylvite"].ActiveM3PerSecond == 50m &&
+            rates.ByOre["Coesite"] is { VolumeM3:10000m, ActiveM3PerSecond:null } &&
+            result.At(since.AddSeconds(200)).Pilots[0].Rates.Total is {SessionM3PerSecond:75m, ActiveM3PerSecond:150m},
+            "paired elapsed time, bonus volume without cycles, session downtime");
+        Check(result.Pilots[5].Rates.Total is { VolumeM3:290m, ActiveSeconds:100, ActiveM3PerSecond:2.9m },
+            "drone return estimates");
+        var source = logs[0].Source with {Path=Path.Combine(folder,"mixed.txt")};
+        var header = string.Join('\n',File.ReadLines(logs[0].Source.Path).Take(5)) + "\n";
+        MiningRates Mixed(string text, bool drones = false)
+        {
+            File.WriteAllText(source.Path,header+text);
+            var log = new MoonLog(source,drones,20);
+            Check(log.Read(since) && log.Error == null,"rate sample");
+            return MoonSnapshot.Calculate([log],since,since.AddSeconds(60)).Pilots[0].Rates;
+        }
+        var mixed = Yield(20,100).Replace("Brimful Sylvite","Veldspar") + Yield(20,3) + Yield(40,2);
+        var split = Mixed(mixed);
+        Check(split.Total is { VolumeM3:60m, ActiveM3PerSecond:1.5m, SessionM3PerSecond:1m } &&
+            split.ByOre["Veldspar"].ActiveM3PerSecond == 0.5m && split.ByOre["Brimful Sylvite"].ActiveM3PerSecond == 1.25m,
+            "different unit volumes, parallel ores, solo cycle and break");
+        var unknown = Mixed(mixed.Replace("Veldspar","Unknown ore"));
+        Check(unknown.Total.SessionM3PerSecond == null && unknown.ByOre["Brimful Sylvite"].VolumeM3 == 50m,
+            "missing ore volume doesn't understate the total");
+        Check(Mixed(Yield(20,2)+Yield(22,3),true).Total.ActiveM3PerSecond == null &&
+            Mixed(Yield(20,2)+Yield(22,3)+Yield(40,3),true).Total.ActiveSeconds == 40,"clustered drone returns");
         Check(result.ActiveSeconds == 100 && result.LaserUnits == 7350 && result.DroneUnits == 29,"moon units and shared break");
         Check(result.Pilots[0].Lasers is { Learned:true, CycleSeconds:20, UpSeconds:200, DownSeconds:0 } &&
             result.Pilots[1].Lasers is {UpSeconds:140, DownSeconds:60, AllOffSeconds:20} &&
@@ -125,7 +154,8 @@ static partial class Verification
             if (voice.Available) Check(voice.TestToMemory(null) > 0, "laser speech to memory");
         }
         var window = new MoonWindow(board,true);
-        window.PreviewSession(logs,result,() => Render(window,"moon",new Size(1084,754)));
+        VerifyDashboard(result,logs);
+        window.PreviewSession(logs,result,() => Render(window,"moon",new Size(1084,798)));
         var sampleBoard = new Board(true);
         sampleBoard.ShowMoonRoster(result.Pilots.Select(p=>p.Pilot).ToArray(),logs.Select(l=>l.Drones).ToArray(),result,true,false);
         Check(sampleBoard.MoonCards.Children.Count==6 && sampleBoard.MoonButton.Content.ToString()=="Moon • Live","moon board status");
@@ -147,8 +177,60 @@ static partial class Verification
         result.Save(save,true);
         result.Save(save,false);
         using var json = JsonDocument.Parse(File.ReadAllText(save));
+        Check(json.RootElement.GetProperty("Report").GetProperty("Pilots")[0].GetProperty("Rates")
+            .GetProperty("ByOre").GetProperty("Brimful Sylvite").GetProperty("ActiveM3PerSecond").GetDecimal() == 50m,"saved ore rate");
         Check(!json.RootElement.GetProperty("Running").GetBoolean() &&
             json.RootElement.GetProperty("Report").GetProperty("DroneUnits").GetInt64() == 29,"moon autosave");
         Console.WriteLine("Moon mining yield, timing, voice thresholds, group suppression, recovery, roles, resume, partial lines, cutoff, truncation and autosave passed.");
+    }
+
+    private static void VerifyDashboard(MoonSnapshot mining,MoonLog[] logs)
+    {
+        var board=new Board(true);
+        var at=mining.FromUtc;
+        var p=new Report("Scout",at,at,[],[]);
+        var combat=new CombatRecorder.Recording(CombatRecorder.Schema,at,at,false,"Recording",false,p);
+        var hauler=combat with {Pilot=p with {Listener="Freighter"},
+            Hauling=new HaulReport([new HaulTrip([new HaulEvent(at,"Undock",null),new HaulEvent(at.AddSeconds(10),"Jump",1,"A","B")])])};
+        var resource=new ResourceFrame(at,98304,44320,72840,153600,7900,180,0,2,151,
+            [new ResourceClient(1,"Focused",1800,3300,2.4,450,30,0,1450)]);
+        board.ReportRecording(1,combat);
+        board.ReportRecording(2,hauler);
+        board.ReportMining(mining,true);
+        board.BeginDashboard();
+        var body=JsonSerializer.Serialize(board.DashboardSample(1,false,resource));
+        using var json=JsonDocument.Parse(body);
+        var root=json.RootElement;
+        Check(root.GetProperty("Recorders").GetArrayLength()==2 &&
+            root.GetProperty("Recorders")[1].GetProperty("Hauling").GetProperty("Jumps").GetInt32()==1 &&
+            root.GetProperty("Mining").GetProperty("Pilots")[0].GetProperty("Cycles").GetInt32()==10 &&
+            root.GetProperty("Mining").GetProperty("Pilots")[0].GetProperty("Rates").GetProperty("Total")
+                .GetProperty("ActiveM3PerSecond").GetDecimal()==150m &&
+            !body.Contains("Drops") && !body.Contains("Events") && !body.Contains("Listener"),"dashboard projection");
+        File.WriteAllText(Path.Combine("obj","dashboard-sample.json"),body);
+        board.ReportRecording(1,combat with {State="Stopped"});
+        board.BeginDashboard();
+        Check(!board.AlreadyRecording(2,"Scout") && board.AlreadyRecording(1,"Freighter"),"independent dashboard slots");
+        var link=new FleetLinkWindow(board);
+        Render(link,"dashboard",new Size(514,390));
+        link.Close();
+        board.SetupDrawer();
+        new System.Windows.Interop.WindowInteropHelper(board).EnsureHandle();
+        var primary=new CombatWindow(board){Owner=board};
+        primary.RestoreWindow();
+        var second=board.SecondRecorder();
+        second.RestoreWindow();
+        Check(!primary.IsVisible && !second.IsVisible && second.Mode.SelectedIndex==1 &&
+            second==board.SecondRecorder() && primary!=second,"independent docked recorders");
+        var resources=new ResourceWindow(board,true){Owner=board};
+        resources.ShowFrame(resource);
+        board.DockTool(resources,"Resources");
+        var docked=new MoonWindow(board,true){Owner=board};
+        board.DockTool(docked,"Moon mining");
+        docked.PreviewSession(logs,mining,()=>Render(board,"drawer",new Size(1130,814)));
+        board.ShowHome();
+        second.Close();primary.Close();resources.Close();docked.Close();
+        board.Close();
+        Console.WriteLine("Simultaneous mining, combat, hauling and resource sample passed.");
     }
 }
