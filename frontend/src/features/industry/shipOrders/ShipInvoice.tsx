@@ -4,6 +4,8 @@ import {api} from "../../../lib/api";
 import {BUILTIN_MARKET_HUBS,type MarketAppraisal} from "../../../types/market";
 import {cents,materialGroups,money,orderPreview,priceDifference,reconcilePurchases,type Build,type Chain,type Draft,type Invoice,type Rate} from "./invoice";
 import type {Order} from "./ShipOrders";
+import type {Material} from "../../manufacturing/buildPlanner";
+import {materialChanges,quotedPreview} from "./invoice";
 import "./invoice.css";
 
 function HullTotals({totals}:{totals:string[]}){
@@ -107,27 +109,71 @@ export function CustomerInvoice({invoice,order}:{invoice:Invoice;order:Pick<Orde
       })}
     </section>)}
     <div className="so-row inv-sub"><span>Materials subtotal</span><strong>{money(invoice.materials)}</strong></div>
-    <HullTotals totals={invoice.hull_totals}/>
-    <BuildCosts builds={invoice.builds}/>
+    <Breakdown hulls={invoice.hull_totals} builds={invoice.builds} at={invoice.breakdown_at}/>
     {!!invoice.charges.length&&<div className="inv-heading">Other charges</div>}
     {invoice.charges.map((line,i)=><div key={i} className="so-row inv-item"><span>{line.name}</span><b>{money(line.total)}</b></div>)}
     <div className="so-row inv-total"><strong>Estimated total</strong><b>{money(invoice.total)} ISK</b></div>
   </section>;
 }
 
+function Breakdown({hulls,builds,at}:{hulls:string[];builds:Build[];at?:string}){
+  const detail=<><HullTotals totals={hulls}/><BuildCosts builds={builds}/></>;
+  if(!at||(!hulls.length&&!builds.length))return detail;
+  return <details className="inv-costs"><summary>Historical breakdown · {stamp(at)}</summary>
+    <small>These original hull and build figures predate the price revision. Only the material lines above and other charges determine this estimate.</small>
+    {detail}</details>;
+}
+
+function QuoteChanges({shared,bill}:{shared:Invoice;bill:ReturnType<typeof orderPreview>}){
+  const previous=new Map(shared.lines.map(line=>[line.name,line]));
+  const rows=bill.lines.flatMap(line=>{
+    const old=previous.get(line.item.name);
+    previous.delete(line.item.name);
+    if(line.total===null)return [];
+    const difference=line.total-BigInt(old?.total??"0");
+    const price=line.unit===null?"—":money(line.unit);
+    if(!difference&&old&&old.quantity===line.quantity)return [];
+    return [{name:line.item.name,difference,
+      note:(old?old.quantity.toLocaleString()+" × "+money(old.unit):"New")+" → "+line.quantity.toLocaleString()+" × "+price}];
+  });
+  for(const old of previous.values())rows.push({name:old.name,difference:-BigInt(old.total),note:"Removed"});
+  const fees=bill.extras-(BigInt(shared.total)-BigInt(shared.materials));
+  if(fees)rows.push({name:"Other charges",difference:fees,note:"Combined fees"});
+  if(!rows.length)return null;
+  const abs=(value:bigint)=>value<0n?-value:value;
+  rows.sort((a,b)=>abs(a.difference)>abs(b.difference)?-1:abs(a.difference)<abs(b.difference)?1:0);
+  return <details className="inv-delta">
+    <summary>Compare with shared estimate · {rows.length} {rows.length===1?"change":"changes"}</summary>
+    <small>Quantity × charge per unit, before → after. Largest changes first.</small>
+    {rows.map((row,i)=><div key={i} className="so-row inv-item">
+      <div>{row.name}<small>{row.note}</small></div>
+      <strong>{row.difference<0n?"−":row.difference>0n?"+":""}{money(abs(row.difference))} ISK</strong>
+    </div>)}
+  </details>;
+}
+
 type Props={
+  items:Material[];
   chains:Chain[];order:Order;draft:Draft;shared:Invoice|null;
   busy:boolean;setBusy:(value:boolean)=>void;update:(draft:Draft)=>void;
-  save:(quantities?:Record<number,number>,stock?:Record<number,number>)=>void;hide:()=>void;
+  save:(quantities?:Record<number,number>,stock?:Record<number,number>,keep?:boolean)=>void;hide:()=>void;
 };
 type Basis="sell"|"buy"|"split";
 const clean=(s:string)=>s.replace(/,/g,"").trim();
 
-export function InvoiceEditor({chains,order,draft,shared,busy,setBusy,update,save,hide}:Props){
+export function InvoiceEditor({chains,items,order,draft,shared,busy,setBusy,update,save,hide}:Props){
   const [hub,setHub]=useState("jita");
   const [basis,setBasis]=useState<Basis>("sell");
   const [feedback,message]=useState("");
-  const bill=orderPreview(chains,draft);
+  const [rebuild,setRebuild]=useState(false);
+  const live=orderPreview(chains,draft);
+  const quoted=quotedPreview(shared,items,draft,live);
+  const keeping=!!quoted&&!rebuild;
+  const bill=keeping?quoted:live;
+  const planRevision=reconcilePurchases(live.lines,shared);
+  const changes=shared?.actual?materialChanges(shared,planRevision.lines):[];
+  const historical=keeping&&shared?(shared.breakdown_at??(bill.lines.some((l,i)=>l.unit!==BigInt(shared.lines[i].unit))?shared.shared_at:undefined)):undefined;
+  const delta=shared&&bill.ready?bill.total-BigInt(shared.total):null;
   const revision=reconcilePurchases(bill.lines,shared);
   const {charges,prices}=draft;
   const targets=bill.lines;
@@ -178,6 +224,20 @@ export function InvoiceEditor({chains,order,draft,shared,busy,setBusy,update,sav
         <button onClick={appraise} disabled={!targets.length}><RefreshCw size={15}/>Pull appraisal</button>
       </div>
     </div>
+    {shared?.actual&&<div className="inv-basis so-stack">
+      <label>Estimate materials<select value={keeping?"quoted":"plan"} onChange={e=>setRebuild(e.target.value==="plan")}>
+        <option value="quoted" disabled={!quoted}>Keep quoted quantities and stock · {shared.lines.length} lines</option>
+        <option value="plan">Rebuild from current plan and stock · {live.lines.length} lines</option>
+      </select></label>
+      <small>{keeping?"Update prices and fees without replacing the quoted materials. Finished components in your hangar won’t remove their inputs.":"The current manufacturing plan and hangar stock will replace the quoted quantities."}</small>
+      {!quoted&&<p role="alert">The saved material names cannot all be matched to this recipe. Check the changes before updating.</p>}
+      {!!changes.length&&<details><summary>Current plan differs from the quote · {changes.length} material {changes.length===1?"change":"changes"}</summary>
+        <small>Quoted quantity → current plan. Stock and build choices can change which inputs appear.</small>
+        {changes.map(line=><div key={line}>{line}</div>)}
+      </details>}
+      {keeping&&planRevision.conflict&&<small>Quoted quantities cover your receipts. Rebuilding would leave some purchases uncovered.</small>}
+      {keeping&&planRevision.conflict&&<details><summary>Purchases affected by rebuilding</summary><small>{planRevision.conflict}</small></details>}
+    </div>}
     <small>Prices are in ISK per unit. Customer charges follow the appraisal for each item across both sections. Choose Use market to clear an override. All three prices appear on the customer link when shared.</small>
     <small>Blank stock costs use the quoted charge. Confirmed purchases show the average paid per unit and replace planned costs.</small>
     {feedback&&<small role="status">{feedback}</small>}
@@ -193,8 +253,7 @@ export function InvoiceEditor({chains,order,draft,shared,busy,setBusy,update,sav
       </section>)}
       <div className="so-row inv-sub"><span>Materials subtotal</span><strong>{money(bill.materials)} ISK</strong></div>
     </div>
-    <HullTotals totals={bill.hullTotals}/>
-    <BuildCosts builds={bill.builds}/>
+    <Breakdown hulls={bill.hullTotals} builds={bill.builds} at={historical}/>
     <div className="so-row"><h3>Other charges</h3>
       <button disabled={charges.length>=20} onClick={()=>change({charges:[...charges,{label:"",amount:""}]})}><Plus size={15}/>Add charge</button>
     </div>
@@ -211,7 +270,14 @@ export function InvoiceEditor({chains,order,draft,shared,busy,setBusy,update,sav
       bill.unnamed?<p role="alert">Give each priced charge a description.</p>:
       bill.unresolved?<p role="alert">Add missing recipes or switch those items to Buy.</p>:
       !!bill.missing&&<small>{bill.missing} unpriced. Pull an appraisal or enter unit prices before sharing. Enter 0 to waive a line.</small>}
-    {revision.conflict&&<p role="alert">{revision.conflict} You can still save a private draft.</p>}
+    {delta!==null&&<div className="so-row inv-comparison">
+      <span>{keeping?"Keeping quoted materials":"Using current plan"} · {bill.lines.length} lines</span>
+      <strong>{delta===0n?"Matches the shared estimate":money(delta<0n?-delta:delta)+" ISK "+(delta<0n?"below":"above")+" the shared estimate"}</strong>
+    </div>}
+    {shared&&bill.ready&&<QuoteChanges shared={shared} bill={bill}/>}
+    {revision.conflict&&<div role="alert">{revision.conflict}You can still save a private draft.
+      {quoted&&<button onClick={()=>setRebuild(false)}>Keep quoted quantities</button>}
+    </div>}
     <div className="so-row">
       <div className="so-description">
         <strong>{shared?(shared.hidden?"Hidden estimate":"Customer estimate")+" · "+money(shared.total)+" ISK":"Private draft"}</strong>
@@ -223,7 +289,7 @@ export function InvoiceEditor({chains,order,draft,shared,busy,setBusy,update,sav
         <button disabled={bill.invalid} onClick={()=>save()}>Save draft</button>
         <button className="so-gold" disabled={!bill.ready||!!revision.conflict} onClick={()=>save(
           Object.fromEntries(bill.lines.map(l=>[l.item.id,l.quantity])),
-          Object.fromEntries(bill.lines.filter(l=>l.on_hand).map(l=>[l.item.id,l.on_hand])))}>
+          Object.fromEntries(bill.lines.filter(l=>l.on_hand).map(l=>[l.item.id,l.on_hand])),keeping)}>
           {shared?"Update customer estimate":"Save & share estimate"}</button>
       </div>
     </div>

@@ -63,14 +63,14 @@ export function OrderPlan({orderId,blueprints,exit,onMarket}:Props){
   const builds=useMemo(()=>snapshot?hullBuilds(snapshot,saved,order?.quantity??1):[],[snapshot,saved,order?.quantity]);
   const active=builds[index],result=active?.result;
   const valid=!!builds.length&&builds.every(b=>b.result);
-  async function save(publish_quantities?:Record<number,number>,publish_stock?:Record<number,number>){
+  async function save(publish_quantities?:Record<number,number>,publish_stock?:Record<number,number>,keep_quoted_materials=false){
     if(!order)return;
     setBusy(true);setError("");
     try{
       const prices=Object.fromEntries(Object.entries(draft.prices).filter(([k,r])=>
         (r.price||r.market||r.stock_cost||r.purchase_cost)&&snapshot?.items.some(i=>i.id===Number(k))));
       const res=await api<Pick<Order,"revision"|"job">&{shared:Invoice|null}>(url+"/plan",{method:"PUT",
-        body:JSON.stringify({revision:order.revision,plan:saved,invoice:{...draft,prices},publish_quantities,publish_stock})});
+        body:JSON.stringify({revision:order.revision,plan:saved,invoice:{...draft,prices},publish_quantities,publish_stock,keep_quoted_materials})});
       setOrder({...order,revision:res.revision,job:res.job});setShared(res.shared);setDirty(false);
       notify(publish_quantities?"Estimate saved for the customer link.":"Plan saved for this order.");
     }catch(e){setError(problem(e));}finally{setBusy(false);}
@@ -196,7 +196,7 @@ export function OrderPlan({orderId,blueprints,exit,onMarket}:Props){
         onRecipe={material=>{select(material.id);edit(!material.recipe);editor.current?.scrollIntoView({block:"start"});}}/>
     </fieldset></section>}
     {valid&&<section className="so-box" ref={invoiceRef} style={{scrollMarginTop:140}}>
-      <InvoiceEditor chains={builds.map(b=>b.result!)} draft={draft} order={order} shared={shared}
+      <InvoiceEditor key={shared?.shared_at??"new"} chains={builds.map(b=>b.result!)} items={snapshot.items} draft={draft} order={order} shared={shared}
         busy={busy||editing} setBusy={setBusy} save={save} hide={hide}
         update={d=>{setDraft(d);setDirty(true);notify("");setError("");}}/>
       {error&&<p role="alert">{error}</p>}

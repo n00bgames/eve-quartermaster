@@ -101,8 +101,25 @@ def cents(value):
     return int(Decimal(value) * 100)
 
 
-def publish(row, plan, items, stock, draft, quantities, expected_stock):
+def publish(row, plan, items, stock, draft, quantities, expected_stock, *, previous=None):
     by_id = {i["id"]: i for i in items}
+    if previous is not None:
+        # The published material list and stock split are authoritative for a
+        # price revision. Current hangar stock can include completed assemblies.
+        names = {i["name"]: i["id"] for i in items}
+        lines = previous["lines"]
+        if (len(names) != len(items) or len({l["name"] for l in lines}) != len(lines)
+                or any(l["name"] not in names or "on_hand" not in l for l in lines)):
+            raise HTTPException(409, "Cannot match the saved materials. Review the manufacturing plan.")
+        billed = {names[l["name"]]: l["quantity"] for l in lines}
+        used = Counter({names[l["name"]]: l["on_hand"] for l in lines if l["on_hand"]})
+        batches = []
+    else:
+        billed, used, batches = plan_quantities(row, plan, by_id, stock)
+    return price_invoice(by_id, billed, used, batches, draft, quantities, expected_stock, previous)
+
+
+def plan_quantities(row, plan, by_id, stock):
     available = Counter()
     for bucket in stock:
         if set(plan.selected).intersection(bucket["keys"]):
@@ -115,6 +132,10 @@ def publish(row, plan, items, stock, draft, quantities, expected_stock):
         billed.update(amounts)
     # The total needed for a bought item stays constant even when stock changes.
     used = initial - available
+    return billed, used, batches
+
+
+def price_invoice(by_id, billed, used, batches, draft, quantities, expected_stock, previous):
     if ({str(k): v for k, v in billed.items()} != quantities
             or {str(k): v for k, v in used.items()} != expected_stock):
         raise HTTPException(409, "Materials changed. Refresh stock and check the invoice before sharing.")
@@ -146,9 +167,9 @@ def publish(row, plan, items, stock, draft, quantities, expected_stock):
         for key, (quantity, inputs) in reversed(builds.items()):
             cost = sum((costs[k] * qty + need[k] // 2) // need[k] for k, qty in inputs.items())
             costs[key] += cost
-            prefix = f"#{index} · " if plan.other_builds else ""
+            prefix = f"#{index} · " if len(batches) > 1 else ""
             breakdown.append(dict(name=prefix + by_id[key]["name"], quantity=quantity, total=str(cost)))
-    materials = sum(hull_totals)
+    materials = sum(int(line["total"]) for line in lines)
     total = materials
     for charge in draft.charges:
         if not charge.amount:
@@ -160,6 +181,15 @@ def publish(row, plan, items, stock, draft, quantities, expected_stock):
         total += amount
     if not lines and not extras:
         raise HTTPException(422, "Add a line before sharing an invoice.")
-    return dict(lines=lines, charges=extras, builds=breakdown, materials=str(materials),
-                hull_totals=list(map(str, hull_totals)) if plan.other_builds else [],
-                total=str(total), shared_at=datetime.now(timezone.utc).isoformat())
+    result = dict(lines=lines, charges=extras, builds=breakdown, materials=str(materials),
+                  hull_totals=list(map(str, hull_totals)) if len(batches) > 1 else [],
+                  total=str(total), shared_at=datetime.now(timezone.utc).isoformat())
+    if previous is not None:
+        # Old quotes contain rolled-up costs, not the original per-hull allocation.
+        # Keep those figures explicitly dated instead of inventing a new split.
+        result["builds"] = previous["builds"]
+        result["hull_totals"] = previous["hull_totals"]
+        prior_rates = {l["name"]: l["unit"] for l in previous["lines"]}
+        if previous.get("breakdown_at") or any(prior_rates[l["name"]] != l["unit"] for l in lines):
+            result["breakdown_at"] = previous.get("breakdown_at") or previous["shared_at"]
+    return result

@@ -479,6 +479,7 @@ class Save(Payload):
     invoice: ship_invoice.Draft | None = None
     publish_quantities: ship_invoice.Quantities | None = Field(default=None, max_length=2000)
     publish_stock: ship_invoice.Quantities = Field(default_factory=dict, max_length=2000)
+    keep_quoted_materials: StrictBool = False
 
 
 def chain(db, product, manual):
@@ -535,7 +536,7 @@ def load_plan(order_id: int, user=Depends(planner), db: Session = Depends(get_db
 
 
 class Purchase(Sharing):
-    entries: list[ship_purchases.PurchaseLine] = Field(min_length=1, max_length=150)
+    entries: list[ship_purchases.PurchaseLine] = Field(max_length=150)
     image: str | None = Field(default=None, min_length=1, max_length=6990508)
 
 
@@ -638,9 +639,15 @@ def save_plan(order_id: int, data: Save, user=Depends(planner), db: Session = De
     if data.publish_quantities is not None:
         if not data.invoice:
             raise HTTPException(422, "Include invoice prices before sharing.")
-        stock = build_planner.with_inventory(db, user, row.product_id, items)["stock"] if data.plan.selected else []
+        previous = None
+        if data.keep_quoted_materials:
+            existing = linked_job(db, row)
+            if not existing or not existing.customer_invoice:
+                raise HTTPException(409, "Share an estimate before revising its prices.")
+            previous = existing.customer_invoice
+        stock = build_planner.with_inventory(db, user, row.product_id, items)["stock"] if data.plan.selected and previous is None else []
         shared = ship_invoice.publish(row, data.plan, items, stock, data.invoice,
-                                      data.publish_quantities, data.publish_stock)
+                                      data.publish_quantities, data.publish_stock, previous=previous)
     job = save_job(db, row, data.plan, items)
     if data.invoice is not None:
         job.invoice_draft = data.invoice.model_dump(mode="json")

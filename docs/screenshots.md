@@ -1,5 +1,17 @@
 # EQM screenshot gallery
 
+## Ship order quotes and receipts · 2.8.14
+
+Synthetic order and receipts. [Guide](ship-orders.md) · [Release notes](releases/v2.8.14.md) · [Capture receipt](../static/ss/v2.8.14/capture-receipt.json)
+
+![Keeping the quoted quantities when the plan no longer covers purchases](../static/ss/v2.8.14/quote-materials.png)
+
+![Comparing an edited price with the saved customer estimate](../static/ss/v2.8.14/quote-prices.png)
+
+![Recording a freight expense with a pasted receipt](../static/ss/v2.8.14/receipt-entry.png)
+
+![Sharing evidence without charging again on mobile](../static/ss/v2.8.14/receipt-proof-mobile.png)
+
 ## Commander and fleet dashboard · 2.8.13
 
 Synthetic six-pilot session with laser and drone mining. [Release notes](releases/v2.8.13.md) · [Capture receipt](../static/ss/v2.8.13/capture-receipt.json)

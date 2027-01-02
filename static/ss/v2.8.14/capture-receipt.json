@@ -1,0 +1,40 @@
+{
+  "application_version": "2.8.13",
+  "status": "Unreleased ship order fixes for 2.8.14.",
+  "captured_at": "2027-01-02T03:20:04.9171895Z",
+  "source_commit": "d5e4338897ad1398160a26d8fe5dba2763b5f691",
+  "working_tree": "Local changes to quote revisions, purchase records and receipts before release.",
+  "method": "frontend/tests/shipOrders.browser.test.mjs with the production Vite bundle in headless Edge. Desktop captures at 1512x1810 and screenshot-only mobile view at 390x900.",
+  "provenance": "Synthetic order, stock, jobs, market quotes and screenshot fixtures. Local FastAPI TestClient endpoints through backend/tests/ship_orders_preview.py in isolated Docker with SQLite. Browser simulated paste events and local wallet OCR.",
+  "limitations": "Simulated login and external services. No production data or private screenshots.",
+  "files": [
+    {
+      "filename": "quote-materials.png",
+      "bytes": 41172,
+      "width": 1142,
+      "height": 268,
+      "sha256": "2dd2296466e7b2962846faa499cc38e2b3f647911eabc50ac7ab8b24229d6882"
+    },
+    {
+      "filename": "quote-prices.png",
+      "bytes": 14442,
+      "width": 1142,
+      "height": 96,
+      "sha256": "584a2f0553363d339d73fa625b95d7a4ae06fb1424b65c746404425434dea8b1"
+    },
+    {
+      "filename": "receipt-entry.png",
+      "bytes": 49385,
+      "width": 1142,
+      "height": 451,
+      "sha256": "483d8c9753632a729d8921c43368c98d7ab2da80000dab8003e438079f8ed357"
+    },
+    {
+      "filename": "receipt-proof-mobile.png",
+      "bytes": 30601,
+      "width": 336,
+      "height": 380,
+      "sha256": "4dac00b79cf7c2dfdc23ddd14187f53393d6202136e417ce6a44d233f09245c4"
+    }
+  ]
+}

@@ -21,6 +21,16 @@
 .inv .inv-source {background:var(--base);padding:10px 12px;border-radius:6px;margin-top:16px}
 .inv-editor section:first-child .inv-source {margin-top:0}
 .inv .inv-source strong {color:var(--accent)}
+.inv .inv-basis {background:var(--base);padding:14px;border-radius:9px;border:1px solid var(--line);gap:8px}
+.inv .inv-basis select {max-width:100%;width:100%}
+.inv .inv-basis summary,.inv .inv-delta summary {cursor:pointer;color:var(--accent)}
+.inv .inv-basis details div {border-top:1px solid var(--line);padding:6px 0}
+.inv .inv-comparison {color:var(--accent)}
+.purchases .purchase-choice {min-width:0;display:grid;gap:6px}
+.purchases .purchase-choice select,.purchases .purchase-choice input {width:100%;min-width:0}
+.so .purchases .receipt-proof {display:flex;align-items:center;gap:8px;flex-direction:row}
+.so .purchases .receipt-proof input {width:17px;height:17px;min-height:0;flex:none}
+.purchases .purchase-record span {overflow-wrap:anywhere}
 .so-public .purchases {padding:18px 12px 12px;margin-inline:-12px;border-top:2px solid var(--line)}
 .purchases .purchase-totals,.purchases .purchase-record {display:grid;gap:10px}
 .purchases .purchase-record,.purchases .purchase-form {border:1px solid var(--line);background:var(--base);padding:14px;border-radius:9px}
@@ -37,7 +47,7 @@
 .purchases dialog img {display:block;margin-top:12px;max-width:100%;max-height:76dvh;object-fit:contain}
 @container (max-width:610px){
   .purchases .purchase-edit {grid-template-columns:1fr 1.5fr auto}
-  .purchases .purchase-edit label:first-child {grid-column:1/-1}
+  .purchases .purchase-choice {grid-column:1/-1}
 }
 .inv .inv-costs {font-size:13px;padding:12px;background:var(--base);border-radius:7px}
 .inv .inv-costs summary {cursor:pointer;color:var(--accent)}

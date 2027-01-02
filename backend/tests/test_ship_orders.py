@@ -591,6 +591,68 @@ def test_revise_estimate_with_new_stock_and_reordered_receipts(desk):
         dict(index=0,quantity=10,paid="20")])).json()["shared"]["actual"]["complete"]
 
 
+def test_price_revision_keeps_quoted_inputs_and_extra_receipt_proof(desk):
+    import base64
+    from io import BytesIO
+    from PIL import Image
+    s = desk
+    path = BASE+f"/{submit(s)}"
+    plan = dict(rootME=0,rootTE=0,componentME=0,componentTE=0,modes={},efficiencies={},times={},copies={},
+                selected=[],destination="",manual=[dict(product=638,output=1,inputs=[dict(id=34,quantity=135)])])
+    draft = dict(prices={"34":dict(price="4")},charges=[])
+    def share(rev, quantity, keep):
+        return s.c.put(path+"/plan",json=dict(revision=rev,plan=plan,invoice=draft,
+            publish_quantities={"34":quantity},publish_stock={},keep_quoted_materials=keep))
+    assert share(1,270,True).status_code == 409
+    assert share(1,270,False).status_code == 200
+    token = s.c.post(path+"/tracking/create",json={"revision":2}).json()["job"]["token"]
+    def public():
+        return s.c.post(BASE+"/public/tracking",json={"token":token}).json()["invoice"]
+    def purchase(rev, entries, image=None):
+        return s.c.post(path+"/purchases",json=dict(revision=rev,entries=entries,image=image))
+    assert purchase(3,[]).status_code == 422
+    assert purchase(3,[dict(name="  ",quantity=1,paid="1")]).status_code == 422
+    assert purchase(3,[dict(name="fee",index=0,quantity=1,paid="1")]).status_code == 422
+    assert purchase(3,[dict(name=" tritanium ",quantity=270,paid="1000"),
+        dict(name="Test item",quantity=1,paid="2.75")]).status_code == 200
+    assert purchase(4,[dict(name="TRITANIUM",quantity=1,paid="1")]).status_code == 422
+    proof = BytesIO()
+    Image.new("RGB",(64,24),"green").save(proof,"PNG")
+    png = base64.b64encode(proof.getvalue()).decode()
+    assert purchase(4,[],png).status_code == 200
+    before = public()
+    actual = before["actual"]
+    assert actual["total"] == "100275" and actual["complete"] and actual["unquoted"] == "275"
+    assert actual["receipts"][0]["other"][0]["name"] == "Test item"
+    assert actual["receipts"][1]["image"] and not actual["receipts"][1]["lines"]
+    assert purchase(5,[],png).status_code == 409
+    # A revised plan can no longer account for all purchased inputs.
+    plan["manual"][0]["inputs"][0]["quantity"] = 10
+    draft["prices"]["34"]["price"] = "4.10"
+    assert share(5,20,False).status_code == 409
+    assert share(5,20,True).status_code == 409
+    assert public() == before
+    assert share(5,270,True).status_code == 200
+    after = public()
+    assert after["total"] == "110700" and after["actual"] == actual
+    assert after["lines"][0]["quantity"] == 270 and after["lines"][0]["on_hand"] == 0
+    assert share(5,270,True).status_code == 409
+
+
+def test_unquoted_receipt_is_reconciled_when_material_is_added(monkeypatch):
+    from types import SimpleNamespace
+    from app.services import ship_purchases
+    proof = SimpleNamespace(id="proof", lines=[])
+    extra = SimpleNamespace(id="extra", lines=[dict(name="Demo   Part", quantity=4, paid="12345")])
+    monkeypatch.setattr(ship_purchases, "records", lambda *_: [proof,extra])
+    job = SimpleNamespace(customer_invoice=dict(lines=[]))
+    estimate = dict(lines=[dict(name="Demo Part",quantity=5,on_hand=5)])
+    ship_purchases.revise(None,job,estimate)
+    assert estimate["lines"][0]["on_hand"] == 1
+    assert extra.lines == [dict(index=0,quantity=4,paid="12345")]
+    assert proof.lines == []
+
+
 def test_split_keeps_matching_batch_checks(desk):
     s = desk
     path = BASE+f"/{submit(s)}"

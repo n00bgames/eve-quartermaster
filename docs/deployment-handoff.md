@@ -1,5 +1,9 @@
 # EQM deployment handoff
 
+## Ship order estimates and receipts · 2.8.14
+
+Back up PostgreSQL and keep schema 0137_merge_purchase_dashboard. Update the API, frontend and workers together. Verify that editing prices preserves purchased quantities and that screenshot-only receipts leave totals unchanged. Existing links and quotes require no manual migration. After a named purchase outside a quote is recorded, older builds can fail to read its JSON because it lacks a line index. Preserve purchase data and use a compatible build for recovery.
+
 ## Fleet dashboard · 2.8.13
 
 Back up PostgreSQL. Keep Redis available and deploy the API, both workers and frontend together. Starting at 0136_ship_purchases, Alembic applies the 0123 dashboard branch and merge revisions through 0137_merge_purchase_dashboard. Confirm one head, both commander_sessions and commander_frames, anonymous denial and worker readiness. No new ESI scopes are required. Plan for around 720 account-owned snapshots per connected hour. Retain the schema and history during recovery. Older workers check for a matching schema head, so use a compatible migration-aware build for recovery. Downgrading the dashboard tables would erase session history.

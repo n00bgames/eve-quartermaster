@@ -112,3 +112,13 @@ Compare **Estimated total** with the saved **Customer estimate**. **Save draft**
 When purchased units appear in inventory, the invoice counts them once. For example, if the order needs 150 units, 130 are in stock and 40 were purchased, the invoice lists 110 from stock and 40 purchased. This adjustment leaves the manufacturing stock calculation unchanged.
 
 Each purchased item must still appear in the revised estimate with at least the quantity already recorded. If an item conflicts, review the recipe and sourcing choices for the named material. You can save a private draft while you resolve the conflict.
+
+### Keeping quoted materials and attaching receipts (2.8.14)
+
+For an existing estimate with a stock breakdown, **Keep quoted quantities and stock** is the default when EQM can identify all the original items. It applies your draft prices and fees to the quoted units, even after finished components appear in inventory. The manufacturing chain still uses current inventory. If rates change, the previous per-hull and component breakdown is dated and shown for reference. The new total uses the revised material charges and fees.
+
+Use **Rebuild from current plan and stock** to change the quoted materials deliberately. Expand the material changes to review quantities, additions and removals. If rebuilding would drop purchased inputs, choose **Keep quoted quantities** to update prices safely. **Compare with shared estimate** lists the largest price and quantity changes first. **Save draft** keeps the customer copy unchanged. **Update customer estimate** publishes your revision.
+
+Under **Actual costs**, paste or choose a screenshot. Use **Enter item name** for an item or service outside the list. Matching names count against remaining quoted units. Unquoted expenses appear separately in the receipt and count once toward actuals. If a later quote includes the same item, its receipt follows that material. Review any extra rows the wallet reader finds. For proof of a cost already recorded, use **Screenshot only**. This option also works after the last purchase and leaves costs and quantities unchanged.
+
+The projected total adds remaining purchases at quoted rates to actual costs so far. It is an estimate until every outstanding unit has a recorded cost. The customer can see the entire attached screenshot, so crop private information before sharing.

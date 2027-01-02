@@ -4,6 +4,13 @@ All notable changes to EVE Quartermaster are tracked here.
 
 Version sections are written as user-facing release notes first, with implementation detail included where it helps operators understand deployment or testing impact.
 
+## [2.8.14] - 2027-01-02
+
+- Keep quoted quantities and stock by default when editing prices or fees. Completed components no longer remove purchased inputs from the customer estimate.
+- Compare the largest price changes before sharing. Choose to rebuild from the current plan when quantities need to change.
+- Enter purchases outside the quote by name or attach a screenshot without charging twice. See projected costs for outstanding purchases.
+- Update the Android wrapper to build 81. Existing estimates, receipts and tracking links remain in place.
+
 ## [2.8.13] - 2027-01-01
 
 - Run two independent recorders, Moon mining and Resources in one Commander beta.5 window.

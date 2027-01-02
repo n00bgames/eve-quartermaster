@@ -1,4 +1,5 @@
 import type {calculate} from "../../manufacturing/buildPlanner";
+import type {Material} from "../../manufacturing/buildPlanner";
 
 export type Chain = ReturnType<typeof calculate>;
 export type Rate = {
@@ -9,13 +10,14 @@ export type Draft = {
   charges: {label:string;amount:string}[];
 };
 export type Build = {name:string;quantity:number;total:string|null};
-export type Receipt = {id:string;recorded_at:string;image:boolean;lines:{index:number;quantity:number;paid:string}[]};
+export type Receipt = {id:string;recorded_at:string;image:boolean;lines:{index:number;quantity:number;paid:string}[];
+  other?:{name:string;quantity:number;paid:string}[]};
 export type Actual = {
   lines:{index:number;required:number;bought:number;paid:string}[];
-  receipts:Receipt[];stock:string;extras:string;purchased:string;total:string;complete:boolean;
+  receipts:Receipt[];stock:string;extras:string;purchased:string;unquoted?:string;total:string;complete:boolean;
 };
 export type Invoice = {
-  actual?:Actual;hidden?:boolean;
+  actual?:Actual;hidden?:boolean;breakdown_at?:string;
   lines: {name:string;quantity:number;on_hand?:number;unit:string;total:string;
     market?:string;benchmark?:string;stock_cost?:string;purchase_cost?:string}[];
   charges: {name:string;total:string}[];
@@ -115,6 +117,46 @@ export function orderPreview(chains:Chain[],draft:Draft){
   return {lines,builds,hullTotals,materials,extras,total:materials+extras,missing,invalid,unnamed,unresolved,ready};
 }
 
+type Bill=ReturnType<typeof orderPreview>;
+
+// Prices remain editable. Quantities and the stock split come from the same
+// snapshot as the receipts, even if the current hangar now has finished parts.
+export function quotedPreview(shared:Invoice|null,items:Material[],draft:Draft,live:Bill){
+  if(!shared?.actual)return null;
+  const byName=new Map(items.map(item=>[item.name,item]));
+  if(byName.size!==items.length||new Set(shared.lines.map(l=>l.name)).size!==shared.lines.length)return null;
+  const lines:Bill["lines"]=[];
+  for(const l of shared.lines){
+    const item=byName.get(l.name);
+    if(!item||l.on_hand===undefined)return null;
+    const rate=pricing(draft.prices[item.id]);
+    const unit=cents(rate.price||rate.market);
+    lines.push({item,quantity:l.quantity,on_hand:l.on_hand,rate,unit,total:unit===null?null:unit*BigInt(l.quantity)});
+  }
+  const materials=lines.reduce((sum,l)=>sum+(l.total??0n),0n);
+  const missing=lines.filter(l=>l.total===null).length;
+  const bill:Bill={...live,lines,missing,materials,total:materials+live.extras,unresolved:false,
+    builds:shared.builds,hullTotals:shared.hull_totals,ready:!missing&&!live.invalid&&!live.unnamed&&
+      (!!lines.length||draft.charges.some(c=>c.amount))};
+  return bill;
+}
+
+export function materialChanges(shared:Invoice,lines:Bill["lines"]){
+  const next=new Map(lines.map(l=>[l.item.name,l]));
+  const changes:string[]=[];
+  for(const old of shared.lines){
+    const l=next.get(old.name);
+    next.delete(old.name);
+    if(!l)changes.push(old.name+" · removed ("+old.quantity.toLocaleString()+")");
+    else if(old.quantity!==l.quantity||old.on_hand!==l.on_hand){
+      changes.push(old.name+" · "+old.quantity.toLocaleString()+" → "+l.quantity.toLocaleString()+
+        (old.on_hand===l.on_hand?"":" · on hand "+(old.on_hand??0).toLocaleString()+" → "+l.on_hand.toLocaleString()));
+    }
+  }
+  for(const l of next.values())changes.push(l.item.name+" · added ("+l.quantity.toLocaleString()+")");
+  return changes;
+}
+
 // Keep the physical stock counts for the server's stale-inventory check.
 // Only the invoice split changes when purchased units also appear in stock.
 export function reconcilePurchases(lines:ReturnType<typeof orderPreview>["lines"],shared:Invoice|null){
@@ -127,10 +169,13 @@ export function reconcilePurchases(lines:ReturnType<typeof orderPreview>["lines"
   if(quantities.size!==lines.length||new Set(shared.lines.map(l=>l.name)).size!==shared.lines.length){
     conflict="Duplicate material names prevent matching purchases.";
   }
+  for(const r of shared.actual.receipts)for(const extra of r.other??[]){
+    const name=lines.find(l=>l.item.name.toLowerCase()===extra.name.toLowerCase())?.item.name;
+    if(name)purchased.set(name,(purchased.get(name)??0)+extra.quantity);
+  }
   for(const [name,count] of purchased){
     if((quantities.get(name)??0)<count){
-      conflict="Keep at least "+count.toLocaleString()+" units of "+name+" in the estimate to cover recorded purchases.";
-      break;
+      conflict+="Keep at least "+count.toLocaleString()+" units of "+name+" in the estimate to cover recorded purchases. ";
     }
   }
   const adjusted=lines.map(line=>{
